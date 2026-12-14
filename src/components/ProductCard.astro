@@ -1,0 +1,16 @@
+---
+import type { Card } from '../lib/catalogue'
+import { money } from '../lib/format'
+import type { Market } from '../lib/markets'
+
+interface Props { card: Card, market: Market | null }
+const { card, market } = Astro.props
+const shown = (market && card.from[market]) || card.from.US || Object.values(card.from)[0] || null
+---
+<a class="card" href={`/products/${card.slug}`}>
+  <div class="pic">
+    {card.cover_url ? <img src={card.cover_url} alt="" loading="lazy" width="600" height="600" /> : <span>{card.title}</span>}
+  </div>
+  <h3>{card.title}</h3>
+  <span class="from" data-from={JSON.stringify(card.from)}>{shown ? `From ${money(shown.price_minor, shown.currency)}` : ''}</span>
+</a>

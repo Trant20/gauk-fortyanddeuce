@@ -1,0 +1,22 @@
+---
+import { MARKET_LABEL, type Market } from '../lib/markets'
+import type { MarketInfo } from '../lib/catalogue'
+
+interface Props { overlay?: boolean, markets?: MarketInfo[], market?: Market | null }
+const { overlay = false, markets = [], market = null } = Astro.props
+---
+<header class:list={['site-header', { over: overlay }]}>
+  <a class="brand" href="/">FORTY&amp;DEUCE</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/">Shop</a>
+    {markets.length > 0 && (
+      <label class="shipto">
+        Ship to
+        <select data-market-select aria-label="Ship to">
+          {market === null && <option value="" selected disabled>Choose</option>}
+          {markets.map(m => <option value={m.market} selected={m.market === market}>{MARKET_LABEL[m.market]} ({m.currency})</option>)}
+        </select>
+      </label>
+    )}
+  </nav>
+</header>

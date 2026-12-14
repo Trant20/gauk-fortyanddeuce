@@ -1,0 +1,70 @@
+import { env } from 'cloudflare:workers'
+import type { Market } from './markets'
+
+// What GMC publishes for the shop. These types are the contract with GMC's catalogue address (lib/shop-catalogue.ts in GMC).
+// Fields marked optional are not sent by older GMC versions, so the shop still works when they are missing.
+
+export type Model = 'him' | 'her'
+export interface Picture { url: string, alt: string, colour: string | null, model: Model | null }
+export interface VariantPrice { price_minor: number, delivery_min_days: number | null, delivery_max_days: number | null }
+export interface Variant { id: string, size: string, colour: string, label: string, prices: Partial<Record<Market, VariantPrice>> }
+export interface Colour { key: string, label: string, dark: boolean }
+export interface MarketInfo { market: Market, currency: string }
+export interface FromPrice { currency: string, price_minor: number }
+export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>> }
+export interface Art { preview_url: string, width_px: number, height_px: number }
+export interface FactTile { title: string, text: string }
+export interface Measurement { label: string, note: string, values: Record<string, number | null> }
+export interface Storefront { hero_url: string | null, hero_darkness: number, accent: string | null, footer_text: string | null }
+export interface Page extends Card {
+  headline: string | null
+  ghost_word?: string | null
+  type_label?: string | null
+  description_html: string
+  hero_bg_url: string | null
+  art: Art | null
+  fact_tiles: FactTile[]
+  colours: Colour[]
+  sizes: string[]
+  variants: Variant[]
+  pictures: Picture[]
+  size_guide: { measurements: Measurement[] } | null
+  related: Card[]
+  markets: MarketInfo[]
+  storefront: Storefront
+}
+export interface Listing { products: Card[], markets: MarketInfo[], storefront: Storefront }
+
+export class CatalogueDown extends Error {}
+
+// Asks GMC. Answers are kept for a minute at the edge, except a preview, which is never kept. Null means GMC said "not found".
+async function ask<T>(query: string, keep: boolean): Promise<{ data: T, preview: boolean } | null> {
+  const url = `${env.GMC_URL}/api/public/shop/catalogue?shop=${encodeURIComponent(env.SHOP_SLUG)}${query}`
+  const store = keep ? (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default : undefined
+  if (store) {
+    const hit = await store.match(url)
+    if (hit) return (await hit.json()) as { data: T, preview: boolean }
+  }
+  let res: Response
+  try { res = await fetch(url, { headers: { Accept: 'application/json' } }) } catch { throw new CatalogueDown('GMC could not be reached') }
+  if (res.status === 404) return null
+  if (!res.ok) throw new CatalogueDown(`GMC answered ${res.status}`)
+  const body = (await res.json()) as { data: T | null, preview?: boolean }
+  if (!body.data) return null
+  const out = { data: body.data, preview: body.preview === true }
+  if (store) await store.put(url, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } }))
+  return out
+}
+
+export async function getListing(): Promise<Listing> {
+  const r = await ask<Listing>('', true)
+  if (!r) throw new CatalogueDown('GMC has no such shop')
+  return r.data
+}
+
+export async function getPage(slug: string, previewToken: string | null): Promise<{ page: Page, preview: boolean } | null> {
+  if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) return null
+  const q = `&product=${encodeURIComponent(slug)}` + (previewToken ? `&preview=${encodeURIComponent(previewToken)}` : '')
+  const r = await ask<Page>(q, previewToken === null)
+  return r ? { page: r.data, preview: r.preview } : null
+}

@@ -1,0 +1,13 @@
+---
+import { LEGAL } from '../lib/config'
+
+interface Props { text?: string | null }
+const { text = null } = Astro.props
+---
+<footer class="site-footer">
+  <span class="brand">FORTY&amp;DEUCE</span>
+  <p>{text ?? 'Made on demand, no minimums.'}</p>
+  <nav aria-label="Legal">
+    {LEGAL.map(l => <a href={l.href}>{l.label}</a>)}
+  </nav>
+</footer>

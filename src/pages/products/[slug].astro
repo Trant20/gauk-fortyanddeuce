@@ -1,0 +1,158 @@
+---
+import Base from '../../layouts/Base.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import { CatalogueDown, getPage, type Page } from '../../lib/catalogue'
+import { BUYING_OPEN, COLOUR_FILL, FALLBACK_FILL } from '../../lib/config'
+import type { Market } from '../../lib/markets'
+import { firstColour, hasBothModels, hasSize, picturesFor, priceView } from '../../lib/product-view'
+import { marketFor } from '../../lib/request-market'
+import '../../styles/product.css'
+
+const slug = Astro.params.slug ?? ''
+let found: { page: Page, preview: boolean } | null = null
+let down = false
+try { found = await getPage(slug, Astro.url.searchParams.get('preview')) } catch (e) { if (e instanceof CatalogueDown) down = true; else throw e }
+if (down) Astro.response.status = 503
+if (!down && !found) return Astro.rewrite('/404')
+if (found?.preview) Astro.response.headers.set('Cache-Control', 'private, no-store')
+
+const page = found?.page
+const preview = found?.preview ?? false
+const { market: guess } = marketFor(Astro)
+// Prices need a market to show; until the shopper chooses one, the first market GMC sells in is used for display only.
+const market: Market | null = page ? (guess && page.markets.some(m => m.market === guess) ? guess : null) : null
+const shown: Market | null = market ?? page?.markets[0]?.market ?? null
+const colour = page ? firstColour(page) : ''
+const bothModels = page ? hasBothModels(page.pictures) : false
+const model = bothModels ? 'him' as const : null
+const pics = page ? picturesFor(page, colour, model) : []
+const price = page && shown ? priceView(page.variants, page.markets, colour, null, shown) : null
+const colourLabel = page?.colours.find(c => c.key === colour)?.label ?? ''
+const data = page && shown ? { title: page.title, markets: page.markets, colours: page.colours, sizes: page.sizes, variants: page.variants, pictures: page.pictures, colour, model, market: shown, buying: BUYING_OPEN && !preview, preview } : null
+const json = data ? JSON.stringify(data).replace(/</g, '\\u003c') : ''
+const art = page?.art ?? null
+const cmRows = page?.size_guide?.measurements ?? []
+const bg = page ? (page.hero_bg_url ?? page.storefront.hero_url) : null
+const buyLabel = preview ? 'PREVIEW ONLY' : BUYING_OPEN ? 'PICK YOUR SIZE' : 'OPENING SOON'
+const desc = page ? (page.headline ?? `${page.title}, printed to order.`) : ''
+---
+{page && shown && price ? (
+  <Base title={`${page.title} | Forty&Deuce`} description={desc} image={page.cover_url} markets={page.markets} market={market} storefront={page.storefront} preview={preview} overlay>
+    <div class:list={['hero', { 'only-art': pics.length === 0 }]} data-hero>
+      {bg && <img class="bg" src={bg} alt="" fetchpriority="high" />}
+      <div class="shade" style={`opacity:${page.storefront.hero_darkness / 100}`}></div>
+      <div class="vignette"></div>
+      <div class="fadeout"></div>
+      {page.ghost_word && <div class="ghost" aria-hidden="true">{page.ghost_word.toUpperCase()}</div>}
+      {art && (
+        <div class="art" data-parallax="art">
+          <canvas data-art={art.preview_url} width={Math.min(900, art.width_px)} height={Math.round(Math.min(900, art.width_px) * art.height_px / art.width_px)} role="img" aria-label={page.title}></canvas>
+        </div>
+      )}
+      <div class="photo" data-photo>
+        {pics[0] && <img src={pics[0].url} alt={pics[0].alt} class="on" data-layer="0" />}
+        <img alt="" data-layer="1" />
+      </div>
+      <div class="photo-tools">
+        {bothModels && (
+          <div class="pill" role="group" aria-label="Show on">
+            <button type="button" data-model="him" aria-pressed="true">On him</button>
+            <button type="button" data-model="her" aria-pressed="false">On her</button>
+          </div>
+        )}
+        <div class="dots" data-dots hidden></div>
+      </div>
+    </div>
+
+    <section class="buybar" id="top" data-buybar>
+      <div class="title">
+        <h1>{page.title}</h1>
+        {page.type_label && <p class="type">{page.type_label}</p>}
+        <p class="priceline" aria-live="polite">
+          <span class="amount" data-price>{price.text}</span>
+          <span class="rest"> <span data-currency>{price.currency}</span>. <span data-ship>{price.ship ? `Free shipping, ${price.ship}.` : 'Free shipping.'}</span></span>
+        </p>
+      </div>
+      <div class="options" data-options>
+        <div class="row">
+          <span class="label">Colour</span>
+          {page.colours.map(c => (
+            <button type="button" class="swatch" data-colour={c.key} aria-label={c.label} aria-pressed={c.key === colour ? 'true' : 'false'} style={`background:${COLOUR_FILL[c.key] ?? FALLBACK_FILL}`}></button>
+          ))}
+          <span class="colour-name" data-colour-name>{colourLabel}</span>
+        </div>
+        <div class="row">
+          <span class="label">Size</span>
+          {page.sizes.map(s => <button type="button" class="size" data-size={s} aria-pressed="false" disabled={!hasSize(page.variants, colour, s, shown)}>{s}</button>)}
+          {cmRows.length > 0 && <a class="guide-link" href="#sizes">Size guide</a>}
+        </div>
+      </div>
+      <div class="buy">
+        <button type="button" data-buy disabled={!BUYING_OPEN || preview}>{buyLabel}</button>
+        <p data-note>{preview ? 'Preview only. Nothing here can be bought.' : BUYING_OPEN ? 'Card, Apple Pay or Google Pay. No account.' : 'Buying opens soon.'}</p>
+      </div>
+    </section>
+
+    {page.fact_tiles.length > 0 && (
+      <section class="wrap facts">
+        {page.fact_tiles.map(t => <div><h3>{t.title}</h3><p>{t.text}</p></div>)}
+      </section>
+    )}
+
+    <section class="story">
+      <div class="wrap inner">
+        {art && <div class="pic art"><canvas data-art={art.preview_url} width={Math.min(900, art.width_px)} height={Math.round(Math.min(900, art.width_px) * art.height_px / art.width_px)} role="img" aria-label={`${page.title}, close view`}></canvas></div>}
+        <div class="text">
+          <h2>{page.headline ?? page.title}</h2>
+          <div class="prose" set:html={page.description_html}></div>
+        </div>
+      </div>
+    </section>
+
+    {cmRows.length > 0 && (
+      <section class="wrap guide" id="sizes">
+        <div class="panel">
+          <div class="head">
+            <h3>Size guide</h3>
+            <div class="pill" role="group" aria-label="Units">
+              <button type="button" data-unit="cm" aria-pressed="true">cm</button>
+              <button type="button" data-unit="in" aria-pressed="false">inches</button>
+            </div>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th scope="col">Measurement</th>{page.sizes.map(s => <th scope="col">{s}</th>)}</tr></thead>
+              <tbody>
+                {cmRows.map(r => (
+                  <tr>
+                    <th scope="row">{r.label}{r.note && <small>{r.note}</small>}</th>
+                    {page.sizes.map(s => { const v = r.values[s]; return <td data-cm={v ?? undefined}>{v ?? ''}</td> })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {page.related.length > 0 && (
+      <section class="wrap more">
+        <h2 class="page-title">More from the shop</h2>
+        <div class="grid">{page.related.map(c => <ProductCard card={c} market={shown} />)}</div>
+      </section>
+    )}
+
+    {json && <script type="application/json" id="product-data" set:html={json}></script>}
+    <script>
+      import '../../scripts/product.ts'
+    </script>
+  </Base>
+) : (
+  <Base title="Back in a minute | Forty&Deuce">
+    <main class="notice">
+      <h1>Back in a minute</h1>
+      <p class="muted">The shop is taking a short break. Please try again shortly.</p>
+    </main>
+  </Base>
+)}

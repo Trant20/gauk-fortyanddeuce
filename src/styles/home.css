@@ -1,0 +1,8 @@
+.home-hero { position: relative; min-height: 440px; display: flex; align-items: flex-end; overflow: hidden; background: var(--bg); }
+.home-hero .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.home-hero .shade { position: absolute; inset: 0; background: var(--bg); }
+.home-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(to bottom, transparent, var(--bar)); }
+.home-hero .words { position: relative; z-index: 1; padding: 120px var(--pad) 56px; max-width: var(--max); width: 100%; margin: 0 auto; }
+.home-hero h1 { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(44px, 7vw, 96px); line-height: .95; max-width: 14ch; }
+.home-hero p { margin: 14px 0 0; font-size: var(--text-xl); color: var(--muted); }
+.home-grid { padding-top: 56px; padding-bottom: 80px; }

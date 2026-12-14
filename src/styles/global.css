@@ -1,0 +1,72 @@
+/* Forty&Deuce shop. Colours, fonts and sizes live here as variables; components use these and never their own. */
+:root {
+  --bg: #0a0a09;
+  --bar: #0f0f0d;
+  --panel: #121210;
+  --card: #141412;
+  --line: #2a2926;
+  --line-2: #3a3832;
+  --line-3: #5a574f;
+  --text: #ece7dc;
+  --muted: #a8a398;
+  --accent: #f0b21a;
+  --accent-ink: #0a0a09;
+  --display: 'Big Shoulders Display', Impact, sans-serif;
+  --body: 'Barlow', system-ui, sans-serif;
+  --radius: 3px;
+  --radius-lg: 4px;
+  --max: 1280px;
+  --pad: 40px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 17px;
+  --text-xl: 19px;
+  --tap: 44px;
+}
+@media (max-width: 720px) { :root { --pad: 20px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: var(--text-lg); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--text); text-decoration: none; }
+a:hover { color: var(--accent); }
+button, select { font: inherit; cursor: pointer; }
+img, canvas { max-width: 100%; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: var(--max); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+.display { font-family: var(--display); }
+.muted { color: var(--muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@keyframes drop { from { transform: translateY(-36px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* header */
+.site-header { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding: 24px var(--pad); }
+.site-header.over { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: .08em; color: var(--text); }
+.site-nav { display: flex; gap: 28px; align-items: center; font-size: var(--text-md); font-weight: 500; flex-wrap: wrap; }
+.shipto { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: var(--text-md); }
+.shipto select { min-height: var(--tap); background: var(--bg); color: var(--text); border: 1px solid var(--line-3); border-radius: var(--radius); padding: 0 12px; }
+
+/* footer */
+.site-footer { border-top: 1px solid var(--line); padding: 36px var(--pad); display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; align-items: center; }
+.site-footer .brand { font-size: 26px; }
+.site-footer p { margin: 0; font-size: 15px; color: var(--muted); }
+.site-footer nav { display: flex; gap: 24px; font-size: 15px; }
+
+/* preview bar */
+.preview-bar { position: sticky; top: 0; z-index: 20; background: var(--accent); color: var(--accent-ink); text-align: center; padding: 10px var(--pad); font-weight: 600; font-size: var(--text-md); }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+.card { display: block; color: var(--text); }
+.card .pic { width: 100%; aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: var(--text-md); }
+.card .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card h3 { margin: 12px 0 2px; font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1.1; }
+.card .from { color: var(--muted); font-size: var(--text-md); }
+
+.page-title { margin: 0 0 28px; font-family: var(--display); font-weight: 900; font-size: 48px; line-height: 1; }
+.notice { max-width: 560px; margin: 120px auto; padding: 0 var(--pad); text-align: center; }
+.notice h1 { font-family: var(--display); font-weight: 900; font-size: 56px; margin: 0 0 12px; }

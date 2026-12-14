@@ -1,0 +1,52 @@
+---
+import '@fontsource/barlow/latin-400'
+import '@fontsource/barlow/latin-500'
+import '@fontsource/barlow/latin-600'
+import '@fontsource/big-shoulders-display/latin-700'
+import '@fontsource/big-shoulders-display/latin-800'
+import '@fontsource/big-shoulders-display/latin-900'
+import '../styles/global.css'
+import { env } from 'cloudflare:workers'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import type { MarketInfo, Storefront } from '../lib/catalogue'
+import type { Market } from '../lib/markets'
+
+interface Props {
+  title: string
+  description?: string
+  image?: string | null
+  overlay?: boolean
+  markets?: MarketInfo[]
+  market?: Market | null
+  storefront?: Storefront | null
+  preview?: boolean
+}
+const { title, description, image, overlay = false, markets = [], market = null, storefront = null, preview = false } = Astro.props
+const accent = storefront?.accent && /^#[0-9a-fA-F]{6}$/.test(storefront.accent) ? storefront.accent : null
+const indexable = env.INDEXABLE === 'true' && !preview
+---
+<!doctype html>
+<html lang="en" style={accent ? `--accent:${accent}` : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {image && <meta property="og:image" content={image} />}
+    <meta name="theme-color" content="#0a0a09" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    {preview && <div class="preview-bar" role="status">Preview. This product is not on sale yet, and nobody else can see this page.</div>}
+    <Header overlay={overlay} markets={markets} market={market} />
+    <slot />
+    <Footer text={storefront?.footer_text ?? null} />
+    <script>
+      import '../scripts/shop.ts'
+    </script>
+  </body>
+</html>

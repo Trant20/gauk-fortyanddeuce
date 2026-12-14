@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro'
+import ProductCard from '../components/ProductCard.astro'
+import { CatalogueDown, getListing, type Listing } from '../lib/catalogue'
+import { marketFor } from '../lib/request-market'
+import '../styles/home.css'
+
+let listing: Listing | null = null
+try { listing = await getListing() } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
+if (!listing) Astro.response.status = 503
+const { market } = marketFor(Astro)
+const store = listing?.storefront ?? null
+const dark = (store?.hero_darkness ?? 60) / 100
+---
+{listing ? (
+  <Base title="Forty&Deuce | Car art on heavyweight tees" description="Car art printed on heavyweight tees, made to order and shipped free." markets={listing.markets} market={market} storefront={store} overlay>
+    <section class="home-hero">
+      {store?.hero_url && <img class="bg" src={store.hero_url} alt="" fetchpriority="high" />}
+      <div class="shade" style={`opacity:${dark}`}></div>
+      <div class="words">
+        <h1>Car art, printed to order.</h1>
+        <p>Heavyweight tees. Free shipping. Made near you.</p>
+      </div>
+    </section>
+    <main class="wrap home-grid">
+      {listing.products.length > 0 ? (
+        <div class="grid">{listing.products.map(c => <ProductCard card={c} market={market} />)}</div>
+      ) : (
+        <p class="muted">Nothing is for sale yet. Check back soon.</p>
+      )}
+    </main>
+  </Base>
+) : (
+  <Base title="Back in a minute | Forty&Deuce">
+    <main class="notice">
+      <h1>Back in a minute</h1>
+      <p class="muted">The shop is taking a short break. Please try again shortly.</p>
+    </main>
+  </Base>
+)}

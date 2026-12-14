@@ -1,0 +1,48 @@
+import type { Market } from './markets'
+import type { MarketInfo, Model, Page, Picture, Variant } from './catalogue'
+import { deliveryText, money } from './format'
+
+// What a product page shows for a chosen colour, size and market. Used by the server for the first paint and by the browser when the
+// shopper changes something, so the two can never disagree. Pure.
+
+export interface PriceView {
+  available: boolean
+  text: string       // "$26.99", or "From $26.99" when sizes differ
+  currency: string   // "USD"
+  ship: string       // "about 5 days"
+  variantId: string | null
+}
+
+export function priceView(variants: Variant[], markets: MarketInfo[], colour: string, size: string | null, market: Market): PriceView {
+  const currency = markets.find(m => m.market === market)?.currency ?? ''
+  const candidates = variants.filter(v => v.colour === colour && (size === null || v.size === size))
+  const priced = candidates.flatMap(v => (v.prices[market] ? [{ v, p: v.prices[market]! }] : []))
+  if (priced.length === 0 || !currency) return { available: false, text: '', currency, ship: '', variantId: null }
+  const lowest = Math.min(...priced.map(x => x.p.price_minor))
+  const differ = new Set(priced.map(x => x.p.price_minor)).size > 1
+  const mins = priced.map(x => x.p.delivery_min_days).filter((n): n is number => n !== null)
+  const maxs = priced.map(x => x.p.delivery_max_days).filter((n): n is number => n !== null)
+  return {
+    available: true,
+    text: (size === null && differ ? 'From ' : '') + money(lowest, currency),
+    currency,
+    ship: deliveryText(mins.length ? Math.max(...mins) : null, maxs.length ? Math.max(...maxs) : null),
+    variantId: size !== null && priced.length === 1 ? priced[0].v.id : null,
+  }
+}
+
+export const hasSize = (variants: Variant[], colour: string, size: string, market: Market): boolean =>
+  variants.some(v => v.colour === colour && v.size === size && v.prices[market])
+
+export const hasBothModels = (pictures: Picture[]): boolean => pictures.some(p => p.model === 'him') && pictures.some(p => p.model === 'her')
+
+// The pictures to show for a colour (and, when the product has both, for him or for her), best first.
+export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model: Model | null): Picture[] {
+  const inColour = page.pictures.filter(p => p.colour === colour)
+  const pool = inColour.length > 0 ? inColour : page.pictures
+  const worn = model ? pool.filter(p => p.model === model) : []
+  return worn.length > 0 ? worn : pool
+}
+
+export const firstColour = (page: Pick<Page, 'colours' | 'variants'>): string =>
+  page.colours.find(c => page.variants.some(v => v.colour === c.key))?.key ?? page.colours[0]?.key ?? ''
