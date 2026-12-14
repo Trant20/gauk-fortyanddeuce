@@ -44,5 +44,8 @@ export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model:
   return worn.length > 0 ? worn : pool
 }
 
-export const firstColour = (page: Pick<Page, 'colours' | 'variants'>): string =>
-  page.colours.find(c => page.variants.some(v => v.colour === c.key))?.key ?? page.colours[0]?.key ?? ''
+// The colour a product opens on: black when it has it, otherwise the first colour that has something to buy.
+export const firstColour = (page: Pick<Page, 'colours' | 'variants'>): string => {
+  const stocked = page.colours.filter(c => page.variants.some(v => v.colour === c.key))
+  return (stocked.find(c => c.key.toLowerCase() === 'black') ?? stocked[0] ?? page.colours[0])?.key ?? ''
+}
