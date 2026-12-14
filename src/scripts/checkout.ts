@@ -132,7 +132,8 @@ function start(cart: HTMLElement): void {
     wallet.on?.('confirm', ((ev: unknown) => { void pay({ expressCheckoutConfirmEvent: ev }) }) as never)
     const contact = c.createContactDetailsElement()
     const address = c.createShippingAddressElement({ fields: { phone: 'always' } })
-    const payment = c.createPaymentElement()
+    // The delivery address is already collected above, so the card form asks only for the minimum its bank needs, and has no second address.
+    const payment = c.createPaymentElement({ fields: { billingDetails: { address: 'if_required' } } })
     wallet.mount(walletEl); contact.mount(contactEl); address.mount(addressEl); payment.mount(paymentEl)
     mounted = [wallet, contact, address, payment]
     c.on('change', (s) => {
