@@ -122,6 +122,7 @@ function start(cart: HTMLElement): void {
       clientSecret,
       elementsOptions: {
         appearance: appearanceFrom(tokens),
+        syncAddressCheckbox: 'none',
         fonts: [{ family: 'Barlow', src: `url(${abs(barlow400)})`, weight: '400' }, { family: 'Barlow', src: `url(${abs(barlow600)})`, weight: '600' }],
       },
       ...(Object.keys(defaults).length > 0 ? { defaultValues: defaults } : {}),
