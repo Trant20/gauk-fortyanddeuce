@@ -29,8 +29,9 @@ function start(panel: HTMLElement): void {
   const body = need('[data-cart-body]')
   const msg = need('[data-cart-msg]')
   const subtotal = need('[data-cart-subtotal]')
+  const total = need('[data-cart-total]')
+  const totals = need('[data-cart-totals]')
   const delivery = need('[data-cart-delivery]')
-  const checkout = need<HTMLButtonElement>('[data-cart-checkout]')
   const counts = document.querySelectorAll<HTMLElement>('[data-cart-count]')
 
   let lines: CartLine[] = []
@@ -51,6 +52,11 @@ function start(panel: HTMLElement): void {
   }
 
   function say(text: string): void { msg.textContent = text }
+
+  // Tells the payment part below what the cart is doing: still changing, ready to pay for, or not payable (empty, a problem line, no country).
+  function announce(state: 'pending' | 'ready' | 'blocked'): void {
+    window.dispatchEvent(new CustomEvent('fd:cartview', { detail: { state, market: market(), lines, view: state === 'ready' ? view : null } }))
+  }
 
   function row(l: CartLine): HTMLElement {
     const v: ViewLine | undefined = view?.lines.find(x => x.variant_id === l.variant_id)
@@ -88,10 +94,10 @@ function start(panel: HTMLElement): void {
     } else {
       const ul = el('ul', 'lines'); lines.forEach(l => ul.append(row(l))); body.append(ul)
     }
-    subtotal.textContent = view && lines.length > 0 ? money(view.subtotal_minor, view.currency) : '–'
+    const sum = view && lines.length > 0 ? money(view.subtotal_minor, view.currency) : '–'
+    subtotal.textContent = sum; total.textContent = sum; totals.hidden = lines.length === 0
     const days = view ? deliveryText(view.delivery_min_days, view.delivery_max_days) : ''
     delivery.textContent = lines.length > 0 && days ? `Free shipping. Arrives in ${days}.` : lines.length > 0 ? 'Free shipping.' : ''
-    checkout.disabled = busy || !market() || !view?.all_ok || lines.length === 0
     if (keep) {
       const same = Array.from(body.querySelectorAll<HTMLButtonElement>('button')).find(b => b.dataset.id === keep.id && b.dataset.act === keep.act && !b.disabled)
       ;(same ?? panel.querySelector<HTMLElement>('[data-cart-close]'))?.focus()
@@ -100,9 +106,9 @@ function start(panel: HTMLElement): void {
 
   async function reprice(): Promise<void> {
     const mine = ++ticket
-    if (lines.length === 0) { view = null; say(''); render(); return }
-    if (!market()) { view = null; say('Choose where to ship to, so we can show the price and delivery.'); render(); return }
-    busy = true; render()
+    if (lines.length === 0) { view = null; say(''); render(); announce('blocked'); return }
+    if (!market()) { view = null; say('Choose where to ship to, so we can show the price and delivery.'); render(); announce('blocked'); return }
+    busy = true; render(); announce('pending')
     const ctl = new AbortController()
     const t = window.setTimeout(() => ctl.abort(), 12000)
     try {
@@ -121,20 +127,21 @@ function start(panel: HTMLElement): void {
       say(e instanceof DOMException && e.name === 'AbortError' ? 'That took too long. Check your connection and try again.' : e instanceof Error ? e.message : 'Could not update your prices.')
     } finally {
       window.clearTimeout(t)
-      if (mine === ticket) { busy = false; render() }
+      if (mine === ticket) { busy = false; render(); announce(view?.all_ok && lines.length > 0 ? 'ready' : 'blocked') }
     }
   }
 
   function change(id: string, quantity: number): void {
-    lines = setQuantity(lines, id, quantity); save(); render()
+    lines = setQuantity(lines, id, quantity); save(); render(); announce('pending')
     window.clearTimeout(timer); timer = window.setTimeout(() => { void reprice() }, 300)
   }
 
-  const focusable = (): HTMLElement[] => Array.from(panel.querySelectorAll<HTMLElement>('button, a[href], select, input')).filter(e => !(e as HTMLButtonElement).disabled)
+  const focusable = (): HTMLElement[] => Array.from(panel.querySelectorAll<HTMLElement>('button, a[href], select, input')).filter(e => !(e as HTMLButtonElement).disabled && e.offsetParent !== null)
   function open(from?: HTMLElement | null): void {
     opener = from ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     panel.hidden = false; if (scrim) scrim.hidden = false
     document.body.classList.add('cart-open')
+    window.dispatchEvent(new CustomEvent('fd:cartopen'))
     panel.querySelector<HTMLElement>('[data-cart-close]')?.focus()
     void reprice()
   }
@@ -165,9 +172,5 @@ function start(panel: HTMLElement): void {
   window.addEventListener('fd:market', () => { if (!panel.hidden) void reprice() })
   // A payment went through: the cart is empty now.
   window.addEventListener('fd:paid', () => { lines = []; view = null; save(); render() })
-  checkout.addEventListener('click', () => {
-    const go = new CustomEvent('fd:checkout', { cancelable: true, detail: { market: market(), lines, view } })
-    if (window.dispatchEvent(go)) say('Card payment is being connected. Please try again shortly.')
-  })
   save(); render()
 }

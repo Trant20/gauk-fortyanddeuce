@@ -13,48 +13,45 @@ const { markets, market } = Astro.props
         <h2 id="cart-title">Your cart</h2>
         <button type="button" class="cart-close" data-cart-close aria-label="Close cart">Close</button>
       </header>
-      <label class="shipto cart-ship">
-        Ship to
-        <select data-market-select aria-label="Ship to">
-          {market === null && <option value="" selected disabled>Choose</option>}
-          {markets.map(m => <option value={m.market} selected={m.market === market}>{MARKET_LABEL[m.market]} ({m.currency})</option>)}
-        </select>
-      </label>
-      <div class="cart-body" data-cart-body></div>
-      <p class="cart-msg" data-cart-msg role="status" aria-live="polite"></p>
-      <footer class="cart-foot">
-        <div class="cart-sub"><span>Subtotal</span><strong data-cart-subtotal>–</strong></div>
-        <p class="cart-delivery" data-cart-delivery></p>
-        <label class="cart-email">
-          <span>Email for your order confirmation</span>
-          <input type="email" data-cart-email autocomplete="email" inputmode="email" maxlength="200" placeholder="you@example.com" />
+      <div class="cart-scroll" data-cart-scroll>
+        <label class="shipto cart-ship">
+          Ship to
+          <select data-market-select aria-label="Ship to">
+            {market === null && <option value="" selected disabled>Choose</option>}
+            {markets.map(m => <option value={m.market} selected={m.market === market}>{MARKET_LABEL[m.market]} ({m.currency})</option>)}
+          </select>
         </label>
-        <button type="button" class="cart-checkout" data-cart-checkout disabled>CHECKOUT</button>
-        <p class="cart-note">Card, Apple Pay or Google Pay. No account.</p>
-      </footer>
-      <section class="cart-pay" data-cart-pay aria-label="Payment">
-        <button type="button" class="cart-back" data-pay-back>Back to your cart</button>
-        <p class="pay-msg" data-pay-msg role="alert" hidden></p>
-        <div class="pay-body" data-pay-body hidden>
-          <ul class="pay-lines" data-pay-lines></ul>
-          <div class="pay-total"><span>Total</span><strong data-pay-total></strong></div>
-          <p class="pay-delivery" data-pay-delivery></p>
-          <h3>Contact</h3>
-          <p class="pay-email" data-pay-email></p>
-          <h3>Delivery</h3>
-          <div class="pay-field" data-pay-address></div>
-          <h3>Payment</h3>
-          <div class="pay-field" data-pay-payment></div>
-          <button type="button" class="cart-checkout" data-pay-submit disabled>PAY</button>
-          <p class="pay-error" data-pay-error role="alert"></p>
-          <p class="cart-note">Card details go straight to Stripe. We never see or store them.</p>
+        <div class="cart-body" data-cart-body></div>
+        <p class="cart-msg" data-cart-msg role="status" aria-live="polite"></p>
+        <div class="cart-totals" data-cart-totals>
+          <div class="row"><span>Subtotal</span><span data-cart-subtotal>–</span></div>
+          <div class="row"><span>Shipping</span><span data-cart-shipping>Free</span></div>
+          <div class="row grand"><span>Total</span><strong data-cart-total>–</strong></div>
+          <p class="cart-delivery" data-cart-delivery></p>
         </div>
-        <p class="pay-loading" data-pay-loading hidden>Getting your payment ready.</p>
-        <div class="pay-done" data-pay-done hidden>
-          <h3 data-pay-done-title></h3>
-          <p data-pay-done-text></p>
-          <button type="button" class="cart-checkout" data-pay-done-close>KEEP SHOPPING</button>
-        </div>
+        <section class="cart-pay" data-cart-pay aria-label="Payment" hidden>
+          <p class="pay-msg" data-pay-msg role="alert" hidden></p>
+          <p class="pay-loading" data-pay-loading hidden>Getting your payment ready.</p>
+          <div class="pay-body" data-pay-body hidden>
+            <div class="pay-wallet" data-pay-wallet-wrap hidden>
+              <div data-pay-wallet></div>
+              <p class="pay-or"><span>or pay with card</span></p>
+            </div>
+            <h3>Contact and delivery</h3>
+            <div class="pay-field" data-pay-contact></div>
+            <div class="pay-field" data-pay-address></div>
+            <h3>Card</h3>
+            <div class="pay-field" data-pay-payment></div>
+            <button type="button" class="cart-checkout" data-pay-submit disabled>PAY</button>
+            <p class="pay-error" data-pay-error role="alert"></p>
+            <p class="cart-note">Card details go straight to Stripe. We never see or store them.</p>
+          </div>
+        </section>
+      </div>
+      <section class="pay-done" data-pay-done hidden>
+        <h3 data-pay-done-title></h3>
+        <p data-pay-done-text></p>
+        <button type="button" class="cart-checkout" data-pay-done-close>KEEP SHOPPING</button>
       </section>
     </aside>
   </>

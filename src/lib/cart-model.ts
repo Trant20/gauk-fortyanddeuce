@@ -93,8 +93,9 @@ export function attributionFrom(search: string, referrer: string, ownHost: strin
   return Object.keys(out).length > 0 ? out : null
 }
 
-export const checkoutBody = (market: string, email: string, lines: CartLine[], attribution: Attribution | null) => ({
-  market, email: email.trim(), lines: lines.map(l => ({ variant_id: l.variant_id, quantity: l.quantity })), ...(attribution ? { attribution } : {}),
+export const checkoutBody = (market: string, email: string | null, lines: CartLine[], attribution: Attribution | null, resume: string | null) => ({
+  market, ...(email ? { email: email.trim() } : {}), ...(resume ? { resume } : {}),
+  lines: lines.map(l => ({ variant_id: l.variant_id, quantity: l.quantity })), ...(attribution ? { attribution } : {}),
 })
 export const ATTRIBUTION_KEY = 'fd_attr'
 
