@@ -1,0 +1,33 @@
+---
+import { MARKET_LABEL, type Market } from '../lib/markets'
+import type { MarketInfo } from '../lib/catalogue'
+
+interface Props { markets: MarketInfo[], market: Market | null }
+const { markets, market } = Astro.props
+---
+{markets.length > 0 && (
+  <>
+    <div class="cart-scrim" data-cart-scrim hidden></div>
+    <aside class="cart" data-cart role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+      <header class="cart-head">
+        <h2 id="cart-title">Your cart</h2>
+        <button type="button" class="cart-close" data-cart-close aria-label="Close cart">Close</button>
+      </header>
+      <label class="shipto cart-ship">
+        Ship to
+        <select data-market-select aria-label="Ship to">
+          {market === null && <option value="" selected disabled>Choose</option>}
+          {markets.map(m => <option value={m.market} selected={m.market === market}>{MARKET_LABEL[m.market]} ({m.currency})</option>)}
+        </select>
+      </label>
+      <div class="cart-body" data-cart-body></div>
+      <p class="cart-msg" data-cart-msg role="status" aria-live="polite"></p>
+      <footer class="cart-foot">
+        <div class="cart-sub"><span>Subtotal</span><strong data-cart-subtotal>–</strong></div>
+        <p class="cart-delivery" data-cart-delivery></p>
+        <button type="button" class="cart-checkout" data-cart-checkout disabled>CHECKOUT</button>
+        <p class="cart-note">Card, Apple Pay or Google Pay. No account.</p>
+      </footer>
+    </aside>
+  </>
+)}

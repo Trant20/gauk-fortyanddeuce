@@ -15,13 +15,14 @@ function showFrom(market: string): void {
   })
 }
 
-const select = document.querySelector<HTMLSelectElement>('[data-market-select]')
-if (select) {
-  if (select.value) showFrom(select.value)
-  select.addEventListener('change', () => {
+const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('[data-market-select]'))
+if (selects.length > 0) {
+  if (selects[0].value) showFrom(selects[0].value)
+  selects.forEach(select => select.addEventListener('change', () => {
     const market = select.value
+    selects.forEach((other) => { other.value = market })
     document.cookie = `${MARKET_COOKIE}=${market}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`
     showFrom(market)
     window.dispatchEvent(new CustomEvent('fd:market', { detail: { market } }))
-  })
+  }))
 }

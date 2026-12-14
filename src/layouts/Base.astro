@@ -6,9 +6,11 @@ import '@fontsource/big-shoulders-display/latin-700'
 import '@fontsource/big-shoulders-display/latin-800'
 import '@fontsource/big-shoulders-display/latin-900'
 import '../styles/global.css'
+import '../styles/cart.css'
 import { env } from 'cloudflare:workers'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
+import Cart from '../components/Cart.astro'
 import type { MarketInfo, Storefront } from '../lib/catalogue'
 import type { Market } from '../lib/markets'
 
@@ -40,13 +42,15 @@ const indexable = env.INDEXABLE === 'true' && !preview
     <meta name="theme-color" content="#0a0a09" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body data-gmc={env.GMC_URL} data-shop={env.SHOP_SLUG}>
     {preview && <div class="preview-bar" role="status">Preview. This product is not on sale yet, and nobody else can see this page.</div>}
     <Header overlay={overlay} markets={markets} market={market} />
     <slot />
     <Footer text={storefront?.footer_text ?? null} />
+    <Cart markets={markets} market={market} />
     <script>
       import '../scripts/shop.ts'
+      import '../scripts/cart.ts'
     </script>
   </body>
 </html>

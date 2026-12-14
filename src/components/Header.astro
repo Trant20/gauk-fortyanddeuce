@@ -18,5 +18,6 @@ const { overlay = false, markets = [], market = null } = Astro.props
         </select>
       </label>
     )}
+    {markets.length > 0 && <button type="button" class="cart-btn" data-cart-open aria-label="Open cart">Cart <span data-cart-count hidden>0</span></button>}
   </nav>
 </header>
