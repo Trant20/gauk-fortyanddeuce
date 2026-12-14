@@ -45,9 +45,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 
 /* header: see-through over a hero, then a slim solid bar that hides on scroll down (src/scripts/header.ts) */
 body.has-preview { --preview-h: 44px; }
-.site-header { --logo-base: 40px; --logo-max: 52px; position: sticky; top: var(--preview-h, 0px); z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 10px var(--pad); background: var(--bar); border-bottom: 1px solid var(--line); transition: transform .28s ease, background-color .28s ease, border-color .28s ease, padding .28s ease; }
-.site-header.over { position: fixed; left: 0; right: 0; padding-top: 22px; padding-bottom: 22px; background: transparent; border-bottom-color: transparent; --logo-base: 56px; --logo-max: 104px; }
-.site-header.over.is-solid { padding-top: 10px; padding-bottom: 10px; background: var(--bar); border-bottom-color: var(--line); --logo-base: 40px; --logo-max: 52px; }
+.site-header { --logo-base: 48px; --logo-max: 56px; position: sticky; top: var(--preview-h, 0px); z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 10px var(--pad); background: var(--bar); border-bottom: 1px solid var(--line); transition: transform .28s ease, background-color .28s ease, border-color .28s ease, padding .28s ease; }
+.site-header.over { position: fixed; left: 0; right: 0; padding-top: 22px; padding-bottom: 22px; background: transparent; border-bottom-color: transparent; --logo-base: 76px; --logo-max: 120px; }
+.site-header.over.is-solid { padding-top: 10px; padding-bottom: 10px; background: var(--bar); border-bottom-color: var(--line); --logo-base: 48px; --logo-max: 56px; }
 .site-header.is-hidden { transform: translateY(-100%); }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: .08em; line-height: 1; color: var(--text); }
 .brand .logo { display: block; width: auto; height: calc(var(--logo-base, 56px) * var(--logo-scale, 1)); max-height: var(--logo-max, 104px); transition: height .28s ease; }
@@ -56,11 +56,10 @@ body.has-preview { --preview-h: 44px; }
 .shipto select { min-height: var(--tap); background: var(--bg); color: var(--text); border: 1px solid var(--line-3); border-radius: var(--radius); padding: 0 12px; }
 @media (max-width: 720px) {
   .brand { font-size: 22px; gap: 8px; }
-  .brand .logo + .word { display: none; }
   .site-nav { gap: 10px; flex-wrap: nowrap; }
   .site-nav .shop-link, .shipto-label { display: none; }
   .shipto select { max-width: 46vw; padding: 0 8px; font-size: var(--text-sm); }
-  .site-header.over { padding-top: 14px; padding-bottom: 14px; --logo-base: 48px; --logo-max: 80px; }
+  .site-header.over { padding-top: 14px; padding-bottom: 14px; --logo-base: 56px; --logo-max: 84px; }
 }
 
 /* the floating cart: only while the header is hidden and there is something in the cart */
@@ -73,7 +72,7 @@ body.header-hidden .cart-fab:not(:has([data-cart-count][hidden])) { display: inl
 .foot-top { display: flex; flex-wrap: wrap; gap: 36px 72px; justify-content: space-between; }
 .foot-about { max-width: 380px; display: flex; flex-direction: column; gap: 14px; }
 .foot-about p { margin: 0; font-size: 15px; color: var(--muted); }
-.site-footer .brand { --logo-base: 56px; --logo-max: 72px; font-size: 26px; }
+.site-footer .brand { --logo-base: 72px; --logo-max: 96px; font-size: 26px; }
 .foot-cols { display: flex; flex-wrap: wrap; gap: 28px 64px; }
 .foot-col h2 { margin: 0 0 12px; font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: .06em; color: var(--text); }
 .foot-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
