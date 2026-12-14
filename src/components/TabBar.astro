@@ -1,0 +1,31 @@
+---
+import { MARKET_LABEL, type Market } from '../lib/markets'
+import type { MarketInfo } from '../lib/catalogue'
+
+// The phone's bottom bar: Shop, Cart and Ship to, like an app. Phones only (hidden above 720px in global.css).
+// Ship to is the same native chooser as the header's, laid invisibly over the tab so a tap opens the phone's own picker.
+interface Props { markets?: MarketInfo[], market?: Market | null, path?: string }
+const { markets = [], market = null, path = '/' } = Astro.props
+const inShop = path === '/' || path.startsWith('/products')
+---
+{markets.length > 0 && (
+  <nav class="tabbar" aria-label="Shop menu">
+    <a class="tab" href="/" aria-current={inShop ? 'page' : undefined}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4z" /><path d="M10 20v-5h4v5" /></svg>
+      <span>Shop</span>
+    </a>
+    <button type="button" class="tab" data-cart-open aria-label="Open cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
+      <span>Cart</span>
+      <span class="tab-count" data-cart-count hidden>0</span>
+    </button>
+    <label class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 3.7 5.4 3.7 8.5s-1.2 5.9-3.7 8.5c-2.5-2.6-3.7-5.4-3.7-8.5S9.5 6.1 12 3.5z" /></svg>
+      <span>Ship to <b data-tab-market-value>{market ?? ''}</b></span>
+      <select data-market-select data-tab-market aria-label="Ship to">
+        {market === null && <option value="" selected disabled>Choose</option>}
+        {markets.map(m => <option value={m.market} selected={m.market === market}>{MARKET_LABEL[m.market]} ({m.currency})</option>)}
+      </select>
+    </label>
+  </nav>
+)}

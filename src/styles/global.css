@@ -22,6 +22,7 @@
   --text-lg: 17px;
   --text-xl: 19px;
   --tap: 44px;
+  --tabbar-h: 60px;
   --danger: #e5604d;
 }
 @media (max-width: 720px) { :root { --pad: 20px; } }
@@ -56,10 +57,25 @@ body.has-preview { --preview-h: 44px; }
 .shipto select { min-height: var(--tap); background: var(--bg); color: var(--text); border: 1px solid var(--line-3); border-radius: var(--radius); padding: 0 12px; }
 @media (max-width: 720px) {
   .brand { font-size: 22px; gap: 8px; }
-  .site-nav { gap: 10px; flex-wrap: nowrap; }
-  .site-nav .shop-link, .shipto-label { display: none; }
-  .shipto select { max-width: 46vw; padding: 0 8px; font-size: var(--text-sm); }
+  .site-header { justify-content: center; padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right)); }
+  .site-nav, .cart-fab { display: none !important; }
   .site-header.over { padding-top: 14px; padding-bottom: 14px; --logo-base: 56px; --logo-max: 84px; }
+}
+
+/* the phone bottom bar (src/components/TabBar.astro): Shop, Cart, Ship to */
+.tabbar { display: none; }
+@media (max-width: 720px) {
+  body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; background: var(--bar); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .tab { position: relative; flex: 1 1 0; min-width: 0; min-height: var(--tabbar-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; background: none; border: 0; color: var(--muted); font-size: var(--text-sm); font-weight: 500; line-height: 1; }
+  .tab:hover { color: var(--muted); }
+  .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tab[aria-current="page"] { color: var(--accent); }
+  .tab b { font-weight: 700; color: var(--text); }
+  .tab:focus-within { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .tab select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: var(--text-md); }
+  .tab .tab-count { position: absolute; top: 8px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font-size: var(--text-sm); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .tab .tab-count[hidden] { display: none; }
 }
 
 /* the floating cart: only while the header is hidden and there is something in the cart */

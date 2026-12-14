@@ -11,6 +11,7 @@ import { env } from 'cloudflare:workers'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import Cart from '../components/Cart.astro'
+import TabBar from '../components/TabBar.astro'
 import type { MarketInfo, Storefront } from '../lib/catalogue'
 import type { Market } from '../lib/markets'
 
@@ -32,7 +33,7 @@ const indexable = env.INDEXABLE === 'true' && !preview
 <html lang="en" style={accent ? `--accent:${accent}` : undefined}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
@@ -48,10 +49,12 @@ const indexable = env.INDEXABLE === 'true' && !preview
     <Header overlay={overlay} markets={markets} market={market} storefront={storefront} />
     <slot />
     <Footer text={storefront?.footer_text ?? null} logo={storefront?.logo_url ?? null} />
+    <TabBar markets={markets} market={market} path={Astro.url.pathname} />
     <Cart markets={markets} market={market} />
     <script>
       import '../scripts/shop.ts'
       import '../scripts/header.ts'
+      import '../scripts/tabbar.ts'
       import '../scripts/cart.ts'
       import '../scripts/checkout.ts'
     </script>
