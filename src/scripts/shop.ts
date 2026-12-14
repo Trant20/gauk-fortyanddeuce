@@ -1,5 +1,6 @@
 import { money } from '../lib/format'
 import { MARKET_COOKIE } from '../lib/markets'
+import { ATTRIBUTION_KEY, attributionFrom } from '../lib/cart-model'
 
 // Runs on every page: the Ship-to choice, and the "From $x" prices that follow it.
 
@@ -26,3 +27,11 @@ if (selects.length > 0) {
     window.dispatchEvent(new CustomEvent('fd:market', { detail: { market } }))
   }))
 }
+
+// Remember where this visitor first came from (the first page they land on), for the order if they buy.
+try {
+  if (!localStorage.getItem(ATTRIBUTION_KEY)) {
+    const a = attributionFrom(location.search, document.referrer, location.hostname, location.pathname)
+    if (a) localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(a))
+  }
+} catch { /* storage unavailable: the order simply has no source */ }

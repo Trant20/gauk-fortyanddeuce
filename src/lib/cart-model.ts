@@ -74,3 +74,26 @@ export function problemText(status: LineStatus, marketName: string): string {
   if (status === 'not_ready') return 'Not available right now'
   return ''
 }
+
+// ---- checkout ----
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const validEmail = (v: string): boolean => v.length <= 200 && EMAIL.test(v.trim())
+
+export interface Attribution { utm_source?: string, utm_medium?: string, utm_campaign?: string, utm_term?: string, utm_content?: string, referrer?: string, landing_path?: string }
+const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const
+
+// Where a visitor came from, read once on their first page: the campaign tags in the address, who sent them, and the page they landed on.
+// Only the sender's host name and the path are kept, never a full address or anything typed in. GMC cleans it again before saving.
+export function attributionFrom(search: string, referrer: string, ownHost: string, path: string): Attribution | null {
+  const out: Attribution = {}
+  const q = new URLSearchParams(search)
+  for (const k of UTM) { const v = (q.get(k) ?? '').trim().slice(0, 100); if (v) out[k] = v }
+  try { const h = new URL(referrer).hostname; if (h && h !== ownHost) out.referrer = h.slice(0, 100) } catch { /* no referrer */ }
+  if (path.startsWith('/') && !path.startsWith('//')) out.landing_path = path.slice(0, 200)
+  return Object.keys(out).length > 0 ? out : null
+}
+
+export const checkoutBody = (market: string, email: string, lines: CartLine[], attribution: Attribution | null) => ({
+  market, email: email.trim(), lines: lines.map(l => ({ variant_id: l.variant_id, quantity: l.quantity })), ...(attribution ? { attribution } : {}),
+})
+export const ATTRIBUTION_KEY = 'fd_attr'

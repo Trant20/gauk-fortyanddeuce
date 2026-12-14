@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'
+---
+<Base title="Your order | Forty&Deuce">
+  <main class="notice" data-return>
+    <h1 data-return-title>Checking your payment</h1>
+    <p class="muted" data-return-text>One moment.</p>
+    <p><a href="/">Back to the shop</a></p>
+  </main>
+  <script>
+    import '../../scripts/return.ts'
+  </script>
+</Base>

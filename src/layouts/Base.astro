@@ -41,8 +41,9 @@ const indexable = env.INDEXABLE === 'true' && !preview
     {image && <meta property="og:image" content={image} />}
     <meta name="theme-color" content="#0a0a09" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {env.STRIPE_PUBLISHABLE_KEY && <script is:inline src="https://js.stripe.com/endive/stripe.js" async></script>}
   </head>
-  <body data-gmc={env.GMC_URL} data-shop={env.SHOP_SLUG}>
+  <body data-gmc={env.GMC_URL} data-shop={env.SHOP_SLUG} data-stripe-pk={env.STRIPE_PUBLISHABLE_KEY}>
     {preview && <div class="preview-bar" role="status">Preview. This product is not on sale yet, and nobody else can see this page.</div>}
     <Header overlay={overlay} markets={markets} market={market} />
     <slot />
@@ -51,6 +52,7 @@ const indexable = env.INDEXABLE === 'true' && !preview
     <script>
       import '../scripts/shop.ts'
       import '../scripts/cart.ts'
+      import '../scripts/checkout.ts'
     </script>
   </body>
 </html>
