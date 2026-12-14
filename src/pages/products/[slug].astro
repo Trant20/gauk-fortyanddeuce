@@ -35,6 +35,7 @@ const cmRows = page?.size_guide?.measurements ?? []
 const bg = page ? (page.hero_bg_url ?? page.storefront.hero_url) : null
 const buyLabel = preview ? 'PREVIEW ONLY' : BUYING_OPEN ? 'PICK YOUR SIZE' : 'OPENING SOON'
 const desc = page ? (page.headline ?? `${page.title}, printed to order.`) : ''
+const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Shop', item: `${Astro.url.origin}/` }, { '@type': 'ListItem', position: 2, name: page.title }] }).replace(/</g, '\\u003c') : ''
 ---
 {page && shown && price ? (
   <Base title={`${page.title} | Forty&Deuce`} description={desc} image={page.cover_url} markets={page.markets} market={market} storefront={page.storefront} preview={preview} overlay>
@@ -66,6 +67,7 @@ const desc = page ? (page.headline ?? `${page.title}, printed to order.`) : ''
 
     <section class="buybar" id="top" data-buybar>
       <div class="title">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Shop</a><span aria-hidden="true">/</span><span aria-current="page">{page.title}</span></nav>
         <h1>{page.title}</h1>
         {page.type_label && <p class="type">{page.type_label}</p>}
         <p class="priceline" aria-live="polite">
@@ -93,15 +95,13 @@ const desc = page ? (page.headline ?? `${page.title}, printed to order.`) : ''
       </div>
     </section>
 
-    {page.fact_tiles.length > 0 && (
-      <section class="wrap facts">
-        {page.fact_tiles.map(t => <div><h3>{t.title}</h3><p>{t.text}</p></div>)}
-      </section>
-    )}
-
     <section class="story">
       <div class="wrap inner">
-        {art && <div class="pic art"><canvas data-art={art.preview_url} width={Math.min(900, art.width_px)} height={Math.round(Math.min(900, art.width_px) * art.height_px / art.width_px)} role="img" aria-label={`${page.title}, close view`}></canvas></div>}
+        {page.fact_tiles.length > 0 && (
+          <div class="facts">
+            {page.fact_tiles.map(t => <div><h3>{t.title}</h3><p>{t.text}</p></div>)}
+          </div>
+        )}
         <div class="text">
           <h2>{page.headline ?? page.title}</h2>
           <div class="prose" set:html={page.description_html}></div>
@@ -143,6 +143,7 @@ const desc = page ? (page.headline ?? `${page.title}, printed to order.`) : ''
       </section>
     )}
 
+    {crumbs && <script type="application/ld+json" set:html={crumbs}></script>}
     {json && <script type="application/json" id="product-data" set:html={json}></script>}
     <script>
       import '../../scripts/product.ts'

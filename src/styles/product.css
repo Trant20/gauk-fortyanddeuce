@@ -57,14 +57,23 @@
 @media (max-width: 720px) { .buy { min-width: 0; width: 100%; } }
 
 /* facts, story, guide, more */
-.facts { padding-top: 72px; padding-bottom: 56px; display: flex; flex-wrap: wrap; gap: 40px; }
-.facts > div { flex: 1 1 240px; border-top: 3px solid var(--accent); padding-top: 18px; }
-.facts h3 { margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-size: 30px; }
-.facts p { margin: 0; line-height: 1.55; color: var(--muted); }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; font-size: var(--text-sm); color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--accent); }
+.crumbs [aria-current] { color: var(--text); }
 .story { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.story .inner { padding-top: 72px; padding-bottom: 72px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
-.story .pic { flex: 1 1 420px; min-width: 0; max-width: 560px; }
-.story .text { flex: 1 1 380px; min-width: 0; }
+.story .inner { padding-top: 72px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 56px; }
+.story .facts { display: flex; flex-wrap: wrap; gap: 40px; }
+.story .facts > div { flex: 1 1 240px; border-top: 3px solid var(--accent); padding-top: 18px; }
+.story .facts h3 { margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.05; }
+.story .facts p { margin: 0; line-height: 1.55; color: var(--muted); }
+.story .text { min-width: 0; }
+/* desktop: the fact tiles take the narrow left column (a quarter), the description the wider right (three quarters) */
+@media (min-width: 900px) {
+  .story .inner:has(.facts) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 72px; align-items: start; }
+  .story .facts { flex-direction: column; flex-wrap: nowrap; gap: 32px; }
+  .story .facts > div { flex: none; }
+}
 .story h2 { margin: 0 0 20px; font-family: var(--display); font-weight: 900; font-size: clamp(44px, 6vw, 80px); line-height: .95; }
 .prose { font-size: var(--text-xl); line-height: 1.6; color: var(--text); }
 .prose p { margin: 0 0 16px; }

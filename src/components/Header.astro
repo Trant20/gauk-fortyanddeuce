@@ -1,17 +1,22 @@
 ---
+import Brand from './Brand.astro'
+import { logoScale } from '../lib/config'
 import { MARKET_LABEL, type Market } from '../lib/markets'
-import type { MarketInfo } from '../lib/catalogue'
+import type { MarketInfo, Storefront } from '../lib/catalogue'
 
-interface Props { overlay?: boolean, markets?: MarketInfo[], market?: Market | null }
-const { overlay = false, markets = [], market = null } = Astro.props
+// Over a hero picture the header is see-through. After the hero it is a slim solid bar that hides when you scroll down and
+// returns when you scroll up (src/scripts/header.ts). Pages with no hero get the solid bar from the start.
+interface Props { overlay?: boolean, markets?: MarketInfo[], market?: Market | null, storefront?: Storefront | null }
+const { overlay = false, markets = [], market = null, storefront = null } = Astro.props
+const logo = storefront?.logo_url ?? null
 ---
-<header class:list={['site-header', { over: overlay }]}>
-  <a class="brand" href="/">FORTY&amp;DEUCE</a>
+<header class:list={['site-header', { over: overlay, 'is-solid': !overlay }]} style={`--logo-scale:${logoScale(storefront?.logo_scale)}`} data-header>
+  <Brand logo={logo} />
   <nav class="site-nav" aria-label="Main">
-    <a href="/">Shop</a>
+    <a class="shop-link" href="/">Shop</a>
     {markets.length > 0 && (
       <label class="shipto">
-        Ship to
+        <span class="shipto-label">Ship to</span>
         <select data-market-select aria-label="Ship to">
           {market === null && <option value="" selected disabled>Choose</option>}
           {markets.map(m => <option value={m.market} selected={m.market === market}>{MARKET_LABEL[m.market]} ({m.currency})</option>)}
@@ -21,3 +26,4 @@ const { overlay = false, markets = [], market = null } = Astro.props
     {markets.length > 0 && <button type="button" class="cart-btn" data-cart-open aria-label="Open cart">Cart <span data-cart-count hidden>0</span></button>}
   </nav>
 </header>
+{markets.length > 0 && <button type="button" class="cart-fab" data-cart-open aria-label="Open cart">Cart <span data-cart-count hidden>0</span></button>}

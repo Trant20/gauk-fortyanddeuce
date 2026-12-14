@@ -1,13 +1,25 @@
 ---
-import { LEGAL } from '../lib/config'
+import Brand from './Brand.astro'
+import { FOOTER_COLUMNS } from '../lib/config'
 
-interface Props { text?: string | null }
-const { text = null } = Astro.props
+interface Props { text?: string | null, logo?: string | null }
+const { text = null, logo = null } = Astro.props
+const year = new Date().getFullYear()
 ---
 <footer class="site-footer">
-  <span class="brand">FORTY&amp;DEUCE</span>
-  <p>{text ?? 'Made on demand, no minimums.'}</p>
-  <nav aria-label="Legal">
-    {LEGAL.map(l => <a href={l.href}>{l.label}</a>)}
-  </nav>
+  <div class="foot-top">
+    <div class="foot-about">
+      <Brand logo={logo} />
+      <p>{text ?? 'Made on demand, no minimums.'}</p>
+    </div>
+    <nav class="foot-cols" aria-label="Footer">
+      {FOOTER_COLUMNS.map(col => (
+        <div class="foot-col">
+          <h2>{col.title}</h2>
+          <ul>{col.links.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+  <p class="foot-base">&copy; {year} Forty&amp;Deuce. Printed on demand, shipped free.</p>
 </footer>

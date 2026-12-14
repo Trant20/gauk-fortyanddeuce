@@ -10,3 +10,13 @@ export const LEGAL = [
   { label: 'Terms', href: 'https://preferences.gaukmedia.com/terms/' },
   { label: 'Contact', href: 'https://preferences.gaukmedia.com/contact/' },
 ]
+
+// The footer's link columns. Shipping and returns is added here once the central terms page has its section.
+export const FOOTER_COLUMNS = [
+  { title: 'Shop', links: [{ label: 'All products', href: '/' }] },
+  { title: 'Help', links: [LEGAL[2]] },
+  { title: 'Legal', links: [LEGAL[0], LEGAL[1]] },
+]
+
+// The logo size GMC sends is a percentage (50 to 200). Anything else means the standard size.
+export const logoScale = (v: number | null | undefined): number => (typeof v === 'number' && Number.isFinite(v) && v >= 50 && v <= 200 ? v / 100 : 1)

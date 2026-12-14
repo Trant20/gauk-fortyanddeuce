@@ -1,0 +1,9 @@
+---
+// The shop's name as a link home: the logo picture when GMC has one, always with the name written beside it.
+interface Props { logo?: string | null }
+const { logo = null } = Astro.props
+---
+<a class="brand" href="/" aria-label="Forty&Deuce, home">
+  {logo && <img class="logo" src={logo} alt="" decoding="async" />}
+  <span class="word">FORTY&amp;DEUCE</span>
+</a>
