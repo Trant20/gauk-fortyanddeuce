@@ -57,3 +57,7 @@ body.cart-open { overflow: hidden; }
 .cart-pay-note { margin: 12px 0; color: var(--muted); }
 .cart-pay-note:empty { display: none; }
 @media (max-width: 480px) { .cart-pay { padding-left: 16px; padding-right: 16px; } }
+
+/* Stripe draws its own form in its own colours, so it sits on a light panel and stays readable on the dark shop */
+.cart-pay-mount { background: var(--pay-surface); border-radius: var(--radius-lg); padding: 16px; min-height: 160px; }
+.cart-pay-mount:empty { display: none; }
