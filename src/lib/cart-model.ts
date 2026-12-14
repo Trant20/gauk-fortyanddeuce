@@ -97,3 +97,11 @@ export const checkoutBody = (market: string, email: string, lines: CartLine[], a
   market, email: email.trim(), lines: lines.map(l => ({ variant_id: l.variant_id, quantity: l.quantity })), ...(attribution ? { attribution } : {}),
 })
 export const ATTRIBUTION_KEY = 'fd_attr'
+
+// First touch wins, but a visit that only landed on a page (no campaign tags, no sender) does not block a later visit that carries them.
+const hasSource = (a: Attribution): boolean => Boolean(a.utm_source || a.utm_medium || a.utm_campaign || a.referrer)
+export const mergeAttribution = (kept: Attribution | null, now: Attribution | null): Attribution | null => {
+  if (!now) return kept
+  if (!kept) return now
+  return !hasSource(kept) && hasSource(now) ? now : kept
+}

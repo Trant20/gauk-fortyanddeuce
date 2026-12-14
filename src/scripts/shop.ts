@@ -1,6 +1,6 @@
 import { money } from '../lib/format'
 import { MARKET_COOKIE } from '../lib/markets'
-import { ATTRIBUTION_KEY, attributionFrom } from '../lib/cart-model'
+import { ATTRIBUTION_KEY, attributionFrom, mergeAttribution, type Attribution } from '../lib/cart-model'
 
 // Runs on every page: the Ship-to choice, and the "From $x" prices that follow it.
 
@@ -30,8 +30,10 @@ if (selects.length > 0) {
 
 // Remember where this visitor first came from (the first page they land on), for the order if they buy.
 try {
-  if (!localStorage.getItem(ATTRIBUTION_KEY)) {
-    const a = attributionFrom(location.search, document.referrer, location.hostname, location.pathname)
-    if (a) localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(a))
+  if (!location.pathname.startsWith('/checkout')) {
+    let kept: Attribution | null = null
+    try { kept = JSON.parse(localStorage.getItem(ATTRIBUTION_KEY) ?? 'null') as Attribution | null } catch { kept = null }
+    const next = mergeAttribution(kept, attributionFrom(location.search, document.referrer, location.hostname, location.pathname))
+    if (next && next !== kept) localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(next))
   }
 } catch { /* storage unavailable: the order simply has no source */ }

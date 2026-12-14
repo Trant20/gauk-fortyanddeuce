@@ -22,7 +22,7 @@
   --text-lg: 17px;
   --text-xl: 19px;
   --tap: 44px;
-  --pay-surface: #ffffff;
+  --danger: #e5604d;
 }
 @media (max-width: 720px) { :root { --pad: 20px; } }
 

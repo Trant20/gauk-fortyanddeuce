@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro'
+import { marketFor } from '../../lib/request-market'
+import '../../styles/checkout.css'
+const { market } = marketFor(Astro)
+---
+<Base title="Checkout | Forty&Deuce" market={market}>
+  <main class="co" data-checkout data-market={market ?? ''}>
+    <div class="co-main">
+      <h1>Checkout</h1>
+      <p class="co-msg" data-co-msg role="alert" hidden></p>
+      <form class="co-form" data-co-form hidden novalidate>
+        <section>
+          <h2>Contact</h2>
+          <p class="co-email"><span data-co-email></span> <a href="/">Change</a></p>
+        </section>
+        <section>
+          <h2>Delivery</h2>
+          <div class="co-field" data-co-address></div>
+        </section>
+        <section>
+          <h2>Payment</h2>
+          <div class="co-field" data-co-payment></div>
+        </section>
+        <button type="submit" class="co-pay" data-co-pay disabled>PAY</button>
+        <p class="co-error" data-co-error role="alert"></p>
+        <p class="co-secure">Card details go straight to Stripe. We never see or store them.</p>
+      </form>
+      <p class="co-loading" data-co-loading>Loading your order.</p>
+      <p class="co-back"><a href="/">Back to the shop</a></p>
+    </div>
+    <aside class="co-summary" aria-label="Order summary" data-co-summary hidden>
+      <h2>Your order</h2>
+      <ul class="co-lines" data-co-lines></ul>
+      <dl class="co-totals">
+        <div><dt>Subtotal</dt><dd data-co-subtotal></dd></div>
+        <div><dt>Shipping</dt><dd>Free</dd></div>
+        <div class="grand"><dt>Total</dt><dd data-co-total></dd></div>
+      </dl>
+      <p class="co-delivery" data-co-delivery></p>
+    </aside>
+  </main>
+  <script>
+    import '../../scripts/checkout-page.ts'
+  </script>
+</Base>

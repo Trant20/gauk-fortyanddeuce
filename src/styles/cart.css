@@ -44,20 +44,3 @@ body.cart-open { overflow: hidden; }
 .cart-checkout:disabled { background: var(--line-2); color: var(--muted); cursor: not-allowed; }
 .cart-note { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: var(--text-sm); }
 @media (max-width: 480px) { .cart-head, .cart-ship, .cart-body, .cart-msg, .cart-foot { padding-left: 16px; padding-right: 16px; } .cart .line { grid-template-columns: 56px 1fr auto; } .cart .thumb { width: 56px; height: 56px; } }
-
-/* the payment pane inside the cart */
-.cart-email { display: block; margin: 0 0 14px; }
-.cart-email span { display: block; margin-bottom: 6px; color: var(--muted); font-size: var(--text-sm); }
-.cart-email input { width: 100%; min-height: var(--tap); background: var(--bg); color: var(--text); border: 1px solid var(--line-3); border-radius: var(--radius); padding: 0 12px; font: inherit; }
-.cart-pay { display: none; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; padding: 16px 24px 24px; }
-.cart.paying .cart-pay { display: flex; }
-.cart.paying .cart-body, .cart.paying .cart-foot, .cart.paying .cart-ship, .cart.paying .cart-msg { display: none; }
-.cart-back { align-self: flex-start; min-height: var(--tap); padding: 0; background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: var(--text-md); }
-.cart-back:hover { color: var(--text); }
-.cart-pay-note { margin: 12px 0; color: var(--muted); }
-.cart-pay-note:empty { display: none; }
-@media (max-width: 480px) { .cart-pay { padding-left: 16px; padding-right: 16px; } }
-
-/* Stripe draws its own form in its own colours, so it sits on a light panel and stays readable on the dark shop */
-.cart-pay-mount { background: var(--pay-surface); border-radius: var(--radius-lg); padding: 16px; min-height: 160px; }
-.cart-pay-mount:empty { display: none; }
