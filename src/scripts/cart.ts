@@ -130,7 +130,7 @@ function start(panel: HTMLElement): void {
     window.clearTimeout(timer); timer = window.setTimeout(() => { void reprice() }, 300)
   }
 
-  const focusable = (): HTMLElement[] => Array.from(panel.querySelectorAll<HTMLElement>('button, a[href], select')).filter(e => !(e as HTMLButtonElement).disabled)
+  const focusable = (): HTMLElement[] => Array.from(panel.querySelectorAll<HTMLElement>('button, a[href], select, input')).filter(e => !(e as HTMLButtonElement).disabled)
   function open(from?: HTMLElement | null): void {
     opener = from ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     panel.hidden = false; if (scrim) scrim.hidden = false
@@ -163,8 +163,10 @@ function start(panel: HTMLElement): void {
     if (r.result === 'full') say(`Your cart holds up to ${MAX_CART_LINES} different items. Remove one to add another.`)
   })
   window.addEventListener('fd:market', () => { if (!panel.hidden) void reprice() })
+  // A payment went through: the cart is empty now.
+  window.addEventListener('fd:paid', () => { lines = []; view = null; save(); render() })
   checkout.addEventListener('click', () => {
-    const go = new CustomEvent('fd:checkout', { cancelable: true, detail: { market: market(), lines } })
+    const go = new CustomEvent('fd:checkout', { cancelable: true, detail: { market: market(), lines, view } })
     if (window.dispatchEvent(go)) say('Card payment is being connected. Please try again shortly.')
   })
   save(); render()

@@ -38,3 +38,6 @@ export const payLabel = (total: string | null): string => (total ? `Pay ${total}
 // Whether every colour handed to Stripe is a plain hex value, which is all its frames accept for the main colours.
 export const plainHex = (v: string): boolean => /^#[0-9a-fA-F]{6}$/.test(v)
 export const stripeColoursOk = (t: Tokens): boolean => [t.accent, t.card, t.text, t.danger].every(plainHex)
+
+// A Checkout Session id is the part of its client secret before "_secret_".
+export const sessionIdFrom = (clientSecret: string): string => clientSecret.split('_secret_')[0]
