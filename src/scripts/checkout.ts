@@ -133,8 +133,8 @@ function start(cart: HTMLElement): void {
     wallet.on?.('confirm', ((ev: unknown) => { void pay({ expressCheckoutConfirmEvent: ev }) }) as never)
     const contact = c.createContactDetailsElement()
     const address = c.createShippingAddressElement({ fields: { phone: 'always' } })
-    // The delivery address is already collected above, so the card form asks only for the minimum its bank needs, and has no second address.
-    const payment = c.createPaymentElement({ fields: { billingDetails: { address: 'if_required' } } })
+    // The delivery address is already collected above, so the card form asks for no billing address at all. It is sent to Stripe as the billing address when paying.
+    const payment = c.createPaymentElement({ fields: { billingDetails: { address: 'never' } } })
     wallet.mount(walletEl); contact.mount(contactEl); address.mount(addressEl); payment.mount(paymentEl)
     mounted = [wallet, contact, address, payment]
     c.on('change', (s) => {
@@ -216,7 +216,9 @@ function start(cart: HTMLElement): void {
     const sessionId = sessionIdFrom(secret); const number = orderNumber
     const email = (carry.email ?? '').trim()
     try {
-      const options = { redirect: 'if_required', ...extra }
+      const express = 'expressCheckoutConfirmEvent' in extra
+      const billing = !express && carry.shippingAddress ? { billingAddress: carry.shippingAddress } : {}
+      const options = { redirect: 'if_required', ...billing, ...extra }
       let outcome: Outcome
       if (typeof checkout.confirm === 'function' && !('expressCheckoutConfirmEvent' in extra)) outcome = await checkout.confirm(options)
       else {
