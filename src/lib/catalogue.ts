@@ -12,7 +12,7 @@ export interface Colour { key: string, label: string, dark: boolean }
 export interface MarketInfo { market: Market, currency: string }
 export interface FromPrice { currency: string, price_minor: number }
 export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>> }
-export interface Art { preview_url: string, width_px: number, height_px: number }
+export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number }
 export interface FactTile { title: string, text: string }
 export interface Measurement { label: string, note: string, values: Record<string, number | null> }
 export interface Storefront { hero_url: string | null, hero_darkness: number, accent: string | null, footer_text: string | null }

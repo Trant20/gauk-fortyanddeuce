@@ -7,7 +7,7 @@
 .hero .ghost { position: absolute; left: 2%; bottom: -10px; font-family: var(--display); font-weight: 900; font-size: clamp(90px, 25vw, 360px); line-height: .8; letter-spacing: -.01em; color: rgba(236,231,220,.07); white-space: nowrap; pointer-events: none; user-select: none; }
 .hero .art { position: relative; width: 100%; animation: drop .9s cubic-bezier(.2,.8,.2,1) both; }
 .art canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 36px 36px rgba(0,0,0,.65)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.hero .art canvas { transform: translate(calc(var(--mx) * -16px), calc(var(--my) * -8px)) rotate(calc(var(--mx) * -1.2deg)); transition: transform .25s ease-out; }
+.hero .art canvas { transform: translate(calc(var(--mx) * -16px), calc(var(--my) * -8px)) rotate(calc(var(--mx) * -1.2deg)) scale(var(--art-scale, 1)); transition: transform .25s ease-out; }
 .hero .photo { position: relative; width: min(320px, 72%); aspect-ratio: 2 / 3; margin: 24px auto 0; -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 42%, transparent 74%); mask-image: radial-gradient(ellipse at 50% 46%, #000 42%, transparent 74%); transform: translate(calc(var(--mx) * 10px), calc(var(--my) * 6px)); transition: transform .25s ease-out; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
 .photo img.on { opacity: 1; }

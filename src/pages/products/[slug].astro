@@ -45,7 +45,7 @@ const desc = page ? (page.headline ?? `${page.title}, printed to order.`) : ''
       <div class="fadeout"></div>
       {page.ghost_word && <div class="ghost" aria-hidden="true">{page.ghost_word.toUpperCase()}</div>}
       {art && (
-        <div class="art" data-parallax="art">
+        <div class="art" data-parallax="art" style={`--art-scale: ${(art.scale ?? 100) / 100}`}>
           <canvas data-art={art.preview_url} width={Math.min(900, art.width_px)} height={Math.round(Math.min(900, art.width_px) * art.height_px / art.width_px)} role="img" aria-label={page.title}></canvas>
         </div>
       )}
