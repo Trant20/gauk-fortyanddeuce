@@ -22,6 +22,26 @@
 .dots button[aria-current="true"]::before { background: var(--accent); }
 .only-art .photo, .only-art .photo-tools { display: none; }
 
+/* phones and small tablets: the art on top, the scene as a large thumb overlapping its lower right corner. Tapping the thumb swaps the two. */
+@media (max-width: 899px) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: start; padding: 72px var(--pad) 18px; }
+  .hero .art { grid-column: 1 / 3; grid-row: 1; width: min(80%, 420px); z-index: 1; }
+  .hero .photo { grid-column: 2; grid-row: 2; width: min(100%, 240px); justify-self: end; margin: -20vw 0 0; z-index: 2; }
+  .hero .photo-tools { grid-column: 1; grid-row: 2; align-self: end; justify-self: start; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+  .hero.swap .photo { grid-column: 1 / 3; grid-row: 1; width: min(80%, 420px); justify-self: center; margin: 0; z-index: 1; }
+  .hero.swap .art { grid-column: 2; grid-row: 2; width: min(100%, 240px); justify-self: end; margin: -20vw 0 0; z-index: 2; }
+  .hero [role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hero [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .only-art .art { width: 100%; }
+}
+
+/* small tablets: the same picture, kept to a column in the middle so the thumb still overlaps the art */
+@media (min-width: 560px) and (max-width: 899px) {
+  .hero { padding-inline: max(var(--pad), calc((100% - 520px) / 2)); }
+  .hero .art { width: 92%; }
+  .only-art .art { width: 100%; }
+}
+
 @media (min-width: 900px) {
   .hero { height: 640px; padding: 0; }
   .hero .art { position: absolute; left: 2%; top: 72px; width: min(760px, 57%); height: 520px; }

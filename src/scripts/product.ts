@@ -32,6 +32,35 @@ function parallax(): void {
   hero.addEventListener('mouseleave', () => { hero.style.setProperty('--mx', '0'); hero.style.setProperty('--my', '0') })
 }
 
+// On phones the scene is a thumb over the art's corner. Tapping the thumb (or Enter on it) swaps the two. Desktop keeps its side by side layout.
+function heroSwap(): void {
+  const hero = document.querySelector<HTMLElement>('[data-hero]')
+  const art = hero?.querySelector<HTMLElement>('.art')
+  const photo = hero?.querySelector<HTMLElement>('[data-photo]')
+  if (!hero || !art || !photo || hero.classList.contains('only-art')) return
+  const phone = matchMedia('(max-width: 899px)')
+  const thumb = (): HTMLElement => (hero.classList.contains('swap') ? art : photo)
+  const sync = (): void => {
+    for (const el of [art, photo]) { el.removeAttribute('role'); el.removeAttribute('tabindex'); el.removeAttribute('aria-label') }
+    if (!phone.matches) return
+    const t = thumb()
+    t.setAttribute('role', 'button'); t.tabIndex = 0
+    t.setAttribute('aria-label', t === photo ? 'Show the scene larger' : 'Show the art larger')
+  }
+  const flip = (): void => {
+    if (!phone.matches) return
+    const change = (): void => { hero.classList.toggle('swap'); sync() }
+    const start = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition
+    if (start && !matchMedia('(prefers-reduced-motion: reduce)').matches) start.call(document, change); else change()
+  }
+  for (const el of [art, photo]) {
+    el.addEventListener('click', () => { if (el === thumb()) flip() })
+    el.addEventListener('keydown', (e) => { if (el === thumb() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flip() } })
+  }
+  phone.addEventListener('change', () => { if (!phone.matches) hero.classList.remove('swap'); sync() })
+  sync()
+}
+
 function sizeGuide(): void {
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-unit]')
   buttons.forEach(b => b.addEventListener('click', () => {
@@ -122,5 +151,6 @@ function product(): void {
 
 drawArt()
 parallax()
+heroSwap()
 sizeGuide()
 product()
