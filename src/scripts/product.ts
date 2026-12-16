@@ -1,7 +1,7 @@
 import { cmToInches } from '../lib/format'
 import type { Colour, MarketInfo, Model, Picture, Variant } from '../lib/catalogue'
 import { MARKET_LABEL, type Market } from '../lib/markets'
-import { hasBothModels, hasSize, picturesFor, priceView } from '../lib/product-view'
+import { hasBothModels, hasSize, pictureLook, picturesFor, priceView } from '../lib/product-view'
 
 // The product page in the browser: colour, size, him or her, the photo, the price for the shopper's market, and the art drawn on a canvas.
 
@@ -82,6 +82,7 @@ function product(): void {
   const all = <T extends HTMLElement>(sel: string) => Array.from(document.querySelectorAll<T>(sel))
   const layers = all<HTMLImageElement>('[data-layer]').sort((a, b) => Number(a.dataset.layer) - Number(b.dataset.layer))
   const dots = $('[data-dots]')
+  const frame = $('[data-photo]')
   const buy = $<HTMLButtonElement>('[data-buy]')
   const options = $('[data-options]')
   let visible = 0
@@ -91,6 +92,8 @@ function product(): void {
     state.idx = Math.min(state.idx, Math.max(0, pics.length - 1))
     const pic = pics[state.idx]
     if (!pic || layers.length < 2) return
+    // The frame takes the look of the picture being shown (its scene's edge fade, and whole or filling).
+    if (frame) { const look = pictureLook(pic); frame.style.setProperty('--fade', String(look.fade)); frame.classList.toggle('whole', look.whole) }
     const current = layers[visible]
     if (current.getAttribute('src') !== pic.url) {
       const next = layers[1 - visible]

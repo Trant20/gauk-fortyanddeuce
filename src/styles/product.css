@@ -8,9 +8,12 @@
 .hero .art { position: relative; width: 100%; animation: drop .9s cubic-bezier(.2,.8,.2,1) both; }
 .art canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 36px 36px rgba(0,0,0,.65)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .hero .art canvas { transform: translate(calc(var(--mx) * -16px), calc(var(--my) * -8px)) rotate(calc(var(--mx) * -1.2deg)) scale(var(--art-scale, 1)); transition: transform .25s ease-out; }
-.hero .photo { position: relative; width: min(320px, 72%); aspect-ratio: 2 / 3; margin: 24px auto 0; -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 42%, transparent 74%); mask-image: radial-gradient(ellipse at 50% 46%, #000 42%, transparent 74%); transform: translate(calc(var(--mx) * 10px), calc(var(--my) * 6px)); transition: transform .25s ease-out; }
+.hero .photo { position: relative; width: min(320px, 72%); aspect-ratio: 2 / 3; margin: 24px auto 0; -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 calc(42% + (1 - var(--fade, 1)) * 58%), transparent calc(74% + (1 - var(--fade, 1)) * 26%)); mask-image: radial-gradient(ellipse at 50% 46%, #000 calc(42% + (1 - var(--fade, 1)) * 58%), transparent calc(74% + (1 - var(--fade, 1)) * 26%)); transform: translate(calc(var(--mx) * 10px), calc(var(--my) * 6px)); transition: transform .25s ease-out; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
 .photo img.on { opacity: 1; }
+/* A product shot on a clear background shows whole, in a square frame, instead of filling a tall one and being cropped at the sides. */
+.hero .photo.whole { aspect-ratio: 1 / 1; }
+.hero .photo.whole img { object-fit: contain; }
 .photo-tools { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
 .pill { display: inline-flex; border: 1px solid var(--line-3); border-radius: var(--radius); overflow: hidden; }
 .pill button { min-height: var(--tap); padding: 0 16px; background: transparent; color: var(--text); border: 0; font-weight: 600; font-size: var(--text-md); }
@@ -47,6 +50,7 @@
   .hero .art { position: absolute; left: 2%; top: 72px; width: min(760px, 57%); height: 520px; }
   .hero .art canvas { width: 100%; height: 100%; object-fit: contain; }
   .hero .photo { position: absolute; right: 3%; top: 56px; width: min(420px, 38%); margin: 0; }
+  .hero .photo.whole { width: min(520px, 46%); }
   .hero .photo-tools { position: absolute; right: 3%; bottom: 34px; width: min(420px, 38%); margin: 0; z-index: 3; }
   .only-art .art { left: 50%; transform: translateX(-50%); }
 }

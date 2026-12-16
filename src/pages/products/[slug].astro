@@ -4,7 +4,7 @@ import ProductCard from '../../components/ProductCard.astro'
 import { CatalogueDown, getPage, type Page } from '../../lib/catalogue'
 import { BUYING_OPEN, COLOUR_FILL, FALLBACK_FILL } from '../../lib/config'
 import type { Market } from '../../lib/markets'
-import { firstColour, hasBothModels, hasSize, picturesFor, priceView } from '../../lib/product-view'
+import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView } from '../../lib/product-view'
 import { marketFor } from '../../lib/request-market'
 import '../../styles/product.css'
 
@@ -26,6 +26,7 @@ const colour = page ? firstColour(page) : ''
 const bothModels = page ? hasBothModels(page.pictures) : false
 const model = bothModels ? 'him' as const : null
 const pics = page ? picturesFor(page, colour, model) : []
+const look = pictureLook(pics[0])
 const price = page && shown ? priceView(page.variants, page.markets, colour, null, shown) : null
 const colourLabel = page?.colours.find(c => c.key === colour)?.label ?? ''
 const data = page && shown ? { title: page.title, markets: page.markets, colours: page.colours, sizes: page.sizes, variants: page.variants, pictures: page.pictures, colour, model, market: shown, buying: BUYING_OPEN && !preview, preview } : null
@@ -50,7 +51,7 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
           <canvas data-art={art.preview_url} width={Math.min(900, art.width_px)} height={Math.round(Math.min(900, art.width_px) * art.height_px / art.width_px)} role="img" aria-label={page.title}></canvas>
         </div>
       )}
-      <div class="photo" data-photo>
+      <div class:list={['photo', { whole: look.whole }]} style={`--fade:${look.fade}`} data-photo>
         {pics[0] && <img src={pics[0].url} alt={pics[0].alt} class="on" data-layer="0" />}
         <img alt="" data-layer="1" />
       </div>

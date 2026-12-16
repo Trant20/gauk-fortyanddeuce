@@ -44,6 +44,13 @@ export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model:
   return worn.length > 0 ? worn : pool
 }
 
+// How a picture sits in the hero frame: the fade as a number from 0 to 1 and whether the whole picture shows. Anything missing or out of range
+// gets the look every picture had before this setting existed.
+export function pictureLook(p: Pick<Picture, 'fade' | 'whole'> | undefined): { fade: number, whole: boolean } {
+  const f = p?.fade
+  return { fade: typeof f === 'number' && Number.isFinite(f) && f >= 0 && f <= 100 ? f / 100 : 1, whole: p?.whole === true }
+}
+
 // The colour a product opens on: black when it has it, otherwise the first colour that has something to buy.
 export const firstColour = (page: Pick<Page, 'colours' | 'variants'>): string => {
   const stocked = page.colours.filter(c => page.variants.some(v => v.colour === c.key))

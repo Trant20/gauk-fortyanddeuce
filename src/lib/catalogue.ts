@@ -5,7 +5,9 @@ import type { Market } from './markets'
 // Fields marked optional are not sent by older GMC versions, so the shop still works when they are missing.
 
 export type Model = 'him' | 'her'
-export interface Picture { url: string, alt: string, colour: string | null, model: Model | null }
+// fade (0 to 100) is how much the picture's edges melt into the page; whole says to show all of the picture instead of filling the frame.
+// Both are set per scene in GMC. A picture without them (an older answer) looks as it always did: full fade, fills the frame.
+export interface Picture { url: string, alt: string, colour: string | null, model: Model | null, fade?: number, whole?: boolean }
 export interface VariantPrice { price_minor: number, delivery_min_days: number | null, delivery_max_days: number | null }
 export interface Variant { id: string, size: string, colour: string, label: string, prices: Partial<Record<Market, VariantPrice>> }
 export interface Colour { key: string, label: string, dark: boolean }
