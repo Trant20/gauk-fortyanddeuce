@@ -2,6 +2,7 @@ import { cmToInches } from '../lib/format'
 import type { Colour, MarketInfo, Model, Picture, Variant } from '../lib/catalogue'
 import { MARKET_LABEL, type Market } from '../lib/markets'
 import { hasBothModels, hasSize, pictureLook, picturesFor, priceView } from '../lib/product-view'
+import { lightbox, type Slide } from './lightbox'
 
 // The product page in the browser: colour, size, him or her, the photo, the price for the shopper's market, and the art drawn on a canvas.
 
@@ -137,6 +138,19 @@ function product(): void {
     all('[data-model]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === state.model)))
     showPicture()
   }
+
+  // The expand button opens the viewer on the picture showing now. It goes through this colour's pictures, then the artwork.
+  const expand = $<HTMLButtonElement>('[data-expand]')
+  const viewer = expand ? lightbox() : null
+  if (expand && !viewer) expand.remove()
+  expand?.addEventListener('click', () => {
+    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model)
+    const slides: Slide[] = pics.map(p => ({ url: p.url, alt: p.alt }))
+    const art = document.querySelector<HTMLCanvasElement>('canvas[data-art]')
+    if (art?.dataset.art) slides.push({ url: art.dataset.art, alt: art.getAttribute('aria-label') ?? data.title, art: true })
+    // Closing leaves the hero on the picture that was last looked at.
+    viewer?.open(slides, state.idx, (i) => { if (i < pics.length && i !== state.idx) { state.idx = i; showPicture() } })
+  })
 
   all('[data-colour]').forEach(b => b.addEventListener('click', () => { state.colour = b.dataset.colour ?? state.colour; state.idx = 0; render() }))
   all('[data-size]').forEach(b => b.addEventListener('click', () => { state.size = b.dataset.size ?? null; render() }))

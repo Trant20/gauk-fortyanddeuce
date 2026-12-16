@@ -63,8 +63,32 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
           </div>
         )}
         <div class="dots" data-dots hidden></div>
+        {pics.length > 0 && (
+          <button type="button" class="expand" data-expand aria-label="View full screen">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          </button>
+        )}
       </div>
     </div>
+
+    {pics.length > 0 && (
+      <dialog class="lightbox" data-lightbox aria-label={`${page.title}, pictures`}>
+        <div class="stage" data-lb-stage>
+          <img data-lb-img alt="" />
+          <canvas data-lb-canvas role="img" hidden></canvas>
+        </div>
+        <button type="button" class="lb-btn lb-close" data-lb-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+        </button>
+        <button type="button" class="lb-btn lb-prev" data-lb-prev aria-label="Previous picture">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" class="lb-btn lb-next" data-lb-next aria-label="Next picture">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+        <p class="lb-count" data-lb-count aria-live="polite"></p>
+      </dialog>
+    )}
 
     <section class="buybar" id="top" data-buybar>
       <div class="title">
