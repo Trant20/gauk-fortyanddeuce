@@ -46,7 +46,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 
 /* header: see-through over a hero, then a slim solid bar that hides on scroll down (src/scripts/header.ts) */
 body.has-preview { --preview-h: 44px; }
-.site-header { --logo-base: 48px; --logo-max: 56px; position: sticky; top: var(--preview-h, 0px); z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 10px var(--pad); background: var(--bar); border-bottom: 1px solid var(--line); transition: transform .28s ease, background-color .28s ease, border-color .28s ease, padding .28s ease; }
+.site-header { --logo-base: 48px; --logo-max: 56px; position: sticky; top: var(--preview-h, 0px); z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 10px var(--pad); background: var(--bar); border-bottom: 1px solid var(--line); transition: transform .28s ease, background-color .28s ease, border-color .28s ease, padding .28s ease, opacity .25s ease; }
 .site-header.over { position: fixed; left: 0; right: 0; padding-top: 22px; padding-bottom: 22px; background: transparent; border-bottom-color: transparent; --logo-base: 76px; --logo-max: 120px; }
 .site-header.over.is-solid { padding-top: 10px; padding-bottom: 10px; background: var(--bar); border-bottom-color: var(--line); --logo-base: 48px; --logo-max: 56px; }
 .site-header.is-hidden { transform: translateY(-100%); }
@@ -60,6 +60,8 @@ body.has-preview { --preview-h: 44px; }
   .site-header { justify-content: flex-start; padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right)); }
   .site-nav, .cart-fab { display: none !important; }
   .site-header.over { padding-top: 14px; padding-bottom: 14px; --logo-base: 56px; --logo-max: 84px; }
+  .site-header.is-away { opacity: 0; pointer-events: none; }
+  .site-header.is-away:focus-within { opacity: 1; pointer-events: auto; }
 }
 
 /* the phone bottom bar (src/components/TabBar.astro): Shop, Cart, Ship to */

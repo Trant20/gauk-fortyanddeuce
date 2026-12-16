@@ -1,5 +1,6 @@
 // The header's behaviour. See-through over a hero picture; once the hero is behind you it becomes a slim solid bar that hides when
 // you scroll down and returns when you scroll up. A floating cart button (CSS) shows while it is hidden and the cart has items.
+// On a phone the see-through header fades out the moment you start to scroll the hero (the big logo would sit over the picture), and comes back at the top.
 
 const header = document.querySelector<HTMLElement>('[data-header]')
 
@@ -8,6 +9,7 @@ if (header) {
   const hero = document.querySelector<HTMLElement>('[data-hero], .home-hero')
   const overlay = header.classList.contains('over')
   const STEP = 6
+  const AWAY = 8
   let solidAt = 0
   let last = window.scrollY
   let ticking = false
@@ -28,6 +30,7 @@ if (header) {
     const y = Math.max(0, window.scrollY)
     const solid = !overlay || y > solidAt
     header.classList.toggle('is-solid', solid)
+    header.classList.toggle('is-away', overlay && !solid && y > AWAY)
     if (!solid || document.body.classList.contains('cart-open')) { hide(false); last = y; return }
     if (y > last + STEP) { hide(true); last = y } else if (y < last - STEP) { hide(false); last = y }
   }
