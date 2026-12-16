@@ -25,9 +25,9 @@
 .dots button { width: var(--tap); height: var(--tap); padding: 0; background: transparent; border: 0; display: flex; align-items: center; justify-content: center; }
 .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--line-3); }
 .dots button[aria-current="true"]::before { background: var(--accent); }
-/* The full screen button sits quietly beside the dots and gets brighter on hover and focus. */
-.expand { width: var(--tap); height: var(--tap); padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; color: var(--muted); border: 1px solid var(--line-3); border-radius: var(--radius); cursor: pointer; }
-.expand:hover, .expand:focus-visible { color: var(--text); border-color: var(--text); }
+/* The full screen button is a tab on the hero's bottom edge, the same colour as the buy bar under it, so it reads as part of the page. */
+.hero .expand { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 3; min-height: var(--tap); padding: 0 18px; display: flex; align-items: center; gap: 8px; background: var(--bar); color: var(--muted); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.hero .expand:hover, .hero .expand:focus-visible { color: var(--text); }
 .only-art .photo, .only-art .photo-tools { display: none; }
 
 /* full screen viewer */
