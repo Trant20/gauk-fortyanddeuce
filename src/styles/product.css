@@ -25,9 +25,15 @@
 .dots button { width: var(--tap); height: var(--tap); padding: 0; background: transparent; border: 0; display: flex; align-items: center; justify-content: center; }
 .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--line-3); }
 .dots button[aria-current="true"]::before { background: var(--accent); }
-/* The full screen button is a tab in the hero's bottom right corner, the same colour as the buy bar under it, so it reads as part of the page. */
-.hero .expand { position: absolute; right: 0; bottom: 0; z-index: 3; min-height: var(--tap); padding: 0 18px; display: flex; align-items: center; gap: 8px; background: var(--bar); color: var(--muted); border: 1px solid var(--line); border-bottom: 0; border-right: 0; border-radius: var(--radius-lg) 0 0 0; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
-.hero .expand:hover, .hero .expand:focus-visible { color: var(--text); }
+/* One tab in the hero's bottom right corner, the same colour as the buy bar under it: who the picture is on (when there are both), then full screen.
+   The side that is showing is in the accent colour. */
+.hero .hero-tab { position: absolute; right: 0; bottom: 0; z-index: 3; display: flex; background: var(--bar); border: 1px solid var(--line); border-bottom: 0; border-right: 0; border-radius: var(--radius-lg) 0 0 0; }
+.hero-tab .seg { display: flex; }
+.hero-tab button { min-height: var(--tap); padding: 0 18px; display: flex; align-items: center; gap: 8px; background: transparent; color: var(--muted); border: 0; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.hero-tab button + button, .hero-tab .seg + button { border-left: 1px solid var(--line); }
+.hero-tab button:hover, .hero-tab button:focus-visible { color: var(--text); }
+.hero-tab button:focus-visible { outline-offset: -3px; }
+.hero-tab button[aria-pressed="true"] { color: var(--accent); }
 .only-art .photo, .only-art .photo-tools { display: none; }
 
 /* full screen viewer */
@@ -51,7 +57,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
 
 /* phones and small tablets: the art on top, the scene as a large thumb overlapping its lower right corner. Tapping the thumb swaps the two. */
 @media (max-width: 899px) {
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: start; padding: 72px var(--pad) 18px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: start; padding: 72px var(--pad) calc(18px + var(--tap)); }
   .hero .art { grid-column: 1 / 3; grid-row: 1; width: min(80%, 420px); z-index: 1; }
   .hero .photo { grid-column: 2; grid-row: 2; width: min(100%, 240px); justify-self: end; margin: -20vw 0 0; z-index: 2; }
   .hero .photo-tools { grid-column: 1; grid-row: 2; align-self: end; justify-self: start; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }

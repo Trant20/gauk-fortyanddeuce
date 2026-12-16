@@ -56,19 +56,21 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
         <img alt="" data-layer="1" />
       </div>
       <div class="photo-tools">
-        {bothModels && (
-          <div class="pill" role="group" aria-label="Show on">
-            <button type="button" data-model="him" aria-pressed="true">On him</button>
-            <button type="button" data-model="her" aria-pressed="false">On her</button>
-          </div>
-        )}
         <div class="dots" data-dots hidden></div>
       </div>
       {pics.length > 0 && (
-        <button type="button" class="expand" data-expand aria-label="View full screen">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
-          <span>Full screen</span>
-        </button>
+        <div class="hero-tab">
+          {bothModels && (
+            <div class="seg" role="group" aria-label="Show on">
+              <button type="button" data-model="him" aria-pressed="true">On him</button>
+              <button type="button" data-model="her" aria-pressed="false">On her</button>
+            </div>
+          )}
+          <button type="button" class="expand" data-expand aria-label="View full screen">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+            <span>Full screen</span>
+          </button>
+        </div>
       )}
     </div>
 
