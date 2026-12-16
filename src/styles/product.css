@@ -14,6 +14,8 @@
 /* A product shot on a clear background shows whole, in a square frame, instead of filling a tall one and being cropped at the sides. */
 .hero .photo.whole { aspect-ratio: 1 / 1; }
 .hero .photo.whole img { object-fit: contain; }
+/* The edge fade of a whole picture is measured from its middle to the frame's side, so it reaches a product that fills the frame: 0 is no fade, 100 melts the edges away. */
+.hero .photo.whole { -webkit-mask-image: radial-gradient(closest-side, #000 calc(100% - var(--fade, 1) * 85%), transparent 100%); mask-image: radial-gradient(closest-side, #000 calc(100% - var(--fade, 1) * 85%), transparent 100%); }
 .photo-tools { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
 .pill { display: inline-flex; border: 1px solid var(--line-3); border-radius: var(--radius); overflow: hidden; }
 .pill button { min-height: var(--tap); padding: 0 16px; background: transparent; color: var(--text); border: 0; font-weight: 600; font-size: var(--text-md); }
