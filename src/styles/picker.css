@@ -65,9 +65,11 @@
 .lb-next { right: 16px; }
 
 /* See it on a product: a quiet row of round pictures under the art. */
-.pick-kind { position: relative; z-index: 6; display: flex; justify-content: center; gap: 10px; margin-top: -36px; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
+.pick-kind { position: relative; z-index: 6; display: flex; gap: 10px; margin-top: -60px; padding: 24px var(--pad) 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent); }
+.pick-kind > button:first-child { margin-left: auto; }
+.pick-kind > button:last-child { margin-right: auto; }
 .pick-kind::-webkit-scrollbar { display: none; }
-.pick-kind button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 76px; padding: 4px 0; background: none; border: 0; color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
+.pick-kind button { transform: scale(var(--dock, 1)); transform-origin: 50% 70%; transition: transform .14s ease-out; scroll-snap-align: center; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 76px; padding: 4px 0; background: none; border: 0; color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
 .k-pic { display: block; width: 52px; height: 52px; border: 2px solid var(--line-2); border-radius: 50%; overflow: hidden; background: var(--panel); transition: border-color .2s ease; }
 .k-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .k-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

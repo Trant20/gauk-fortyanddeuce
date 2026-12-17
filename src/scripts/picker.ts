@@ -1,4 +1,6 @@
 import './quick-add'
+import './dock'
+import './filter'
 
 // The art picker (src/components/ArtPicker.astro): narrow the art to a collection, and flow through it.
 // The page is complete without this. Here we only place what the server already drew, and turn the ring.

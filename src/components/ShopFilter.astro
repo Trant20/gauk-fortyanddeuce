@@ -1,0 +1,57 @@
+---
+import type { PickChip, PickType } from '../lib/art-picker'
+import type { Market } from '../lib/markets'
+
+// The search and filter bar above the All products cards. It works on the cards already on the page, with no reload (scripts/filter.ts).
+interface Props { chips: PickChip[], types: PickType[], market: Market | null }
+const { chips, types, market } = Astro.props
+---
+<div class="shopbar" data-shopbar data-market={market ?? ''}>
+  <div class="sb-row">
+    <label class="sb-search">
+      <span class="sr">Search the shop</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+      <input type="search" data-q placeholder="Search the shop" autocomplete="off" enterkeyhint="search" />
+    </label>
+    <button type="button" class="sb-toggle" data-toggle aria-expanded="false" aria-controls="sb-panel">
+      Filters <span class="sb-count" data-active hidden></span>
+    </button>
+  </div>
+  <div class="sb-panel" id="sb-panel" data-panel hidden>
+    {chips.length > 0 && (
+      <div class="sb-group" role="group" aria-label="Collection">
+        <span class="sb-label">Collection</span>
+        <div class="sb-chips" data-group="c">
+          <button type="button" data-v="" aria-pressed="true">All</button>
+          {chips.map(c => <button type="button" data-v={c.path} aria-pressed="false">{c.name}</button>)}
+        </div>
+      </div>
+    )}
+    {types.length > 1 && (
+      <div class="sb-group" role="group" aria-label="Product type">
+        <span class="sb-label">Product</span>
+        <div class="sb-chips" data-group="t">
+          <button type="button" data-v="" aria-pressed="true">All</button>
+          {types.map(t => <button type="button" data-v={t.key} aria-pressed="false">{t.label}</button>)}
+        </div>
+      </div>
+    )}
+    <div class="sb-group">
+      <label class="sb-label" for="sb-sort">Sort</label>
+      <select id="sb-sort" data-sort>
+        <option value="">Featured</option>
+        <option value="low">Price, low to high</option>
+        <option value="high">Price, high to low</option>
+        <option value="az">Name, A to Z</option>
+      </select>
+    </div>
+    <div class="sb-group sb-price" data-price-group hidden>
+      <label class="sb-label" for="sb-max">Price <output data-maxout>Any</output></label>
+      <input type="range" id="sb-max" data-max min="0" max="0" step="1" value="0" />
+    </div>
+  </div>
+  <div class="sb-foot">
+    <p class="sb-status" data-status aria-live="polite"></p>
+    <button type="button" class="sb-clear" data-clear hidden>Clear all</button>
+  </div>
+</div>

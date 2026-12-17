@@ -1,0 +1,44 @@
+/* Search and filter above the All products cards, and the stacking cards on a phone. */
+.pick-below { --sb-h: 60px; --stack-top: calc(var(--sb-h) + 8px); }
+.shopbar { display: contents; }
+.sb-row { position: sticky; top: 0; z-index: 12; display: flex; gap: 10px; align-items: center; height: var(--sb-h); padding: 8px var(--pad); background: var(--bg); }
+.sb-search { position: relative; flex: 1 1 auto; min-width: 0; display: block; }
+.sb-search svg { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.sb-search input { width: 100%; min-height: var(--tap); padding: 0 14px 0 44px; background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--text); font: inherit; font-size: var(--text-md); }
+.sb-search input:focus { border-color: var(--accent); outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sb-toggle { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 16px; background: none; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--text); font-size: var(--text-md); font-weight: 600; }
+.sb-toggle[aria-expanded="true"] { border-color: var(--accent); }
+.sb-count { min-width: 22px; padding: 1px 6px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: var(--text-sm); font-weight: 800; text-align: center; }
+.sb-count[hidden] { display: none; }
+.sb-panel { display: flex; flex-direction: column; gap: 16px; padding: 8px var(--pad) 16px; }
+.sb-panel[hidden] { display: none; }
+.sb-group { display: flex; flex-direction: column; gap: 6px; }
+.sb-label { color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
+.sb-label output { color: var(--text); font-weight: 800; margin-left: 6px; }
+.sb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-chips button { min-height: 40px; padding: 0 14px; background: none; border: 1px solid var(--line-2); border-radius: 20px; color: var(--text); font-size: var(--text-md); font-weight: 600; }
+.sb-chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sb-group select { min-height: var(--tap); padding: 0 12px; background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--text); font: inherit; font-size: var(--text-md); }
+.sb-group input[type="range"] { width: 100%; accent-color: var(--accent); }
+.sb-group[hidden], .sb-clear[hidden] { display: none; }
+.sb-clear { min-height: var(--tap); padding: 0 4px; background: none; border: 0; color: var(--accent); font-size: var(--text-md); font-weight: 700; text-decoration: underline; }
+.sb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0 var(--pad) 8px; }
+.sb-foot:has(.sb-status:empty):has(.sb-clear[hidden]) { display: none; }
+.sb-status { margin: 0; color: var(--muted); font-size: var(--text-md); }
+.sb-status.is-empty { color: var(--text); font-size: var(--text-lg); }
+.card-wrap[hidden] { display: none; }
+
+/* On a big screen the filters sit open in one row and need no button. */
+@media (min-width: 900px) {
+  .sb-toggle { display: none; }
+  .sb-row { max-width: 520px; }
+  .sb-panel, .sb-panel[hidden] { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 16px 32px; }
+  .sb-price { min-width: 220px; }
+}
+
+/* On a phone the cards stack: each one holds near the top as you scroll and the next slides up over it. */
+@media (max-width: 599px) {
+  .pick-below .grid { grid-template-columns: 1fr; gap: 0; }
+  .pick-below .card-wrap { position: sticky; top: var(--stack-top); align-self: start; padding: 14px 0 10px; background: var(--bg); border-top: 1px solid var(--line-2); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+}

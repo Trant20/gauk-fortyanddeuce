@@ -2,12 +2,14 @@
 import Base from '../layouts/Base.astro'
 import ArtPicker from '../components/ArtPicker.astro'
 import ProductCard from '../components/ProductCard.astro'
+import ShopFilter from '../components/ShopFilter.astro'
 import { CatalogueDown, getListing, type Listing } from '../lib/catalogue'
 import { buildPicker, padArts } from '../lib/art-picker'
 import { marketFor } from '../lib/request-market'
 import { BUYING_OPEN } from '../lib/config'
 import '../styles/home.css'
 import '../styles/picker.css'
+import '../styles/shopbar.css'
 
 // The shop front: straight into the art with nothing over it, then the product to see it on, then the usual product cards below.
 let listing: Listing | null = null
@@ -23,6 +25,8 @@ const shown = listing ? (market && listing.markets.some(m => m.market === market
 // What the quick add to cart needs (on the art carousel and on the cards below): the market in use, the currencies, and each product's colours, sizes and variants.
 const options = listing ? Object.fromEntries(listing.products.flatMap(c => (c.options ? [[c.slug, c.options] as const] : []))) : {}
 const quick = listing && BUYING_OPEN && shown !== null ? JSON.stringify({ market: shown, markets: listing.markets, options }).replace(/</g, '\\u003c') : ''
+// What the All products search and filter offers: the collections that hold art, and the product types that are for sale.
+const filterTypes = listing ? (listing.types ?? []).filter(t => listing.products.some(p => p.type === t.key)) : []
 ---
 {listing ? (
   <Base title="Forty&Deuce | Car art on heavyweight tees" description="Car art printed on heavyweight tees, made to order and shipped free." markets={listing.markets} market={market} storefront={store} overlay>
@@ -31,6 +35,7 @@ const quick = listing && BUYING_OPEN && shown !== null ? JSON.stringify({ market
       {listing.products.length > 0 ? (
         <>
           {picker && <h2 class="pick-all">All products</h2>}
+          <ShopFilter chips={picker?.chips ?? []} types={filterTypes} market={shown} />
           <div class="grid">{listing.products.map(c => <ProductCard card={c} market={market} quick={quick !== ''} />)}</div>
         </>
       ) : (

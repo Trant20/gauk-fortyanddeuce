@@ -9,7 +9,7 @@ const { card, market, quick = false } = Astro.props
 const canAdd = quick && !!card.options
 const shown = (market && card.from[market]) || card.from.US || Object.values(card.from)[0] || null
 ---
-<div class="card-wrap" data-slug={card.slug}>
+<div class="card-wrap" data-slug={card.slug} data-title={card.title} data-type={card.type ?? ''} data-places={(card.places ?? []).join(' ')}>
 <a class="card" href={`/products/${card.slug}`}>
   <div class="pic">
     {card.cover_url ? <img src={card.cover_url} alt="" loading="lazy" width="600" height="600" /> : <span>{card.title}</span>}
