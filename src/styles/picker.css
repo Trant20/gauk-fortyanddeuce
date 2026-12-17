@@ -1,7 +1,7 @@
 /* The art flow on the shop front trial page: the art on a ring, nothing else over it. Colours, fonts and sizes come from the variables in global.css. */
 
 /* The art fills the screen under the header. --chrome is what is not art: the header, the filters and some air. */
-.pick { --chrome: 200px; --s: clamp(210px, min(64vw, calc((100svh - var(--chrome)) / 1.4)), 560px); position: relative; padding: 80px 0 0; overflow-x: clip; }
+.pick { --chrome: 270px; --s: clamp(200px, min(64vw, calc((100svh - var(--chrome)) / 1.3)), 560px); position: relative; padding: 80px 0 0; overflow-x: clip; }
 .pick-fallback { position: relative; }
 
 .pick-chips { display: flex; gap: 2px; overflow-x: auto; margin-top: 8px; padding: 0 calc(var(--pad) - 12px); scrollbar-width: none; }
@@ -12,7 +12,7 @@
 .pick-chips button[aria-pressed="true"] { color: var(--text); }
 
 /* The flow: the middle art is large and sharp, the rest turn away, shrink and fade. */
-.flow { --step: calc(var(--s) * .36); --turn: 52deg; --back: calc(var(--s) * .9); position: relative; height: calc(var(--s) * 1.4); perspective: 1200px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.flow { --step: calc(var(--s) * .36); --turn: 52deg; --back: calc(var(--s) * .9); position: relative; height: calc(var(--s) * 1.3); perspective: 1200px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 .flow:active { cursor: grabbing; }
 .flow:focus-visible { outline-offset: -3px; }
 .slide { position: absolute; top: 0; left: 50%; width: var(--s); margin-left: calc(var(--s) / -2); z-index: calc(10 - var(--ad, 0));
@@ -58,3 +58,26 @@
 .lb-prev, .lb-next { top: calc(50% - var(--tap) / 2); }
 .lb-prev { left: 16px; }
 .lb-next { right: 16px; }
+
+/* See it on a product: a quiet row of round pictures under the art. */
+.pick-kind { display: flex; justify-content: center; gap: 10px; margin-top: 4px; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
+.pick-kind::-webkit-scrollbar { display: none; }
+.pick-kind button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 76px; padding: 4px 0; background: none; border: 0; color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
+.k-pic { display: block; width: 52px; height: 52px; border: 2px solid var(--line-2); border-radius: 50%; overflow: hidden; background: var(--panel); transition: border-color .2s ease; }
+.k-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.k-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-kind button:hover .k-pic { border-color: var(--line-3); }
+.pick-kind button[aria-pressed="true"] { color: var(--text); }
+.pick-kind button[aria-pressed="true"] .k-pic { border-color: var(--accent); }
+.pick-kind button.is-off { opacity: .45; }
+.pick-note { margin: 0; min-height: 20px; text-align: center; color: var(--muted); font-size: var(--text-sm); }
+
+/* GO sits on the middle tile once a product is chosen. */
+.slide-go { position: absolute; left: 50%; bottom: 14px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; min-width: 140px; min-height: calc(var(--tap) + 4px); padding: 0 28px; background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); font-weight: 700; font-size: var(--text-xl); letter-spacing: .08em; }
+.slide-go[hidden] { display: none; }
+.slide-go:hover { color: var(--accent-ink); filter: brightness(1.08); }
+
+/* Turning over to the product picture, each tile a moment after the one before. */
+.slide.flip .pic { animation: flipin .5s ease-out both; animation-delay: calc(var(--ad, 0) * 70ms); }
+@keyframes flipin { from { transform: rotateY(90deg); } to { transform: none; } }
+.pic img[hidden] { display: none; }

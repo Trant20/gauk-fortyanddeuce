@@ -1,18 +1,22 @@
 ---
 import type { Picker } from '../lib/art-picker'
 
-// The art flow: just the art, turning round in a ring, with a few quiet filters under it. Choosing what it is printed on is the next step and is not here yet.
-// src/scripts/picker.ts does the flowing.
+// The art flow: the art turning round in a ring, then a quiet row to see it on a product, then a few filters. The art is shown first and on its own;
+// choosing a product turns every tile over to that product's picture and brings up GO. src/scripts/picker.ts does the flowing.
 interface Props { picker: Picker }
 const { picker } = Astro.props
+// A picture for each choice in the row: the first art that comes on that product (the page swaps in the middle art's own).
+const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).find(v => v.type === key)?.cover ?? ''
 ---
 <section class="pick" data-picker aria-label="Browse the art">
   <div class="flow" data-flow tabindex="0" role="region" aria-label="Art. Swipe, or use the arrow keys, to move along.">
     {picker.arts.map((a, i) => (
       <article class="slide" data-places={a.places.join(' ')}>
         <div class="pic">
-          <img src={a.art} alt="" width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
+          <img class="art" src={a.art} alt="" width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
+          {a.variants.map(v => <img class="scene" src={v.cover} data-kind={v.type} data-href={`/products/${v.slug}`} data-title={v.title} alt="" width="600" height="600" draggable="false" loading="lazy" hidden />)}
         </div>
+        <a class="slide-go" href="#" draggable="false" hidden>GO</a>
       </article>
     ))}
     <button type="button" class="flow-full" data-full aria-label="View this art full screen">
@@ -25,6 +29,13 @@ const { picker } = Astro.props
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>
   </div>
+  {picker.types.length > 0 && (
+    <div class="pick-kind" role="group" aria-label="See it on">
+      <button type="button" data-kind="" aria-pressed="true"><span class="k-pic"><img src={picker.arts[0]?.art} alt="" width="104" height="104" /></span><span class="k-name">Art</span></button>
+      {picker.types.map(t => <button type="button" data-kind={t.key} aria-pressed="false"><span class="k-pic"><img src={thumbOf(t.key)} alt="" width="104" height="104" /></span><span class="k-name">{t.label}</span></button>)}
+    </div>
+  )}
+  <p class="pick-note" data-note aria-live="polite"></p>
   {picker.chips.length > 0 && (
     <div class="pick-chips" role="group" aria-label="Collection">
       <button type="button" data-chip="" aria-pressed="true">All</button>
@@ -49,6 +60,6 @@ const { picker } = Astro.props
   <style>
     .flow { height: auto; display: flex; overflow-x: auto; gap: 14px; padding: 0 var(--pad); }
     .slide { position: static; margin: 0; flex: 0 0 var(--s); transform: none !important; opacity: 1 !important; visibility: visible !important; }
-    .flow-arrow, .flow-full { display: none; }
+    .flow-arrow, .flow-full, .pick-kind { display: none; }
   </style>
 </noscript>

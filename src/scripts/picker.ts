@@ -13,11 +13,15 @@ function start(root: HTMLElement): void {
   const box = document.querySelector<HTMLDialogElement>('[data-lb]')
   const boxImg = box?.querySelector<HTMLImageElement>('img') ?? null
   const reach = 3 // how many slides each side of the middle are drawn: the middle one and three each side, seven in all
+  const kinds = Array.from(root.querySelectorAll<HTMLButtonElement>('.pick-kind button'))
+  const note = root.querySelector<HTMLElement>('[data-note]')
   let chip = ''
+  let kind = '' // what the art is shown on: nothing (the art itself), or a product type. It stays as you swipe.
   let list: HTMLElement[] = []
   let at = 0
 
   const placesOf = (s: HTMLElement): string[] => (s.dataset.places ?? '').split(' ').filter(Boolean)
+  const sceneOf = (s: HTMLElement, k: string): HTMLImageElement | null => (k ? s.querySelector<HTMLImageElement>(`.scene[data-kind="${k}"]`) : null)
   const inChip = (s: HTMLElement): boolean => chip === '' || placesOf(s).some(p => p === chip || p.startsWith(chip + '/'))
 
   function filter(): void {
@@ -43,12 +47,49 @@ function start(root: HTMLElement): void {
       s.classList.toggle('is-mid', d === 0)
       s.classList.toggle('is-far', a > reach)
       s.setAttribute('aria-hidden', String(d !== 0))
+      const go = s.querySelector<HTMLAnchorElement>('.slide-go')
+      const scene = sceneOf(s, kind)
+      if (go) {
+        go.hidden = !(d === 0 && scene)
+        if (d === 0 && scene) { go.href = scene.dataset.href ?? '#'; go.setAttribute('aria-label', `${scene.dataset.title ?? ''}: see the product`) }
+      }
     })
+    const mid = list[at]
+    for (const b of kinds) {
+      const k = b.dataset.kind ?? ''
+      const img = b.querySelector<HTMLImageElement>('img')
+      const own = mid ? (k ? sceneOf(mid, k) : mid.querySelector<HTMLImageElement>('.art')) : null
+      if (img && own && img.src !== own.src) img.src = own.src
+      b.classList.toggle('is-off', !!k && !!mid && !own)
+    }
+    if (note) {
+      const label = kinds.find(b => (b.dataset.kind ?? '') === kind)?.querySelector('.k-name')?.textContent ?? ''
+      note.textContent = kind && mid && !sceneOf(mid, kind) ? `Not available as ${label}` : ''
+    }
+  }
+
+  // Turn every tile over to the chosen product's picture, or back to the art.
+  async function chooseKind(k: string): Promise<void> {
+    if (k === kind) return
+    kind = k
+    for (const b of kinds) b.setAttribute('aria-pressed', String((b.dataset.kind ?? '') === kind))
+    const scenes = k ? slides.flatMap(s => { const i = sceneOf(s, k); return i ? [i] : [] }) : []
+    // Load the pictures first so the turn-over never shows a blank.
+    await Promise.race([Promise.all(scenes.map(i => i.decode().catch(() => undefined))), new Promise(r => window.setTimeout(r, 1500))])
+    if (kind !== k) return
+    for (const s of slides) {
+      const scene = sceneOf(s, k)
+      s.querySelector<HTMLElement>('.art')!.hidden = !!scene
+      s.querySelectorAll<HTMLImageElement>('.scene').forEach(i => { i.hidden = i !== scene })
+      s.classList.remove('flip'); void s.offsetWidth; s.classList.add('flip')
+    }
+    window.setTimeout(() => slides.forEach(s => s.classList.remove('flip')), 900)
+    place()
   }
 
   // Full screen view of the art in the middle. Arrows and the keys move along without closing it.
   function showBox(): void {
-    const img = list[at]?.querySelector<HTMLImageElement>('img')
+    const img = list[at]?.querySelector<HTMLImageElement>('.pic img:not([hidden])')
     if (boxImg && img) boxImg.src = img.currentSrc || img.src
   }
   function openBox(): void {
@@ -76,6 +117,7 @@ function start(root: HTMLElement): void {
     place()
   }
 
+  kinds.forEach(b => b.addEventListener('click', () => { void chooseKind(b.dataset.kind ?? '') }))
   chips.forEach(b => b.addEventListener('click', () => { chip = b.dataset.chip ?? ''; at = 0; filter() }))
   root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => move(at + Number(b.dataset.dir))))
   flow.addEventListener('keydown', (e) => {
@@ -109,6 +151,7 @@ function start(root: HTMLElement): void {
   flow.addEventListener('pointerup', end)
   flow.addEventListener('pointercancel', end)
   flow.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('.slide-go')) return
     const slide = (e.target as HTMLElement).closest<HTMLElement>('.slide')
     if (moved) { e.preventDefault(); moved = false; return }
     if (!slide) return
