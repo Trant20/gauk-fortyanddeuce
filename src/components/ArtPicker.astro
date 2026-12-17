@@ -6,8 +6,8 @@ import { BUYING_OPEN } from '../lib/config'
 
 // The art flow: the art turning round in a ring, then a quiet row to see it on a product, then a few filters. The art is shown first and on its own;
 // choosing a product turns the middle tile over to that product's picture and brings up Buy now. src/scripts/picker.ts does the flowing.
-interface Props { picker: Picker, market: Market | null, markets: MarketInfo[] }
-const { picker, market, markets } = Astro.props
+interface Props { picker: Picker, market: Market | null, markets: MarketInfo[], bg?: string | null, dark?: number }
+const { picker, market, markets, bg = null, dark = 60 } = Astro.props
 // What the quick add needs, once for the page: the market in use, the markets' currencies, and each product's colours, sizes and variants.
 const options = Object.fromEntries(picker.arts.flatMap(a => a.variants.flatMap(v => (v.options ? [[v.slug, v.options] as const] : []))))
 const quick = BUYING_OPEN && market !== null ? JSON.stringify({ market, markets, options }).replace(/</g, '\\u003c') : ''
@@ -15,6 +15,13 @@ const quick = BUYING_OPEN && market !== null ? JSON.stringify({ market, markets,
 const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).find(v => v.type === key)?.cover ?? ''
 ---
 <section class="pick" data-picker aria-label="Browse the art">
+  {bg && (
+    <div class="pick-bg" aria-hidden="true">
+      <img src={bg} alt="" fetchpriority="high" />
+      <div class="shade" style={`opacity:${dark / 100}`}></div>
+      <div class="fadeout"></div>
+    </div>
+  )}
   <div class="flow" data-flow tabindex="0" role="region" aria-label="Art. Swipe, or use the arrow keys, to move along.">
     {picker.arts.map((a, i) => (
       <article class="slide" data-places={a.places.join(' ')}>

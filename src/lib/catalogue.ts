@@ -23,7 +23,7 @@ export interface TreeNode { path: string, name: string, parent: string | null, i
 export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number }
 export interface FactTile { title: string, text: string }
 export interface Measurement { label: string, note: string, values: Record<string, number | null> }
-export interface Storefront { hero_url: string | null, hero_darkness: number, accent: string | null, footer_text: string | null, logo_url?: string | null, logo_scale?: number }
+export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer_text: string | null, logo_url?: string | null, logo_scale?: number }
 export interface Page extends Card {
   headline: string | null
   ghost_word?: string | null
