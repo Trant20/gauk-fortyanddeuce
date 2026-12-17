@@ -2,7 +2,7 @@ import type { Options } from '../lib/catalogue'
 import type { Market } from '../lib/markets'
 import { landing, needsChoice, offered, onlyVariant, pictureFor, sizeAvailable, startChoice, type Choice } from '../lib/quick-add'
 
-// The quick add to cart on the middle tile of the art carousel (src/components/ArtPicker.astro). A product with nothing to choose goes straight in the cart.
+// The quick add to cart on the middle tile of the art carousel (src/components/ArtPicker.astro) and on each product card below it (src/components/ProductCard.astro). A product with nothing to choose goes straight in the cart.
 // One with colours or sizes opens a small panel on the tile. Adding uses the same cart as the product page (the fd:add event).
 
 interface Quick { market: Market, markets: { market: Market, currency: string }[], options: Record<string, Options> }
@@ -16,21 +16,21 @@ function start(q: Quick): void {
   let sheet: HTMLElement | null = null
   const currency = (): string => q.markets.find(m => m.market === market)?.currency ?? ''
   const mid = (): HTMLElement | null => document.querySelector<HTMLElement>('.slide.is-mid')
-  const slugOf = (s: HTMLElement | null): string => (s?.querySelector<HTMLElement>('.scene:not([hidden])')?.dataset.href ?? '').split('/').pop() ?? ''
+  const slugOf = (s: HTMLElement | null): string => s?.dataset.slug ?? (s?.querySelector<HTMLElement>('.scene:not([hidden])')?.dataset.href ?? '').split('/').pop() ?? ''
   const optionsOf = (s: HTMLElement | null): Options | null => q.options[slugOf(s)] ?? null
 
   function close(): void { sheet?.remove(); sheet = null }
 
   // Choosing a colour turns the tile's picture to that colour, and BUY NOW lands the product page on the same colour.
   function show(s: HTMLElement, o: Options, colour: string): void {
-    const img = s.querySelector<HTMLImageElement>('.scene:not([hidden])')
+    const img = s.querySelector<HTMLImageElement>('.scene:not([hidden]), .card .pic img')
     const url = pictureFor(o, colour)
     if (img && url && img.getAttribute('src') !== url) {
       const next = new Image()
       next.onload = () => { if (img.isConnected) img.src = url }
       next.src = url
     }
-    const go = s.querySelector<HTMLAnchorElement>('.slide-go')
+    const go = s.querySelector<HTMLAnchorElement>('.slide-go, a.card')
     if (go) { const u = new URL(go.href, location.href); u.searchParams.set('colour', colour); go.href = u.pathname + u.search }
   }
 
@@ -42,6 +42,12 @@ function start(q: Quick): void {
     const o = optionsOf(s)
     const b = s?.querySelector<HTMLElement>('.slide-add')
     if (b && o && offered(o, market).colours.length > 0) b.hidden = false
+    // Every card with something to buy here shows its cart button.
+    document.querySelectorAll<HTMLElement>('.card-wrap').forEach((w) => {
+      const co = optionsOf(w)
+      const cb = w.querySelector<HTMLElement>('.card-add')
+      if (cb) cb.hidden = !(co && offered(co, market).colours.length > 0)
+    })
   }
 
   function add(variantId: string): void {
@@ -91,16 +97,16 @@ function start(q: Quick): void {
     if (x.colours.length > 1) el.append(colourRow)
     if (x.sizes.length > 1) el.append(sizeRow)
     el.append(foot)
-    s.append(el)
+    ;(s.querySelector<HTMLElement>('.card-host') ?? s).append(el)
     sheet = el
     render()
     ;(el.querySelector('button.chip') as HTMLElement | null)?.focus({ preventScroll: true })
   }
 
   document.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('.slide-add')
+    const b = (e.target as HTMLElement).closest<HTMLElement>('.slide-add, .card-add')
     if (!b) return
-    const s = b.closest<HTMLElement>('.slide')
+    const s = b.closest<HTMLElement>('.slide, .card-wrap')
     const o = optionsOf(s)
     if (!s || !o) return
     if (!needsChoice(o, market)) { const id = onlyVariant(o, market); if (id) add(id); return }
@@ -108,5 +114,6 @@ function start(q: Quick): void {
   })
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) close() })
   window.addEventListener('fd:pickchange', sync)
+  sync()
   window.addEventListener('fd:market', (e) => { market = (e as CustomEvent<{ market: Market }>).detail.market; sync() })
 }

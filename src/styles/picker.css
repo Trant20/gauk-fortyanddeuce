@@ -90,10 +90,10 @@
 /* Buy now and the quick add to cart sit together on the middle tile. */
 .slide-buy { position: absolute; left: 50%; bottom: 14px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; }
 .slide-buy[hidden] { display: none; }
-.slide-add { flex: 0 0 auto; width: calc(var(--tap) + 4px); height: calc(var(--tap) + 4px); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--line-3); border-radius: var(--radius); color: var(--text); }
-.slide-add[hidden] { display: none; }
-.slide-add:hover { border-color: var(--accent); color: var(--accent); }
-.slide-add svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.slide-add, .card-add { flex: 0 0 auto; width: calc(var(--tap) + 4px); height: calc(var(--tap) + 4px); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--line-3); border-radius: var(--radius); color: var(--text); }
+.slide-add[hidden], .card-add[hidden] { display: none; }
+.slide-add:hover, .card-add:hover { border-color: var(--accent); color: var(--accent); }
+.slide-add svg, .card-add svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The options panel that slides up on the tile. */
 .slide-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; flex-direction: column; gap: 8px; padding: 14px 12px 12px; background: var(--bar); border-top: 1px solid var(--line-2); animation: sheetin .22s ease-out both; }
@@ -111,3 +111,9 @@
 .sheet-price { display: flex; align-items: center; min-height: var(--tap); color: var(--accent); font-size: var(--text-xl); font-weight: 800; }
 .sheet-price.is-wait { color: var(--muted); }
 .sheet-add { flex: 1 1 auto; min-height: var(--tap); padding: 0 14px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius); font-weight: 800; font-size: var(--text-md); letter-spacing: .06em; }
+
+/* The cart button and options panel on a product card sit over its picture. */
+.card-wrap { position: relative; }
+.card-host { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1 / 1; border-radius: var(--radius-lg); overflow: hidden; pointer-events: none; }
+.card-host > * { pointer-events: auto; }
+.card-add { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: flex; }

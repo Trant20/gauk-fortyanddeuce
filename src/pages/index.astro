@@ -5,6 +5,7 @@ import ProductCard from '../components/ProductCard.astro'
 import { CatalogueDown, getListing, type Listing } from '../lib/catalogue'
 import { buildPicker, padArts } from '../lib/art-picker'
 import { marketFor } from '../lib/request-market'
+import { BUYING_OPEN } from '../lib/config'
 import '../styles/home.css'
 import '../styles/picker.css'
 
@@ -19,20 +20,24 @@ const built = listing ? buildPicker(listing, market) : null
 const picker = built ? padArts(built, 14) : null
 // The market prices are shown in: the visitor's own when GMC sells there, otherwise the first market GMC sells in (the same rule as the product page).
 const shown = listing ? (market && listing.markets.some(m => m.market === market) ? market : (listing.markets[0]?.market ?? null)) : null
+// What the quick add to cart needs (on the art carousel and on the cards below): the market in use, the currencies, and each product's colours, sizes and variants.
+const options = listing ? Object.fromEntries(listing.products.flatMap(c => (c.options ? [[c.slug, c.options] as const] : []))) : {}
+const quick = listing && BUYING_OPEN && shown !== null ? JSON.stringify({ market: shown, markets: listing.markets, options }).replace(/</g, '\\u003c') : ''
 ---
 {listing ? (
   <Base title="Forty&Deuce | Car art on heavyweight tees" description="Car art printed on heavyweight tees, made to order and shipped free." markets={listing.markets} market={market} storefront={store} overlay>
-    {picker && <ArtPicker picker={picker} market={shown} markets={listing.markets} bg={store?.home_hero_url ?? store?.hero_url ?? null} dark={store?.home_hero_url ? (store.home_hero_darkness ?? 60) : (store?.hero_darkness ?? 60)} />}
+    {picker && <ArtPicker picker={picker} bg={store?.home_hero_url ?? store?.hero_url ?? null} dark={store?.home_hero_url ? (store.home_hero_darkness ?? 60) : (store?.hero_darkness ?? 60)} />}
     <main class="wrap home-grid pick-below">
       {listing.products.length > 0 ? (
         <>
           {picker && <h2 class="pick-all">All products</h2>}
-          <div class="grid">{listing.products.map(c => <ProductCard card={c} market={market} />)}</div>
+          <div class="grid">{listing.products.map(c => <ProductCard card={c} market={market} quick={quick !== ''} />)}</div>
         </>
       ) : (
         <p class="muted">Nothing is for sale yet. Check back soon.</p>
       )}
     </main>
+    {quick && <script type="application/json" id="pick-quick" set:html={quick}></script>}
     <script>
       import '../scripts/picker.ts'
     </script>

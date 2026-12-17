@@ -1,16 +1,10 @@
 ---
 import type { Picker } from '../lib/art-picker'
-import type { MarketInfo } from '../lib/catalogue'
-import type { Market } from '../lib/markets'
-import { BUYING_OPEN } from '../lib/config'
 
 // The art flow: the art turning round in a ring, then a quiet row to see it on a product, then a few filters. The art is shown first and on its own;
 // choosing a product turns the middle tile over to that product's picture and brings up Buy now. src/scripts/picker.ts does the flowing.
-interface Props { picker: Picker, market: Market | null, markets: MarketInfo[], bg?: string | null, dark?: number }
-const { picker, market, markets, bg = null, dark = 60 } = Astro.props
-// What the quick add needs, once for the page: the market in use, the markets' currencies, and each product's colours, sizes and variants.
-const options = Object.fromEntries(picker.arts.flatMap(a => a.variants.flatMap(v => (v.options ? [[v.slug, v.options] as const] : []))))
-const quick = BUYING_OPEN && market !== null ? JSON.stringify({ market, markets, options }).replace(/</g, '\\u003c') : ''
+interface Props { picker: Picker, bg?: string | null, dark?: number }
+const { picker, bg = null, dark = 60 } = Astro.props
 // A picture for each choice in the row: the first art that comes on that product (the page swaps in the middle art's own).
 const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).find(v => v.type === key)?.cover ?? ''
 ---
@@ -59,7 +53,6 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
   )}
   <p class="pick-empty" data-empty hidden>Nothing here yet.</p>
 </section>
-{quick && <script type="application/json" id="pick-quick" set:html={quick}></script>}
 <dialog class="lb" data-lb aria-label="Art, full screen">
   <img src="" alt="" />
   <button type="button" class="lb-btn lb-x" data-lb-close aria-label="Close">
