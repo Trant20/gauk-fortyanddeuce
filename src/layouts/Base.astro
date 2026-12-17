@@ -24,10 +24,11 @@ interface Props {
   market?: Market | null
   storefront?: Storefront | null
   preview?: boolean
+  noindex?: boolean
 }
-const { title, description, image, overlay = false, markets = [], market = null, storefront = null, preview = false } = Astro.props
+const { title, description, image, overlay = false, markets = [], market = null, storefront = null, preview = false, noindex = false } = Astro.props
 const accent = storefront?.accent && /^#[0-9a-fA-F]{6}$/.test(storefront.accent) ? storefront.accent : null
-const indexable = env.INDEXABLE === 'true' && !preview
+const indexable = env.INDEXABLE === 'true' && !preview && !noindex
 ---
 <!doctype html>
 <html lang="en" style={accent ? `--accent:${accent}` : undefined}>

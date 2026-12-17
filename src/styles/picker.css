@@ -1,0 +1,47 @@
+/* The art picker on the shop front trial page. Colours, fonts and sizes come from the variables in global.css. */
+
+/* The hero stays put while the picker slides up over it. The stage is their shared parent, so the footer is not held behind the hero. */
+.stage { position: relative; }
+.home-hero.is-pinned { position: sticky; top: 0; z-index: 0; }
+.pick { position: relative; z-index: 1; min-height: 100svh; padding: 20px 0 calc(var(--tap) * 2); background: var(--bar); border-top: 1px solid var(--line); border-radius: calc(var(--radius-lg) * 5) calc(var(--radius-lg) * 5) 0 0; box-shadow: 0 -16px 32px color-mix(in srgb, var(--bg) 70%, transparent); }
+.pick-fallback { position: relative; z-index: 1; background: var(--bar); }
+
+.pick-chips { display: flex; gap: 4px; overflow-x: auto; padding: 0 calc(var(--pad) - 12px); scrollbar-width: none; }
+.pick-chips::-webkit-scrollbar { display: none; }
+.pick-chips button { flex: 0 0 auto; min-height: var(--tap); padding: 0 12px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font-size: var(--text-md); font-weight: 600; }
+.pick-chips button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+.pick-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px var(--pad) 4px; min-height: var(--tap); }
+.pick-count { color: var(--muted); font-size: var(--text-md); }
+.pick-arrows { display: none; gap: 8px; }
+.pick-arrows button { width: var(--tap); height: var(--tap); display: flex; align-items: center; justify-content: center; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--text); }
+.pick-arrows button:hover { border-color: var(--accent); color: var(--accent); }
+.pick-arrows svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (min-width: 721px) { .pick-arrows { display: flex; } }
+
+.pick-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); padding: 4px var(--pad) 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pick-row::-webkit-scrollbar { display: none; }
+.pick-row:focus-visible { outline-offset: -3px; }
+.slide { flex: 0 0 min(78vw, 340px); scroll-snap-align: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.slide[hidden] { display: none; }
+.pv { display: flex; flex-direction: column; animation: pvin .28s ease-out both; }
+.pv[hidden] { display: none; }
+.slide .pic { display: block; width: 100%; aspect-ratio: 1 / 1; background: var(--panel); overflow: hidden; }
+.slide .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slide .meta { padding: 14px 16px 4px; }
+.slide h3 { margin: 0 0 2px; font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1.1; }
+.slide .from { color: var(--muted); font-size: var(--text-md); }
+.slide .go { display: flex; align-items: center; justify-content: center; margin: 12px 16px 16px; min-height: calc(var(--tap) + 4px); background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); font-weight: 700; font-size: var(--text-xl); letter-spacing: .08em; }
+.slide .go:hover { color: var(--accent-ink); filter: brightness(1.08); }
+@keyframes pvin { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+.pick-empty { margin: 0; padding: 24px var(--pad); color: var(--muted); }
+.pick-types { position: sticky; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 2; display: flex; margin: 8px var(--pad) 0; background: var(--bar); border: 1px solid var(--line-2); border-radius: var(--radius-lg); overflow: hidden; }
+.pick-types button { flex: 1 1 0; min-height: calc(var(--tap) + 8px); background: transparent; border: 0; border-left: 1px solid var(--line); color: var(--text); font-size: var(--text-lg); font-weight: 700; }
+.pick-types button:first-child { border-left: 0; }
+.pick-types button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.pick-types button:focus-visible { outline-offset: -3px; }
+@media (min-width: 721px) {
+  .pick-types { position: static; max-width: 420px; margin: 8px auto 0; }
+  .slide { flex-basis: clamp(240px, 22vw, 340px); }
+}
