@@ -117,3 +117,8 @@
 .card-host { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1 / 1; border-radius: var(--radius-lg); overflow: hidden; pointer-events: none; }
 .card-host > * { pointer-events: auto; }
 .card-add { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: flex; }
+
+/* On a card the options drop down below it (they would hide the picture), and the card's own price shows the choice. */
+.card-wrap > .slide-sheet { position: relative; left: auto; right: auto; bottom: auto; margin-top: 12px; padding: 0; background: none; border-top: 0; }
+.card .from.is-pricing { font-weight: 800; }
+.card .from.is-pricing.is-set { color: var(--accent); }

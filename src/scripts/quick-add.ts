@@ -19,7 +19,9 @@ function start(q: Quick): void {
   const slugOf = (s: HTMLElement | null): string => s?.dataset.slug ?? (s?.querySelector<HTMLElement>('.scene:not([hidden])')?.dataset.href ?? '').split('/').pop() ?? ''
   const optionsOf = (s: HTMLElement | null): Options | null => q.options[slugOf(s)] ?? null
 
-  function close(): void { sheet?.remove(); sheet = null }
+  // On a card the panel opens below the card, and the card's own price is the one that shows what you are choosing (restored when the panel closes).
+  let restore: (() => void) | null = null
+  function close(): void { restore?.(); restore = null; sheet?.remove(); sheet = null }
 
   // Choosing a colour turns the tile's picture to that colour, and BUY NOW lands the product page on the same colour.
   function show(s: HTMLElement, o: Options, colour: string): void {
@@ -59,6 +61,13 @@ function start(q: Quick): void {
     close()
     const x = offered(o, market)
     const c: Choice = startChoice(o, market)
+    const card = s.classList.contains('card-wrap')
+    const fromEl = card ? s.querySelector<HTMLElement>('.card .from') : null
+    if (fromEl) {
+      fromEl.dataset.orig ??= fromEl.textContent ?? ''
+      fromEl.classList.add('is-pricing')
+      restore = () => { if (fromEl.dataset.orig !== undefined) { fromEl.textContent = fromEl.dataset.orig; delete fromEl.dataset.orig } fromEl.classList.remove('is-pricing', 'is-set') }
+    }
     const el = document.createElement('div')
     el.className = 'slide-sheet'
     el.setAttribute('role', 'dialog')
@@ -81,8 +90,8 @@ function start(q: Quick): void {
       })
       if (c.size !== null && !sizeAvailable(o, market, c.colour, c.size)) c.size = null
       const view = landing(o, market, currency(), c)
-      price.textContent = view.text
-      price.classList.toggle('is-wait', c.size === null && x.sizes.length > 1)
+      const waiting = c.size === null && x.sizes.length > 1
+      if (fromEl) { fromEl.textContent = view.text; fromEl.classList.toggle('is-set', !waiting) } else { price.textContent = view.text; price.classList.toggle('is-wait', waiting) }
       go.textContent = c.size === null && x.sizes.length > 1 ? 'PICK YOUR SIZE' : 'ADD TO CART'
     }
     if (x.colours.length > 1) for (const k of x.colours) { const b = chip(k.label); b.dataset.colour = k.key; b.addEventListener('click', () => { c.colour = k.key; render() }); colourRow.append(b) }
@@ -92,12 +101,12 @@ function start(q: Quick): void {
       if (!id) { sizeRow.classList.add('nudge'); window.setTimeout(() => sizeRow.classList.remove('nudge'), 600); return }
       add(id)
     })
-    const foot = document.createElement('div'); foot.className = 'sheet-foot'; foot.append(price, go)
+    const foot = document.createElement('div'); foot.className = 'sheet-foot'; foot.append(...(card ? [go] : [price, go]))
     el.append(closeBtn)
     if (x.colours.length > 1) el.append(colourRow)
     if (x.sizes.length > 1) el.append(sizeRow)
     el.append(foot)
-    ;(s.querySelector<HTMLElement>('.card-host') ?? s).append(el)
+    s.append(el)
     sheet = el
     render()
     ;(el.querySelector('button.chip') as HTMLElement | null)?.focus({ preventScroll: true })
@@ -115,5 +124,9 @@ function start(q: Quick): void {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) close() })
   window.addEventListener('fd:pickchange', sync)
   sync()
-  window.addEventListener('fd:market', (e) => { market = (e as CustomEvent<{ market: Market }>).detail.market; sync() })
+  window.addEventListener('fd:market', (e) => { market = (e as CustomEvent<{ market: Market }>).detail.market
+    // The shop rewrites every card price for the new market itself, so a price kept for restoring is out of date.
+    document.querySelectorAll<HTMLElement>('.card .from').forEach((f) => { delete f.dataset.orig })
+    sync()
+  })
 }
