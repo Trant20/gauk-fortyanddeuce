@@ -41,12 +41,3 @@ export function buildPicker(listing: Listing, market: Market | null): Picker | n
     types: order.filter(k => used.has(k)).map(k => ({ key: k, label: labels.get(k) as string })),
   }
 }
-
-// For trying the page before there is much art: repeats the real art up to a count, so the whole flow can be seen. Never used on a live page.
-export function padArts(picker: Picker, count: number): Picker {
-  if (picker.arts.length === 0 || picker.arts.length >= count) return picker
-  const real = picker.arts
-  const arts = [...real]
-  for (let i = 0; arts.length < count; i++) arts.push({ ...real[i % real.length], key: `${real[i % real.length].key}-p${i}` })
-  return { ...picker, arts }
-}

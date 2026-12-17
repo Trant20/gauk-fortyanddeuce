@@ -4,7 +4,7 @@ import ArtPicker from '../components/ArtPicker.astro'
 import ProductCard from '../components/ProductCard.astro'
 import ShopFilter from '../components/ShopFilter.astro'
 import { CatalogueDown, getListing, type Listing } from '../lib/catalogue'
-import { buildPicker, padArts } from '../lib/art-picker'
+import { buildPicker } from '../lib/art-picker'
 import { marketFor } from '../lib/request-market'
 import { BUYING_OPEN } from '../lib/config'
 import '../styles/home.css'
@@ -17,14 +17,11 @@ try { listing = await getListing() } catch (e) { if (!(e instanceof CatalogueDow
 if (!listing) Astro.response.status = 503
 const { market } = marketFor(Astro)
 const store = listing?.storefront ?? null
-// Only a few pieces of art are live, so the real ones are repeated to fill the flow. Remove padArts when there is plenty of art.
-const built = listing ? buildPicker(listing, market) : null
-const picker = built ? padArts(built, 14) : null
+const picker = listing ? buildPicker(listing, market) : null
 // The market prices are shown in: the visitor's own when GMC sells there, otherwise the first market GMC sells in (the same rule as the product page).
 const shown = listing ? (market && listing.markets.some(m => m.market === market) ? market : (listing.markets[0]?.market ?? null)) : null
-// What the quick add to cart needs (on the art carousel and on the cards below): the market in use, the currencies, and each product's colours, sizes and variants.
-const options = listing ? Object.fromEntries(listing.products.flatMap(c => (c.options ? [[c.slug, c.options] as const] : []))) : {}
-const quick = listing && BUYING_OPEN && shown !== null ? JSON.stringify({ market: shown, markets: listing.markets, options }).replace(/</g, '\\u003c') : ''
+// What the quick add to cart needs on the page: the market in use and the currencies. A product's colours, sizes and variants are fetched only when someone taps its cart button (src/pages/api/quick/[slug].ts).
+const quick = listing && BUYING_OPEN && shown !== null ? JSON.stringify({ market: shown, markets: listing.markets.map(m => ({ market: m.market, currency: m.currency })) }).replace(/</g, '\\u003c') : ''
 // What the All products search and filter offers: the collections that hold art, and the product types that are for sale.
 const filterTypes = listing ? (listing.types ?? []).filter(t => listing.products.some(p => p.type === t.key)) : []
 ---

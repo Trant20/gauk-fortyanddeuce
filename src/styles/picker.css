@@ -124,3 +124,5 @@
 .card-wrap > .slide-sheet { position: relative; left: auto; right: auto; bottom: auto; margin-top: 12px; padding: 0; background: none; border-top: 0; }
 .card .from.is-pricing { font-weight: 800; }
 .card .from.is-pricing.is-set { color: var(--accent); }
+
+.slide-add[aria-busy="true"], .card-add[aria-busy="true"] { opacity: .5; }

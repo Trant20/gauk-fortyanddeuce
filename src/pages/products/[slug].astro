@@ -106,13 +106,13 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
         </p>
       </div>
       <div class="options" data-options>
-        <div class="row">
+        {page.colours.length > 1 && <div class="row">
           <span class="label">Colour</span>
           {page.colours.map(c => (
             <button type="button" class="swatch" data-colour={c.key} aria-label={c.label} aria-pressed={c.key === colour ? 'true' : 'false'} style={`background:${COLOUR_FILL[c.key] ?? FALLBACK_FILL}`}></button>
           ))}
           <span class="colour-name" data-colour-name>{colourLabel}</span>
-        </div>
+        </div>}
         <div class="row">
           <span class="label">Size</span>
           {page.sizes.map(s => <button type="button" class="size" data-size={s} aria-pressed="false" disabled={!hasSize(page.variants, colour, s, shown)}>{s}</button>)}

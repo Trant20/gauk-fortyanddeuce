@@ -5,7 +5,8 @@ import { landing, needsChoice, offered, onlyVariant, pictureFor, sizeAvailable, 
 // The quick add to cart on the middle tile of the art carousel (src/components/ArtPicker.astro) and on each product card below it (src/components/ProductCard.astro). A product with nothing to choose goes straight in the cart.
 // One with colours or sizes opens a small panel on the tile. Adding uses the same cart as the product page (the fd:add event).
 
-interface Quick { market: Market, markets: { market: Market, currency: string }[], options: Record<string, Options> }
+interface Quick { market: Market, markets: { market: Market, currency: string }[] }
+interface Price { price_minor: number }
 
 let data: Quick | null = null
 try { data = JSON.parse(document.getElementById('pick-quick')?.textContent ?? 'null') as Quick | null } catch { data = null }
@@ -17,7 +18,23 @@ function start(q: Quick): void {
   const currency = (): string => q.markets.find(m => m.market === market)?.currency ?? ''
   const mid = (): HTMLElement | null => document.querySelector<HTMLElement>('.slide.is-mid')
   const slugOf = (s: HTMLElement | null): string => s?.dataset.slug ?? (s?.querySelector<HTMLElement>('.scene:not([hidden])')?.dataset.href ?? '').split('/').pop() ?? ''
-  const optionsOf = (s: HTMLElement | null): Options | null => q.options[slugOf(s)] ?? null
+  // A product's choices are asked for once, when its cart button is first reached or tapped, and kept.
+  const known = new Map<string, Promise<Options | null>>()
+  function optionsFor(slug: string): Promise<Options | null> {
+    let p = known.get(slug)
+    if (!p) {
+      p = fetch(`/api/quick/${encodeURIComponent(slug)}`)
+        .then(r => (r.ok ? (r.json() as Promise<{ data: Options | null }>) : null))
+        .then(j => j?.data ?? null)
+        .catch(() => null)
+      known.set(slug, p)
+      void p.then((o) => { if (o === null) known.delete(slug) })
+    }
+    return p
+  }
+  const sellsHere = (prices: string | undefined): boolean => {
+    try { return !!(JSON.parse(prices ?? '{}') as Record<string, Price | undefined>)[market] } catch { return false }
+  }
 
   // On a card the panel opens below the card, and the card's own price is the one that shows what you are choosing (restored when the panel closes).
   let restore: (() => void) | null = null
@@ -41,14 +58,13 @@ function start(q: Quick): void {
     close()
     document.querySelectorAll<HTMLElement>('.slide-add').forEach((b) => { b.hidden = true })
     const s = mid()
-    const o = optionsOf(s)
     const b = s?.querySelector<HTMLElement>('.slide-add')
-    if (b && o && offered(o, market).colours.length > 0) b.hidden = false
-    // Every card with something to buy here shows its cart button.
+    const scene = s?.querySelector<HTMLElement>('.scene:not([hidden])')
+    if (b && scene && sellsHere(scene.dataset.pvFrom)) { b.hidden = false; void optionsFor(slugOf(s)) }
+    // Every card that is sold in this market shows its cart button.
     document.querySelectorAll<HTMLElement>('.card-wrap').forEach((w) => {
-      const co = optionsOf(w)
       const cb = w.querySelector<HTMLElement>('.card-add')
-      if (cb) cb.hidden = !(co && offered(co, market).colours.length > 0)
+      if (cb) cb.hidden = !sellsHere(w.querySelector<HTMLElement>('.from')?.dataset.from)
     })
   }
 
@@ -112,13 +128,24 @@ function start(q: Quick): void {
     ;(el.querySelector('button.chip') as HTMLElement | null)?.focus({ preventScroll: true })
   }
 
-  document.addEventListener('click', (e) => {
+  // Reaching for the button starts the ask, so the answer is usually there by the tap.
+  const warm = (e: Event): void => { const s = (e.target as HTMLElement).closest<HTMLElement>('.slide-add, .card-add')?.closest<HTMLElement>('.slide, .card-wrap'); if (s) void optionsFor(slugOf(s)) }
+  document.addEventListener('pointerover', warm)
+  document.addEventListener('touchstart', warm, { passive: true })
+  document.addEventListener('focusin', warm)
+
+  document.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('.slide-add, .card-add')
-    if (!b) return
+    if (!b || b.getAttribute('aria-busy') === 'true') return
     const s = b.closest<HTMLElement>('.slide, .card-wrap')
-    const o = optionsOf(s)
-    if (!s || !o) return
-    if (!needsChoice(o, market)) { const id = onlyVariant(o, market); if (id) add(id); return }
+    if (!s) return
+    const slug = slugOf(s)
+    b.setAttribute('aria-busy', 'true')
+    const o = await optionsFor(slug)
+    b.removeAttribute('aria-busy')
+    // If the choices could not be fetched, the product page does the job.
+    if (!o) { location.href = `/products/${encodeURIComponent(slug)}`; return }
+    if (!needsChoice(o, market)) { const id = onlyVariant(o, market); if (id) add(id); else location.href = `/products/${encodeURIComponent(slug)}`; return }
     open(s, o)
   })
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) close() })
