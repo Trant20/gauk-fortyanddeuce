@@ -180,6 +180,7 @@ function start(root: HTMLElement): void {
     flow.style.setProperty('--per', `${360 / n}deg`)
     list.forEach((s, i) => s.style.setProperty('--i', String(i)))
     flow.style.setProperty('--spin', '540deg')
+    flow.style.setProperty('--grow', '.04')
     flow.classList.add('intro')
     const t0 = performance.now()
     const run = 1700
@@ -187,7 +188,11 @@ function start(root: HTMLElement): void {
       const t = Math.min(1, (now - t0) / run)
       const eased = 1 - Math.pow(1 - t, 3)
       flow!.style.setProperty('--spin', `${540 * (1 - eased)}deg`)
+      // The tiles start tiny and grow to the ring's size over the first part of the spin, so they rise out of the page while turning.
+      const up = 1 - Math.pow(1 - Math.min(1, t / 0.8), 2)
+      flow!.style.setProperty('--grow', String(0.04 + (0.5 - 0.04) * up))
       if (t < 1) { requestAnimationFrame(tick); return }
+      flow!.style.removeProperty('--grow')
       flow!.classList.add('settle')
       flow!.classList.remove('intro')
       window.setTimeout(() => flow!.classList.remove('settle'), 1100)

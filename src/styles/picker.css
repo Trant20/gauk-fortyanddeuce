@@ -45,9 +45,9 @@
 
 .pick-all { margin: 0; padding: 0 var(--pad); font-family: var(--display); font-weight: 800; font-size: 26px; }
 
-/* On load the art turns in round a ring, then settles into the flow and grows. */
+/* On load the art grows up out of the page as it turns in round a ring, then settles forward into the flow. */
 .flow.intro { pointer-events: none; }
-.flow.intro .slide { transition: none; opacity: 1 !important; visibility: visible !important; backface-visibility: hidden; transform: translateZ(calc(var(--r) * -1)) rotateY(calc(var(--i) * var(--per) + var(--spin))) translateZ(var(--r)) scale(.5); }
+.flow.intro .slide { transition: none; opacity: 1 !important; visibility: visible !important; backface-visibility: hidden; transform: translateZ(calc(var(--r) * -1)) rotateY(calc(var(--i) * var(--per) + var(--spin))) translateZ(var(--r)) scale(var(--grow, .5)); }
 .flow.settle .slide { transition-duration: 1s, 1s; }
 .slide.is-far { transition-duration: 0s; }
 
@@ -108,6 +108,6 @@
 .sheet-row .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .sheet-row .chip:disabled { color: var(--line-3); text-decoration: line-through; }
 .sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.sheet-price { color: var(--accent); font-size: var(--text-lg); font-weight: 800; }
+.sheet-price { display: flex; align-items: center; min-height: var(--tap); color: var(--accent); font-size: var(--text-xl); font-weight: 800; }
 .sheet-price.is-wait { color: var(--muted); }
 .sheet-add { flex: 1 1 auto; min-height: var(--tap); padding: 0 14px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius); font-weight: 800; font-size: var(--text-md); letter-spacing: .06em; }
