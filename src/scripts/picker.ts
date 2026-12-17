@@ -10,7 +10,9 @@ function start(root: HTMLElement): void {
   if (!flow) return
   const slides = Array.from(flow.querySelectorAll<HTMLElement>('.slide'))
   const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-chip]'))
-  const reach = 2 // how many slides each side of the middle are drawn
+  const box = document.querySelector<HTMLDialogElement>('[data-lb]')
+  const boxImg = box?.querySelector<HTMLImageElement>('img') ?? null
+  const reach = 3 // how many slides each side of the middle are drawn: the middle one and three each side, seven in all
   let chip = ''
   let list: HTMLElement[] = []
   let at = 0
@@ -30,7 +32,7 @@ function start(root: HTMLElement): void {
   // Put every slide where it belongs, measured from the middle one. The look itself (angle, size, fade) is in picker.css.
   function place(): void {
     const n = list.length
-    const wrap = n >= 5 // with enough art the flow goes round, like a ring
+    const wrap = n >= 7 // with enough art for all seven to be different, the flow goes round like a ring
     list.forEach((s, i) => {
       let d = i - at
       if (wrap) { if (d > n / 2) d -= n; else if (d <= -n / 2) d += n }
@@ -44,10 +46,31 @@ function start(root: HTMLElement): void {
     })
   }
 
+  // Full screen view of the art in the middle. Arrows and the keys move along without closing it.
+  function showBox(): void {
+    const img = list[at]?.querySelector<HTMLImageElement>('img')
+    if (boxImg && img) boxImg.src = img.currentSrc || img.src
+  }
+  function openBox(): void {
+    if (!box || list.length === 0 || typeof box.showModal !== 'function') return
+    showBox()
+    box.showModal()
+  }
+  if (box) {
+    box.querySelectorAll<HTMLElement>('[data-lb-close]').forEach(b => b.addEventListener('click', () => box.close()))
+    box.querySelectorAll<HTMLElement>('[data-lb-dir]').forEach(b => b.addEventListener('click', () => { move(at + Number(b.dataset.lbDir)); showBox() }))
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { move(at + 1); showBox() }
+      if (e.key === 'ArrowLeft') { move(at - 1); showBox() }
+    })
+    box.addEventListener('click', (e) => { if (e.target === box) box.close() })
+  }
+  root.querySelector<HTMLElement>('[data-full]')?.addEventListener('click', openBox)
+
   function move(to: number): void {
     const n = list.length
     if (n === 0) return
-    const next = n >= 5 ? ((to % n) + n) % n : Math.max(0, Math.min(n - 1, to))
+    const next = n >= 7 ? ((to % n) + n) % n : Math.max(0, Math.min(n - 1, to))
     if (next === at) return
     at = next
     place()
@@ -90,7 +113,8 @@ function start(root: HTMLElement): void {
     if (moved) { e.preventDefault(); moved = false; return }
     if (!slide) return
     const i = list.indexOf(slide)
-    if (i >= 0 && i !== at) move(i)
+    if (i === at) openBox()
+    else if (i >= 0) move(i)
   })
   filter()
   intro()

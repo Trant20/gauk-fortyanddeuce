@@ -15,6 +15,9 @@ const { picker } = Astro.props
         </div>
       </article>
     ))}
+    <button type="button" class="flow-full" data-full aria-label="View this art full screen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+    </button>
     <button type="button" class="flow-arrow prev" data-dir="-1" aria-label="Previous art">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
@@ -30,10 +33,22 @@ const { picker } = Astro.props
   )}
   <p class="pick-empty" data-empty hidden>Nothing here yet.</p>
 </section>
+<dialog class="lb" data-lb aria-label="Art, full screen">
+  <img src="" alt="" />
+  <button type="button" class="lb-btn lb-x" data-lb-close aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+  <button type="button" class="lb-btn lb-prev" data-lb-dir="-1" aria-label="Previous art">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <button type="button" class="lb-btn lb-next" data-lb-dir="1" aria-label="Next art">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+</dialog>
 <noscript>
   <style>
     .flow { height: auto; display: flex; overflow-x: auto; gap: 14px; padding: 0 var(--pad); }
     .slide { position: static; margin: 0; flex: 0 0 var(--s); transform: none !important; opacity: 1 !important; visibility: visible !important; }
-    .flow-arrow { display: none; }
+    .flow-arrow, .flow-full { display: none; }
   </style>
 </noscript>

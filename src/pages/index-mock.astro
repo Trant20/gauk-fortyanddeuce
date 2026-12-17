@@ -20,7 +20,7 @@ const built = listing ? buildPicker(listing, market) : null
 const picker = built ? padArts(built, 14) : null
 ---
 {listing ? (
-  <Base title="Forty&Deuce | Car art on heavyweight tees" description="Car art printed on heavyweight tees, made to order and shipped free." markets={listing.markets} market={market} storefront={store} noindex>
+  <Base title="Forty&Deuce | Car art on heavyweight tees" description="Car art printed on heavyweight tees, made to order and shipped free." markets={listing.markets} market={market} storefront={store} overlay noindex>
     {picker && <ArtPicker picker={picker} />}
     <main class="wrap home-grid pick-below">
       {listing.products.length > 0 ? (

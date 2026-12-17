@@ -1,7 +1,7 @@
 /* The art flow on the shop front trial page: the art on a ring, nothing else over it. Colours, fonts and sizes come from the variables in global.css. */
 
 /* The art fills the screen under the header. --chrome is what is not art: the header, the filters and some air. */
-.pick { --chrome: 200px; --s: clamp(210px, min(64vw, calc((100svh - var(--chrome)) / 1.4)), 560px); position: relative; padding: 16px 0 0; overflow-x: clip; }
+.pick { --chrome: 200px; --s: clamp(210px, min(64vw, calc((100svh - var(--chrome)) / 1.4)), 560px); position: relative; padding: 80px 0 0; overflow-x: clip; }
 .pick-fallback { position: relative; }
 
 .pick-chips { display: flex; gap: 2px; overflow-x: auto; margin-top: 8px; padding: 0 calc(var(--pad) - 12px); scrollbar-width: none; }
@@ -12,12 +12,12 @@
 .pick-chips button[aria-pressed="true"] { color: var(--text); }
 
 /* The flow: the middle art is large and sharp, the rest turn away, shrink and fade. */
-.flow { --step: calc(var(--s) * .62); --turn: 52deg; --back: calc(var(--s) * .9); position: relative; height: calc(var(--s) * 1.4); perspective: 1200px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.flow { --step: calc(var(--s) * .36); --turn: 52deg; --back: calc(var(--s) * .9); position: relative; height: calc(var(--s) * 1.4); perspective: 1200px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 .flow:active { cursor: grabbing; }
 .flow:focus-visible { outline-offset: -3px; }
 .slide { position: absolute; top: 0; left: 50%; width: var(--s); margin-left: calc(var(--s) / -2); z-index: calc(10 - var(--ad, 0));
-  transform: translateX(calc(var(--d, 0) * var(--step) + var(--sg, 0) * min(var(--ad, 0), 1) * var(--s) * .2)) translateZ(calc(min(var(--ad, 0), 1) * var(--back) * -1 - var(--ad, 0) * var(--s) * .05)) rotateY(calc(var(--sg, 0) * var(--turn) * -1));
-  opacity: max(0, calc(1 - var(--ad, 0) * .3)); transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity .5s ease; will-change: transform; }
+  transform: translateX(calc(var(--d, 0) * var(--step) + var(--sg, 0) * min(var(--ad, 0), 1) * var(--s) * .28)) translateZ(calc(min(var(--ad, 0), 1) * var(--back) * -1 - var(--ad, 0) * var(--s) * .05)) rotateY(calc(var(--sg, 0) * var(--turn) * -1));
+  filter: brightness(calc(1 - var(--ad, 0) * .14)); transition: transform .5s cubic-bezier(.2, .7, .2, 1), filter .5s ease; will-change: transform; }
 .slide[hidden] { display: none; }
 .slide.is-far { visibility: hidden; opacity: 0; pointer-events: none; }
 .pv { animation: pvin .28s ease-out both; }
@@ -43,3 +43,18 @@
 .flow.intro .slide { transition: none; opacity: 1 !important; visibility: visible !important; backface-visibility: hidden; transform: translateZ(calc(var(--r) * -1)) rotateY(calc(var(--i) * var(--per) + var(--spin))) translateZ(var(--r)) scale(.5); }
 .flow.settle .slide { transition-duration: 1s, 1s; }
 .slide.is-far { transition-duration: 0s; }
+
+/* Full screen view */
+.flow-full { position: absolute; top: 8px; right: 8px; z-index: 20; width: var(--tap); height: var(--tap); display: flex; align-items: center; justify-content: center; background: transparent; border: 0; color: var(--muted); }
+.flow-full:hover { color: var(--text); }
+.flow-full svg, .lb-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.slide.is-mid .pic { cursor: zoom-in; }
+.lb { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); }
+.lb::backdrop { background: var(--bg); }
+.lb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lb-btn { position: absolute; width: var(--tap); height: var(--tap); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--line-2); border-radius: 50%; color: var(--text); }
+.lb-btn:hover { border-color: var(--accent); color: var(--accent); }
+.lb-x { top: 16px; right: 16px; }
+.lb-prev, .lb-next { top: calc(50% - var(--tap) / 2); }
+.lb-prev { left: 16px; }
+.lb-next { right: 16px; }
