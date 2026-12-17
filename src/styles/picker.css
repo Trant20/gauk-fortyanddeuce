@@ -108,5 +108,6 @@
 .sheet-row .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .sheet-row .chip:disabled { color: var(--line-3); text-decoration: line-through; }
 .sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.sheet-price { color: var(--muted); font-size: var(--text-md); }
+.sheet-price { color: var(--accent); font-size: var(--text-lg); font-weight: 800; }
+.sheet-price.is-wait { color: var(--muted); }
 .sheet-add { flex: 1 1 auto; min-height: var(--tap); padding: 0 14px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius); font-weight: 800; font-size: var(--text-md); letter-spacing: .06em; }

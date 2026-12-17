@@ -76,6 +76,7 @@ function start(q: Quick): void {
       if (c.size !== null && !sizeAvailable(o, market, c.colour, c.size)) c.size = null
       const view = landing(o, market, currency(), c)
       price.textContent = view.text
+      price.classList.toggle('is-wait', c.size === null && x.sizes.length > 1)
       go.textContent = c.size === null && x.sizes.length > 1 ? 'PICK YOUR SIZE' : 'ADD TO CART'
     }
     if (x.colours.length > 1) for (const k of x.colours) { const b = chip(k.label); b.dataset.colour = k.key; b.addEventListener('click', () => { c.colour = k.key; render() }); colourRow.append(b) }
