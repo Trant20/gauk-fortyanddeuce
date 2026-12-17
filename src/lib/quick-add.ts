@@ -2,6 +2,15 @@ import type { Colour, Options } from './catalogue'
 import type { Market } from './markets'
 import { money } from './format'
 
+// The scene for a colour: that colour's pictures worn by him when there are both, otherwise its first picture, and the product's own first picture when the colour has none.
+// The same rule as the product page, so the tile and the page open on the same picture.
+export function pictureFor(o: Options, colour: string): string | null {
+  const all = o.pictures ?? []
+  const pool = all.some(p => p.colour === colour) ? all.filter(p => p.colour === colour) : all
+  const both = new Set(all.map(p => p.model).filter(m => m !== null)).size > 1
+  return (both ? pool.find(p => p.model === 'him') : null)?.url ?? pool[0]?.url ?? null
+}
+
 // The quick add to cart on a tile: what can be chosen, and which variant a choice lands on. Pure, so the browser and the checks use the same rules.
 // A colour or size is offered only if something priced in the shopper's market has it.
 

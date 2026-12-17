@@ -1,6 +1,6 @@
 import type { Options } from '../lib/catalogue'
 import type { Market } from '../lib/markets'
-import { landing, needsChoice, offered, onlyVariant, sizeAvailable, startChoice, type Choice } from '../lib/quick-add'
+import { landing, needsChoice, offered, onlyVariant, pictureFor, sizeAvailable, startChoice, type Choice } from '../lib/quick-add'
 
 // The quick add to cart on the middle tile of the art carousel (src/components/ArtPicker.astro). A product with nothing to choose goes straight in the cart.
 // One with colours or sizes opens a small panel on the tile. Adding uses the same cart as the product page (the fd:add event).
@@ -20,6 +20,19 @@ function start(q: Quick): void {
   const optionsOf = (s: HTMLElement | null): Options | null => q.options[slugOf(s)] ?? null
 
   function close(): void { sheet?.remove(); sheet = null }
+
+  // Choosing a colour turns the tile's picture to that colour, and BUY NOW lands the product page on the same colour.
+  function show(s: HTMLElement, o: Options, colour: string): void {
+    const img = s.querySelector<HTMLImageElement>('.scene:not([hidden])')
+    const url = pictureFor(o, colour)
+    if (img && url && img.getAttribute('src') !== url) {
+      const next = new Image()
+      next.onload = () => { if (img.isConnected) img.src = url }
+      next.src = url
+    }
+    const go = s.querySelector<HTMLAnchorElement>('.slide-go')
+    if (go) { const u = new URL(go.href, location.href); u.searchParams.set('colour', colour); go.href = u.pathname + u.search }
+  }
 
   // The cart button shows on the middle tile only when there is something buyable in the shopper's market.
   function sync(): void {
@@ -53,6 +66,7 @@ function start(q: Quick): void {
     const go = document.createElement('button'); go.type = 'button'; go.className = 'sheet-add'
 
     function render(): void {
+      show(s, o, c.colour)
       colourRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.colour === c.colour)))
       sizeRow.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
         const sz = b.dataset.size ?? ''

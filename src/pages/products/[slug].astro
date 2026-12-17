@@ -22,7 +22,9 @@ const { market: guess } = marketFor(Astro)
 // Prices need a market to show; until the shopper chooses one, the first market GMC sells in is used for display only.
 const market: Market | null = page ? (guess && page.markets.some(m => m.market === guess) ? guess : null) : null
 const shown: Market | null = market ?? page?.markets[0]?.market ?? null
-const colour = page ? firstColour(page) : ''
+// A link from the art carousel can ask for a colour. Only one this product really sells is taken, otherwise it opens as it always did.
+const asked = Astro.url.searchParams.get('colour')
+const colour = page ? (page.variants.some(v => v.colour === asked) ? (asked as string) : firstColour(page)) : ''
 const bothModels = page ? hasBothModels(page.pictures) : false
 const model = bothModels ? 'him' as const : null
 const pics = page ? picturesFor(page, colour, model) : []

@@ -58,6 +58,8 @@ function heroSwap(): void {
     el.addEventListener('click', () => { if (el === thumb()) flip() })
     el.addEventListener('keydown', (e) => { if (el === thumb() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flip() } })
   }
+  // On a phone the scene starts as the small picture beside the art. Choosing On him or On her brings it up large, as tapping it does.
+  document.querySelectorAll<HTMLElement>('[data-model]').forEach(b => b.addEventListener('click', () => { if (thumb() === photo) flip() }))
   phone.addEventListener('change', () => { if (!phone.matches) hero.classList.remove('swap'); sync() })
   sync()
 }
