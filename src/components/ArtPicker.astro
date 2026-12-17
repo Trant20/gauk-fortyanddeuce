@@ -24,7 +24,7 @@ const first = picker.types[0]?.key ?? ''
       return (
         <article class="slide" data-places={a.places.join(' ')}>
           {a.variants.map(v => (
-            <div class="pv" data-type={v.type} data-title={v.title} data-href={`/products/${v.slug}`} data-from={JSON.stringify(v.from)} data-price={v.price} hidden={v !== shown}>
+            <div class="pv" data-type={v.type} data-title={v.title} data-href={`/products/${v.slug}`} data-pv-from={JSON.stringify(v.from)} data-price={v.price} hidden={v !== shown}>
               <a class="pic" href={`/products/${v.slug}`} aria-label={v.title} draggable="false">
                 <img src={v.cover} alt={v.title} width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
               </a>

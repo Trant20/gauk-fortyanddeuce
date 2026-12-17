@@ -1,6 +1,8 @@
 // The art picker (src/components/ArtPicker.astro): choose what the art is printed on, narrow it to a collection, and flow through the art.
 // The page is complete without this. Here we only place what the server already drew, and swap the details under the middle one.
 
+import { money } from '../lib/format'
+
 const root = document.querySelector<HTMLElement>('[data-picker]')
 if (root) start(root)
 
@@ -16,7 +18,7 @@ function start(root: HTMLElement): void {
   const slides = Array.from(flow.querySelectorAll<HTMLElement>('.slide'))
   const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-chip]'))
   const types = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-type-pick]'))
-  const reach = 3 // how many slides each side of the middle are drawn
+  const reach = 2 // how many slides each side of the middle are drawn
   let type = root.dataset.type ?? ''
   let chip = ''
   let list: HTMLElement[] = []
@@ -44,8 +46,11 @@ function start(root: HTMLElement): void {
 
   // Put every slide where it belongs, measured from the middle one. The look itself (angle, size, fade) is in picker.css.
   function place(): void {
+    const n = list.length
+    const wrap = n >= 5 // with enough art the flow goes round, like a ring
     list.forEach((s, i) => {
-      const d = i - at
+      let d = i - at
+      if (wrap) { if (d > n / 2) d -= n; else if (d <= -n / 2) d += n }
       const a = Math.abs(d)
       s.style.setProperty('--d', String(d))
       s.style.setProperty('--ad', String(a))
@@ -60,14 +65,21 @@ function start(root: HTMLElement): void {
     if (!mid) { title!.textContent = ''; return }
     title!.textContent = mid.dataset.title ?? ''
     price!.textContent = mid.dataset.price ?? ''
-    price!.dataset.from = mid.dataset.from ?? '{}' // the shop's market switch rewrites the price from this
+    price!.dataset.from = mid.dataset.pvFrom ?? '{}' // the shop's market switch rewrites the price from this
+    const chosen = document.querySelector<HTMLSelectElement>('[data-market-select]')?.value
+    try {
+      const p = chosen ? (JSON.parse(mid.dataset.pvFrom ?? '{}') as Record<string, { currency: string, price_minor: number }>)[chosen] : null
+      if (p) price!.textContent = `From ${money(p.price_minor, p.currency)}`
+    } catch { /* keep the price as drawn */ }
     go!.href = mid.dataset.href ?? '#'
     go!.setAttribute('aria-label', `${mid.dataset.title ?? ''}: see the product`)
     if (count) count.textContent = `${at + 1} of ${list.length}`
   }
 
   function move(to: number): void {
-    const next = Math.max(0, Math.min(list.length - 1, to))
+    const n = list.length
+    if (n === 0) return
+    const next = n >= 5 ? ((to % n) + n) % n : Math.max(0, Math.min(n - 1, to))
     if (next === at) return
     at = next
     place()
@@ -114,4 +126,31 @@ function start(root: HTMLElement): void {
     if (i >= 0 && i !== at) { e.preventDefault(); move(i) }
   })
   filter()
+  intro()
+
+  // On load the art comes in round a ring, turning, then settles into the flow and each tile grows to its place.
+  function intro(): void {
+    const n = list.length
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (calm || n < 3 || !flow) return
+    const w = list[0].offsetWidth || 240
+    const r = Math.min(w * 3.2, Math.max(w * 0.9, (w * 0.62) / (2 * Math.tan(Math.PI / n))))
+    flow.style.setProperty('--r', `${r}px`)
+    flow.style.setProperty('--per', `${360 / n}deg`)
+    list.forEach((s, i) => s.style.setProperty('--i', String(i)))
+    flow.style.setProperty('--spin', '540deg')
+    flow.classList.add('intro')
+    const t0 = performance.now()
+    const run = 1700
+    const tick = (now: number): void => {
+      const t = Math.min(1, (now - t0) / run)
+      const eased = 1 - Math.pow(1 - t, 3)
+      flow!.style.setProperty('--spin', `${540 * (1 - eased)}deg`)
+      if (t < 1) { requestAnimationFrame(tick); return }
+      flow!.classList.add('settle')
+      flow!.classList.remove('intro')
+      window.setTimeout(() => flow!.classList.remove('settle'), 1100)
+    }
+    requestAnimationFrame(tick)
+  }
 }

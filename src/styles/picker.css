@@ -48,3 +48,9 @@
 .pick-empty { margin: 0; padding: 24px var(--pad); color: var(--muted); text-align: center; }
 
 .pick-all { margin: 0; padding: 0 var(--pad); font-family: var(--display); font-weight: 800; font-size: 26px; }
+
+/* On load the art turns in round a ring, then settles into the flow and grows. */
+.flow.intro { pointer-events: none; }
+.flow.intro .slide { transition: none; opacity: 1 !important; visibility: visible !important; backface-visibility: hidden; transform: translateZ(calc(var(--r) * -1)) rotateY(calc(var(--i) * var(--per) + var(--spin))) translateZ(var(--r)) scale(.5); }
+.flow.settle .slide { transition-duration: 1s, 1s; }
+.slide.is-far { transition-duration: 0s; }
