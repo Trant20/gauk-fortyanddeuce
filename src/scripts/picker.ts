@@ -1,26 +1,32 @@
-// The art picker (src/components/ArtPicker.astro): choose what the art is printed on, narrow it to a collection, and move along the art.
-// The page is complete without this. Here we only show and hide what the server already drew.
+// The art picker (src/components/ArtPicker.astro): choose what the art is printed on, narrow it to a collection, and flow through the art.
+// The page is complete without this. Here we only place what the server already drew, and swap the details under the middle one.
 
 const root = document.querySelector<HTMLElement>('[data-picker]')
 if (root) start(root)
 
 function start(root: HTMLElement): void {
-  const row = root.querySelector<HTMLElement>('[data-row]')
+  const flow = root.querySelector<HTMLElement>('[data-flow]')
+  const title = root.querySelector<HTMLElement>('[data-info-title]')
+  const price = root.querySelector<HTMLElement>('[data-info-from]')
+  const go = root.querySelector<HTMLAnchorElement>('[data-go]')
   const count = root.querySelector<HTMLElement>('[data-count]')
   const empty = root.querySelector<HTMLElement>('[data-empty]')
-  if (!row) return
-  const slides = Array.from(row.querySelectorAll<HTMLElement>('.slide'))
+  const info = root.querySelector<HTMLElement>('[data-info]')
+  if (!flow || !title || !price || !go) return
+  const slides = Array.from(flow.querySelectorAll<HTMLElement>('.slide'))
   const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-chip]'))
   const types = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-type-pick]'))
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const reach = 3 // how many slides each side of the middle are drawn
   let type = root.dataset.type ?? ''
   let chip = ''
+  let list: HTMLElement[] = []
+  let at = 0
 
   const placesOf = (s: HTMLElement): string[] => (s.dataset.places ?? '').split(' ').filter(Boolean)
   const inChip = (s: HTMLElement): boolean => chip === '' || placesOf(s).some(p => p === chip || p.startsWith(chip + '/'))
-  const visible = (): HTMLElement[] => slides.filter(s => !s.hidden)
+  const variantOf = (s: HTMLElement): HTMLElement | null => s.querySelector<HTMLElement>('.pv:not([hidden])')
 
-  function apply(): void {
+  function filter(): void {
     for (const s of slides) {
       const variants = Array.from(s.querySelectorAll<HTMLElement>('.pv'))
       const mine = variants.find(v => v.dataset.type === type)
@@ -29,41 +35,83 @@ function start(root: HTMLElement): void {
     }
     for (const b of chips) b.setAttribute('aria-pressed', String(b.dataset.chip === chip))
     for (const b of types) b.setAttribute('aria-pressed', String(b.dataset.typePick === type))
-    row.scrollTo({ left: 0 })
-    if (empty) empty.hidden = visible().length > 0
-    show()
+    list = slides.filter(s => !s.hidden)
+    at = Math.min(at, Math.max(list.length - 1, 0))
+    if (empty) empty.hidden = list.length > 0
+    if (info) info.hidden = list.length === 0
+    place()
   }
 
-  // Which art is in the middle of the row now.
-  function show(): void {
-    const list = visible()
-    if (!count) return
-    if (list.length === 0) { count.textContent = ''; return }
-    const mid = row.scrollLeft + row.clientWidth / 2
-    let best = 0
-    list.forEach((s, i) => { if (Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid) < Math.abs(list[best].offsetLeft + list[best].offsetWidth / 2 - mid)) best = i })
-    count.textContent = `${best + 1} of ${list.length}`
+  // Put every slide where it belongs, measured from the middle one. The look itself (angle, size, fade) is in picker.css.
+  function place(): void {
+    list.forEach((s, i) => {
+      const d = i - at
+      const a = Math.abs(d)
+      s.style.setProperty('--d', String(d))
+      s.style.setProperty('--ad', String(a))
+      s.style.setProperty('--sg', String(Math.sign(d)))
+      s.classList.toggle('is-mid', d === 0)
+      s.classList.toggle('is-far', a > reach)
+      s.setAttribute('aria-hidden', String(d !== 0))
+      const link = s.querySelector<HTMLAnchorElement>('.pv:not([hidden]) .pic')
+      if (link) link.tabIndex = d === 0 ? 0 : -1
+    })
+    const mid = list[at] ? variantOf(list[at]) : null
+    if (!mid) { title!.textContent = ''; return }
+    title!.textContent = mid.dataset.title ?? ''
+    price!.textContent = mid.dataset.price ?? ''
+    price!.dataset.from = mid.dataset.from ?? '{}' // the shop's market switch rewrites the price from this
+    go!.href = mid.dataset.href ?? '#'
+    go!.setAttribute('aria-label', `${mid.dataset.title ?? ''}: see the product`)
+    if (count) count.textContent = `${at + 1} of ${list.length}`
   }
 
-  function step(dir: number): void {
-    const first = visible()[0]
-    if (!first) return
-    const gap = parseFloat(getComputedStyle(row).columnGap) || 0
-    row.scrollBy({ left: dir * (first.offsetWidth + gap), behavior: reduce.matches ? 'auto' : 'smooth' })
+  function move(to: number): void {
+    const next = Math.max(0, Math.min(list.length - 1, to))
+    if (next === at) return
+    at = next
+    place()
   }
 
-  chips.forEach(b => b.addEventListener('click', () => { chip = b.dataset.chip ?? ''; apply() }))
-  types.forEach(b => b.addEventListener('click', () => { type = b.dataset.typePick ?? type; apply() }))
-  root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => step(Number(b.dataset.dir))))
-  row.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
+  chips.forEach(b => b.addEventListener('click', () => { chip = b.dataset.chip ?? ''; at = 0; filter() }))
+  types.forEach(b => b.addEventListener('click', () => { type = b.dataset.typePick ?? type; filter() }))
+  root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => move(at + Number(b.dataset.dir))))
+  flow.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); move(at + 1) }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); move(at - 1) }
   })
-  let queued = 0
-  row.addEventListener('scroll', () => {
-    if (queued) return
-    queued = requestAnimationFrame(() => { queued = 0; show() })
-  }, { passive: true })
-  window.addEventListener('resize', show)
-  apply()
+
+  // Drag or swipe: every slide's width of travel moves one along. A tap on a side slide brings it to the middle; a tap on the middle one opens it.
+  let startX = 0
+  let lastX = 0
+  let dragging = false
+  let moved = false
+  let down = false
+  const stepPx = (): number => Math.max(48, (list[0]?.offsetWidth ?? 240) * 0.45)
+  flow.addEventListener('pointerdown', (e) => {
+    if ((e.target as HTMLElement).closest('.flow-arrow')) return
+    down = true; dragging = false; moved = false; startX = lastX = e.clientX
+  })
+  flow.addEventListener('pointermove', (e) => {
+    if (!down) return
+    if (!dragging && Math.abs(e.clientX - startX) > 8) {
+      dragging = true; moved = true
+      try { flow.setPointerCapture(e.pointerId) } catch { /* the swipe still works without it */ }
+    }
+    if (!dragging) return
+    const dx = e.clientX - lastX
+    if (Math.abs(dx) >= stepPx()) { move(at + (dx < 0 ? 1 : -1)); lastX = e.clientX }
+  })
+  const end = (): void => { down = false; dragging = false }
+  flow.addEventListener('dragstart', (e) => e.preventDefault())
+  flow.addEventListener('pointerup', end)
+  flow.addEventListener('pointercancel', end)
+  flow.addEventListener('click', (e) => {
+    const slide = (e.target as HTMLElement).closest<HTMLElement>('.slide')
+    if (moved) { e.preventDefault(); moved = false; return }
+    if (!slide) return
+    const i = list.indexOf(slide)
+    if (i >= 0 && i !== at) { e.preventDefault(); move(i) }
+  })
+  filter()
 }

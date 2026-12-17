@@ -1,53 +1,56 @@
 ---
 import type { Picker } from '../lib/art-picker'
 
-// The art picker: swipe through the art, choose what it is printed on, GO opens that product. Every product is a real link in the page,
-// so it works without scripts and can be found by search; src/scripts/picker.ts adds the choosing.
+// The art picker: choose what it is printed on, then flow through the art, then GO opens that product.
+// Every product is a real link in the page, so it works without scripts and can be found by search; src/scripts/picker.ts does the flowing.
 interface Props { picker: Picker }
 const { picker } = Astro.props
 const first = picker.types[0]?.key ?? ''
 ---
 <section class="pick" data-picker data-type={first} aria-label="Browse the art">
+  <h2 class="pick-title">Choose your product</h2>
+  <div class="pick-types" role="group" aria-label="Choose your product">
+    {picker.types.map(t => <button type="button" data-type-pick={t.key} aria-pressed={t.key === first ? 'true' : 'false'}>{t.label}</button>)}
+  </div>
   {picker.chips.length > 0 && (
     <div class="pick-chips" role="group" aria-label="Collection">
       <button type="button" data-chip="" aria-pressed="true">All</button>
       {picker.chips.map(c => <button type="button" data-chip={c.path} aria-pressed="false">{c.name}</button>)}
     </div>
   )}
-  <div class="pick-bar">
-    <span class="pick-count" data-count aria-live="polite"></span>
-    <span class="pick-arrows">
-      <button type="button" data-dir="-1" aria-label="Previous art">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-      </button>
-      <button type="button" data-dir="1" aria-label="Next art">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-      </button>
-    </span>
-  </div>
-  <div class="pick-row" data-row tabindex="0" role="region" aria-label="Art. Use the arrow keys to move along.">
+  <div class="flow" data-flow tabindex="0" role="region" aria-label="Art. Swipe, or use the arrow keys, to move along.">
     {picker.arts.map((a, i) => {
       const shown = a.variants.find(v => v.type === first) ?? a.variants[0]
       return (
         <article class="slide" data-places={a.places.join(' ')}>
           {a.variants.map(v => (
-            <div class="pv" data-type={v.type} hidden={v !== shown}>
-              <a class="pic" href={`/products/${v.slug}`} tabindex="-1" aria-hidden="true">
-                <img src={v.cover} alt="" width="600" height="600" loading={i < 3 ? 'eager' : 'lazy'} />
+            <div class="pv" data-type={v.type} data-title={v.title} data-href={`/products/${v.slug}`} data-from={JSON.stringify(v.from)} data-price={v.price} hidden={v !== shown}>
+              <a class="pic" href={`/products/${v.slug}`} aria-label={v.title} draggable="false">
+                <img src={v.cover} alt={v.title} width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
               </a>
-              <div class="meta">
-                <h3>{v.title}</h3>
-                <span class="from" data-from={JSON.stringify(v.from)}>{v.price}</span>
-              </div>
-              <a class="go" href={`/products/${v.slug}`} aria-label={`${v.title}: see the product`}>GO</a>
             </div>
           ))}
         </article>
       )
     })}
+    <button type="button" class="flow-arrow prev" data-dir="-1" aria-label="Previous art">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button type="button" class="flow-arrow next" data-dir="1" aria-label="Next art">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+  <div class="flow-info" data-info>
+    <h3 data-info-title aria-live="polite"></h3>
+    <p class="flow-sub"><span class="from" data-info-from></span><span class="flow-count" data-count></span></p>
+    <a class="go" data-go href="#">GO</a>
   </div>
   <p class="pick-empty" data-empty hidden>Nothing here yet.</p>
-  <div class="pick-types" role="group" aria-label="Print it on">
-    {picker.types.map(t => <button type="button" data-type-pick={t.key} aria-pressed={t.key === first ? 'true' : 'false'}>{t.label}</button>)}
-  </div>
 </section>
+<noscript>
+  <style>
+    .flow { height: auto; display: flex; overflow-x: auto; gap: 14px; padding: 0 var(--pad); }
+    .slide { position: static; margin: 0; flex: 0 0 var(--s); transform: none !important; opacity: 1 !important; visibility: visible !important; }
+    .flow-arrow, .flow-info { display: none; }
+  </style>
+</noscript>
