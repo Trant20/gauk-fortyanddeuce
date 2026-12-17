@@ -3,19 +3,21 @@ import Base from '../layouts/Base.astro'
 import ArtPicker from '../components/ArtPicker.astro'
 import ProductCard from '../components/ProductCard.astro'
 import { CatalogueDown, getListing, type Listing } from '../lib/catalogue'
-import { buildPicker } from '../lib/art-picker'
+import { buildPicker, padArts } from '../lib/art-picker'
 import { marketFor } from '../lib/request-market'
 import '../styles/home.css'
 import '../styles/picker.css'
 
-// A trial of the new shop front: straight into the art. Choose the product, flow through the art, GO. The usual product cards sit below.
+// A trial of the new shop front: straight into the art, nothing over it. Choosing the product comes next and is not built yet. The usual product cards sit below.
 // Not linked from anywhere and kept out of search. When it is right it replaces the home page and this page is deleted.
 let listing: Listing | null = null
 try { listing = await getListing() } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
 if (!listing) Astro.response.status = 503
 const { market } = marketFor(Astro)
 const store = listing?.storefront ?? null
-const picker = listing ? buildPicker(listing, market) : null
+// Only a few pieces of art are live, so the trial repeats them to show the whole flow. A real page would not.
+const built = listing ? buildPicker(listing, market) : null
+const picker = built ? padArts(built, 14) : null
 ---
 {listing ? (
   <Base title="Forty&Deuce | Car art on heavyweight tees" description="Car art printed on heavyweight tees, made to order and shipped free." markets={listing.markets} market={market} storefront={store} noindex>

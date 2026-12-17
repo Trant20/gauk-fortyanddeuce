@@ -1,23 +1,18 @@
-/* The art picker on the shop front trial page: a coverflow. Colours, fonts and sizes come from the variables in global.css. */
+/* The art flow on the shop front trial page: the art on a ring, nothing else over it. Colours, fonts and sizes come from the variables in global.css. */
 
-.pick { --s: clamp(210px, 60vw, 360px); position: relative; padding: 24px 0 calc(var(--tap) * 2); overflow-x: clip; }
+/* The art fills the screen under the header. --chrome is what is not art: the header, the filters and some air. */
+.pick { --chrome: 200px; --s: clamp(210px, min(64vw, calc((100svh - var(--chrome)) / 1.4)), 560px); position: relative; padding: 16px 0 0; overflow-x: clip; }
 .pick-fallback { position: relative; }
-.pick-title { margin: 0 0 12px; padding: 0 var(--pad); text-align: center; font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.05; }
 
-.pick-types { display: flex; width: min(calc(100% - var(--pad) * 2), 440px); margin: 0 auto; background: var(--bar); border: 1px solid var(--line-2); border-radius: var(--radius-lg); overflow: hidden; }
-.pick-types button { flex: 1 1 0; min-height: calc(var(--tap) + 8px); background: transparent; border: 0; border-left: 1px solid var(--line); color: var(--text); font-size: var(--text-lg); font-weight: 700; }
-.pick-types button:first-child { border-left: 0; }
-.pick-types button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.pick-types button:focus-visible { outline-offset: -3px; }
-
-.pick-chips { display: flex; gap: 4px; overflow-x: auto; margin-top: 12px; padding: 0 calc(var(--pad) - 12px); scrollbar-width: none; }
+.pick-chips { display: flex; gap: 2px; overflow-x: auto; margin-top: 8px; padding: 0 calc(var(--pad) - 12px); scrollbar-width: none; }
 @media (min-width: 721px) { .pick-chips { justify-content: center; } }
 .pick-chips::-webkit-scrollbar { display: none; }
-.pick-chips button { flex: 0 0 auto; min-height: var(--tap); padding: 0 12px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font-size: var(--text-md); font-weight: 600; }
-.pick-chips button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.pick-chips button { flex: 0 0 auto; min-height: var(--tap); padding: 0 12px; background: none; border: 0; color: var(--line-3); font-size: var(--text-sm); font-weight: 600; }
+.pick-chips button:hover { color: var(--muted); }
+.pick-chips button[aria-pressed="true"] { color: var(--text); }
 
 /* The flow: the middle art is large and sharp, the rest turn away, shrink and fade. */
-.flow { --step: calc(var(--s) * .62); --turn: 52deg; --back: calc(var(--s) * .9); position: relative; height: calc(var(--s) * 1.4); margin-top: 16px; perspective: 1200px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.flow { --step: calc(var(--s) * .62); --turn: 52deg; --back: calc(var(--s) * .9); position: relative; height: calc(var(--s) * 1.4); perspective: 1200px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 .flow:active { cursor: grabbing; }
 .flow:focus-visible { outline-offset: -3px; }
 .slide { position: absolute; top: 0; left: 50%; width: var(--s); margin-left: calc(var(--s) / -2); z-index: calc(10 - var(--ad, 0));
@@ -38,12 +33,6 @@
 .flow-arrow:hover { border-color: var(--accent); color: var(--accent); }
 .flow-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
-.flow-info { position: relative; z-index: 2; margin: calc(var(--s) * -.1) auto 0; padding: 0 var(--pad); text-align: center; }
-.flow-info[hidden] { display: none; }
-.flow-info h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.1; }
-.flow-sub { margin: 4px 0 0; display: flex; justify-content: center; gap: 16px; color: var(--muted); font-size: var(--text-md); }
-.flow-info .go { display: flex; align-items: center; justify-content: center; width: min(100%, 300px); margin: 16px auto 0; min-height: calc(var(--tap) + 8px); background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); font-weight: 700; font-size: var(--text-xl); letter-spacing: .08em; }
-.flow-info .go:hover { color: var(--accent-ink); filter: brightness(1.08); }
 
 .pick-empty { margin: 0; padding: 24px var(--pad); color: var(--muted); text-align: center; }
 
