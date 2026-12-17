@@ -14,7 +14,9 @@ export interface Colour { key: string, label: string, dark: boolean }
 export interface MarketInfo { market: Market, currency: string }
 export interface FromPrice { currency: string, price_minor: number }
 // art_key, type and places are optional: older GMC answers do not send them. Products sharing an art_key are the same art on different things.
-export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string }
+// What can be chosen on a product, sent with the product list so a tile can offer a quick add to cart.
+export interface Options { colours: Colour[], sizes: string[], variants: Variant[] }
+export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, options?: Options }
 export interface ProductType { key: string, label: string }
 // A branch of the collection tree. path is its web names joined by "/", and is what a card's places and a child's parent refer to.
 export interface TreeNode { path: string, name: string, parent: string | null, intro: string }

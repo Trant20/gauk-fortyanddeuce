@@ -1,10 +1,16 @@
 ---
 import type { Picker } from '../lib/art-picker'
+import type { MarketInfo } from '../lib/catalogue'
+import type { Market } from '../lib/markets'
+import { BUYING_OPEN } from '../lib/config'
 
 // The art flow: the art turning round in a ring, then a quiet row to see it on a product, then a few filters. The art is shown first and on its own;
 // choosing a product turns the middle tile over to that product's picture and brings up Buy now. src/scripts/picker.ts does the flowing.
-interface Props { picker: Picker }
-const { picker } = Astro.props
+interface Props { picker: Picker, market: Market | null, markets: MarketInfo[] }
+const { picker, market, markets } = Astro.props
+// What the quick add needs, once for the page: the market in use, the markets' currencies, and each product's colours, sizes and variants.
+const options = Object.fromEntries(picker.arts.flatMap(a => a.variants.flatMap(v => (v.options ? [[v.slug, v.options] as const] : []))))
+const quick = BUYING_OPEN && market !== null ? JSON.stringify({ market, markets, options }).replace(/</g, '\\u003c') : ''
 // A picture for each choice in the row: the first art that comes on that product (the page swaps in the middle art's own).
 const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).find(v => v.type === key)?.cover ?? ''
 ---
@@ -16,7 +22,12 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
           <img class="art" src={a.art} alt="" width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
           {a.variants.map(v => <img class="scene" src={v.cover} data-kind={v.type} data-href={`/products/${v.slug}`} data-title={v.title} alt="" width="600" height="600" draggable="false" loading="lazy" hidden />)}
         </div>
-        <a class="slide-go" href="#" draggable="false" hidden>Buy now</a>
+        <div class="slide-buy" hidden>
+          <a class="slide-go" href="#" draggable="false">Buy now</a>
+          <button type="button" class="slide-add" aria-label="Add to cart" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2" /><circle cx="9.5" cy="19" r="1.2" /><circle cx="16.5" cy="19" r="1.2" /><path d="M13 9.2v3.6M11.2 11h3.6" /></svg>
+          </button>
+        </div>
       </article>
     ))}
     <button type="button" class="flow-arrow prev" data-dir="-1" aria-label="Previous art">
@@ -41,6 +52,7 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
   )}
   <p class="pick-empty" data-empty hidden>Nothing here yet.</p>
 </section>
+{quick && <script type="application/json" id="pick-quick" set:html={quick}></script>}
 <dialog class="lb" data-lb aria-label="Art, full screen">
   <img src="" alt="" />
   <button type="button" class="lb-btn lb-x" data-lb-close aria-label="Close">
@@ -57,6 +69,6 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
   <style>
     .flow { height: auto; display: flex; overflow-x: auto; gap: 14px; padding: 0 var(--pad); }
     .slide { position: static; margin: 0; flex: 0 0 var(--s); transform: none !important; opacity: 1 !important; visibility: visible !important; }
-    .flow-arrow, .pick-kind { display: none; }
+    .flow-arrow, .pick-kind, .slide-buy { display: none; }
   </style>
 </noscript>

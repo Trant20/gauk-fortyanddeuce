@@ -18,10 +18,12 @@ const store = listing?.storefront ?? null
 // Only a few pieces of art are live, so the trial repeats them to show the whole flow. A real page would not.
 const built = listing ? buildPicker(listing, market) : null
 const picker = built ? padArts(built, 14) : null
+// The market prices are shown in: the visitor's own when GMC sells there, otherwise the first market GMC sells in (the same rule as the product page).
+const shown = listing ? (market && listing.markets.some(m => m.market === market) ? market : (listing.markets[0]?.market ?? null)) : null
 ---
 {listing ? (
   <Base title="Forty&Deuce | Car art on heavyweight tees" description="Car art printed on heavyweight tees, made to order and shipped free." markets={listing.markets} market={market} storefront={store} overlay noindex>
-    {picker && <ArtPicker picker={picker} />}
+    {picker && <ArtPicker picker={picker} market={shown} markets={listing.markets} />}
     <main class="wrap home-grid pick-below">
       {listing.products.length > 0 ? (
         <>

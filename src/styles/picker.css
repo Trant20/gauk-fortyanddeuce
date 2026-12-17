@@ -71,7 +71,7 @@
 .pick-note { margin: 0; min-height: 20px; text-align: center; color: var(--muted); font-size: var(--text-sm); }
 
 /* Buy now sits on the middle tile once a product is chosen. */
-.slide-go { position: absolute; left: 50%; bottom: 14px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; min-width: 160px; min-height: calc(var(--tap) + 4px); padding: 0 28px; background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); font-weight: 800; font-size: var(--text-xl); letter-spacing: .08em; text-transform: uppercase; }
+.slide-go { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: calc(var(--tap) + 4px); padding: 0 24px; background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); font-weight: 800; font-size: var(--text-xl); letter-spacing: .08em; text-transform: uppercase; }
 .slide-go[hidden] { display: none; }
 .slide-go:hover { color: var(--accent-ink); filter: brightness(1.08); }
 
@@ -79,3 +79,27 @@
 .slide.flip .pic { animation: flipin .5s ease-out both; animation-delay: calc(var(--ad, 0) * 70ms); }
 @keyframes flipin { from { transform: rotateY(90deg); } to { transform: none; } }
 .pic img[hidden] { display: none; }
+
+/* Buy now and the quick add to cart sit together on the middle tile. */
+.slide-buy { position: absolute; left: 50%; bottom: 14px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; }
+.slide-buy[hidden] { display: none; }
+.slide-add { flex: 0 0 auto; width: calc(var(--tap) + 4px); height: calc(var(--tap) + 4px); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--line-3); border-radius: var(--radius); color: var(--text); }
+.slide-add[hidden] { display: none; }
+.slide-add:hover { border-color: var(--accent); color: var(--accent); }
+.slide-add svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The options panel that slides up on the tile. */
+.slide-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; flex-direction: column; gap: 8px; padding: 14px 12px 12px; background: var(--bar); border-top: 1px solid var(--line-2); animation: sheetin .22s ease-out both; }
+@keyframes sheetin { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-x { position: absolute; top: 0; right: 0; width: var(--tap); height: var(--tap); background: none; border: 0; color: var(--muted); font-size: 26px; line-height: 1; }
+.sheet-x:hover { color: var(--text); }
+.sheet-row { display: flex; flex-wrap: wrap; gap: 6px; padding-right: var(--tap); }
+.sheet-row + .sheet-row { padding-right: 0; }
+.sheet-row.nudge { animation: nudge .3s ease-in-out 2; }
+@keyframes nudge { 50% { transform: translateX(3px); } }
+.sheet-row .chip { min-width: 40px; min-height: 36px; padding: 0 10px; background: none; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--text); font-size: var(--text-sm); font-weight: 600; }
+.sheet-row .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sheet-row .chip:disabled { color: var(--line-3); text-decoration: line-through; }
+.sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet-price { color: var(--muted); font-size: var(--text-md); }
+.sheet-add { flex: 1 1 auto; min-height: var(--tap); padding: 0 14px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius); font-weight: 800; font-size: var(--text-md); letter-spacing: .06em; }

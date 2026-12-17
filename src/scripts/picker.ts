@@ -1,3 +1,5 @@
+import './quick-add'
+
 // The art picker (src/components/ArtPicker.astro): narrow the art to a collection, and flow through it.
 // The page is complete without this. Here we only place what the server already drew, and turn the ring.
 
@@ -57,10 +59,11 @@ function start(root: HTMLElement): void {
       s.classList.toggle('is-mid', d === 0)
       s.classList.toggle('is-far', a > reach)
       s.setAttribute('aria-hidden', String(d !== 0))
-      const go = s.querySelector<HTMLAnchorElement>('.slide-go')
+      const buy = s.querySelector<HTMLElement>('.slide-buy')
+      const go = buy?.querySelector<HTMLAnchorElement>('.slide-go')
       const scene = sceneOf(s, kind)
-      if (go) {
-        go.hidden = !(d === 0 && scene)
+      if (buy && go) {
+        buy.hidden = !(d === 0 && scene)
         if (d === 0 && scene) { go.href = scene.dataset.href ?? '#'; go.setAttribute('aria-label', `${scene.dataset.title ?? ''}: buy now`) }
       }
       face(s, d === 0 ? scene : null)
@@ -77,6 +80,7 @@ function start(root: HTMLElement): void {
       const label = kinds.find(b => (b.dataset.kind ?? '') === kind)?.querySelector('.k-name')?.textContent ?? ''
       note.textContent = kind && mid && !sceneOf(mid, kind) ? `Not available as ${label}` : ''
     }
+    window.dispatchEvent(new CustomEvent('fd:pickchange'))
   }
 
   // Choose what the middle tile is shown on, or back to the art. The chosen product stays as you swipe.
@@ -154,7 +158,7 @@ function start(root: HTMLElement): void {
   flow.addEventListener('pointerup', end)
   flow.addEventListener('pointercancel', end)
   flow.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('.slide-go')) return
+    if ((e.target as HTMLElement).closest('.slide-buy, .slide-sheet')) return
     const slide = (e.target as HTMLElement).closest<HTMLElement>('.slide')
     if (moved) { e.preventDefault(); moved = false; return }
     if (!slide) return

@@ -5,7 +5,7 @@ import { money } from './format'
 // Shapes the product list for the art picker: one card for each artwork, with a version of it for every product type it is made on.
 // Pure, so it is easy to check. Products without an art_key, a type or a picture are left out (they cannot be placed in the picker).
 
-export interface PickVariant { type: string, slug: string, title: string, cover: string, from: Card['from'], price: string }
+export interface PickVariant { type: string, slug: string, title: string, cover: string, from: Card['from'], price: string, options?: Card['options'] }
 export interface PickArt { key: string, art: string, places: string[], variants: PickVariant[] }
 export interface PickChip { path: string, name: string }
 export interface PickType { key: string, label: string }
@@ -26,7 +26,7 @@ export function buildPicker(listing: Listing, market: Market | null): Picker | n
     let art = byKey.get(c.art_key)
     if (!art) { art = { key: c.art_key, art: c.art_url ?? c.cover_url, places: [], variants: [] }; byKey.set(c.art_key, art) }
     if (art.variants.some(v => v.type === c.type)) continue
-    art.variants.push({ type: c.type, slug: c.slug, title: c.title, cover: c.cover_url, from: c.from, price: priceOf(c, market) })
+    art.variants.push({ type: c.type, slug: c.slug, title: c.title, cover: c.cover_url, from: c.from, price: priceOf(c, market), ...(c.options ? { options: c.options } : {}) })
     for (const p of c.places ?? []) if (!art.places.includes(p)) art.places.push(p)
   }
   const arts = [...byKey.values()]
