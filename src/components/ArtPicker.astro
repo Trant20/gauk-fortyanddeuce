@@ -2,7 +2,7 @@
 import type { Picker } from '../lib/art-picker'
 
 // The art flow: the art turning round in a ring, then a quiet row to see it on a product, then a few filters. The art is shown first and on its own;
-// choosing a product turns every tile over to that product's picture and brings up GO. src/scripts/picker.ts does the flowing.
+// choosing a product turns the middle tile over to that product's picture and brings up Buy now. src/scripts/picker.ts does the flowing.
 interface Props { picker: Picker }
 const { picker } = Astro.props
 // A picture for each choice in the row: the first art that comes on that product (the page swaps in the middle art's own).
@@ -16,7 +16,7 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
           <img class="art" src={a.art} alt="" width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
           {a.variants.map(v => <img class="scene" src={v.cover} data-kind={v.type} data-href={`/products/${v.slug}`} data-title={v.title} alt="" width="600" height="600" draggable="false" loading="lazy" hidden />)}
         </div>
-        <a class="slide-go" href="#" draggable="false" hidden>GO</a>
+        <a class="slide-go" href="#" draggable="false" hidden>Buy now</a>
       </article>
     ))}
     <button type="button" class="flow-full" data-full aria-label="View this art full screen">

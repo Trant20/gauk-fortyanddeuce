@@ -33,6 +33,16 @@ function start(root: HTMLElement): void {
     place()
   }
 
+  // Only the middle tile shows the product picture; every other tile stays as the art. A tile turns over when its face changes.
+  function face(s: HTMLElement, want: HTMLImageElement | null): void {
+    const now = s.querySelector<HTMLImageElement>('.scene:not([hidden])')
+    if (now === want) return
+    s.querySelector<HTMLElement>('.art')!.hidden = !!want
+    s.querySelectorAll<HTMLImageElement>('.scene').forEach(i => { i.hidden = i !== want })
+    s.classList.remove('flip'); void s.offsetWidth; s.classList.add('flip')
+    window.setTimeout(() => s.classList.remove('flip'), 700)
+  }
+
   // Put every slide where it belongs, measured from the middle one. The look itself (angle, size, fade) is in picker.css.
   function place(): void {
     const n = list.length
@@ -51,8 +61,9 @@ function start(root: HTMLElement): void {
       const scene = sceneOf(s, kind)
       if (go) {
         go.hidden = !(d === 0 && scene)
-        if (d === 0 && scene) { go.href = scene.dataset.href ?? '#'; go.setAttribute('aria-label', `${scene.dataset.title ?? ''}: see the product`) }
+        if (d === 0 && scene) { go.href = scene.dataset.href ?? '#'; go.setAttribute('aria-label', `${scene.dataset.title ?? ''}: buy now`) }
       }
+      face(s, d === 0 ? scene : null)
     })
     const mid = list[at]
     for (const b of kinds) {
@@ -68,7 +79,7 @@ function start(root: HTMLElement): void {
     }
   }
 
-  // Turn every tile over to the chosen product's picture, or back to the art.
+  // Choose what the middle tile is shown on, or back to the art. The chosen product stays as you swipe.
   async function chooseKind(k: string): Promise<void> {
     if (k === kind) return
     kind = k
@@ -77,13 +88,6 @@ function start(root: HTMLElement): void {
     // Load the pictures first so the turn-over never shows a blank.
     await Promise.race([Promise.all(scenes.map(i => i.decode().catch(() => undefined))), new Promise(r => window.setTimeout(r, 1500))])
     if (kind !== k) return
-    for (const s of slides) {
-      const scene = sceneOf(s, k)
-      s.querySelector<HTMLElement>('.art')!.hidden = !!scene
-      s.querySelectorAll<HTMLImageElement>('.scene').forEach(i => { i.hidden = i !== scene })
-      s.classList.remove('flip'); void s.offsetWidth; s.classList.add('flip')
-    }
-    window.setTimeout(() => slides.forEach(s => s.classList.remove('flip')), 900)
     place()
   }
 
