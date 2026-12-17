@@ -19,9 +19,6 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
         <a class="slide-go" href="#" draggable="false" hidden>Buy now</a>
       </article>
     ))}
-    <button type="button" class="flow-full" data-full aria-label="View this art full screen">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
-    </button>
     <button type="button" class="flow-arrow prev" data-dir="-1" aria-label="Previous art">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
@@ -60,6 +57,6 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
   <style>
     .flow { height: auto; display: flex; overflow-x: auto; gap: 14px; padding: 0 var(--pad); }
     .slide { position: static; margin: 0; flex: 0 0 var(--s); transform: none !important; opacity: 1 !important; visibility: visible !important; }
-    .flow-arrow, .flow-full, .pick-kind { display: none; }
+    .flow-arrow, .pick-kind { display: none; }
   </style>
 </noscript>

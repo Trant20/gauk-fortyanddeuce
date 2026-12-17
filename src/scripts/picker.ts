@@ -110,7 +110,6 @@ function start(root: HTMLElement): void {
     })
     box.addEventListener('click', (e) => { if (e.target === box) box.close() })
   }
-  root.querySelector<HTMLElement>('[data-full]')?.addEventListener('click', openBox)
 
   function move(to: number): void {
     const n = list.length

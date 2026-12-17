@@ -45,9 +45,7 @@
 .slide.is-far { transition-duration: 0s; }
 
 /* Full screen view */
-.flow-full { position: absolute; top: 8px; right: 8px; z-index: 20; width: var(--tap); height: var(--tap); display: flex; align-items: center; justify-content: center; background: transparent; border: 0; color: var(--muted); }
-.flow-full:hover { color: var(--text); }
-.flow-full svg, .lb-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lb-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .slide.is-mid .pic { cursor: zoom-in; }
 .lb { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); }
 .lb::backdrop { background: var(--bg); }
@@ -73,7 +71,7 @@
 .pick-note { margin: 0; min-height: 20px; text-align: center; color: var(--muted); font-size: var(--text-sm); }
 
 /* Buy now sits on the middle tile once a product is chosen. */
-.slide-go { position: absolute; left: 50%; bottom: 14px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; min-width: 160px; min-height: calc(var(--tap) + 4px); padding: 0 28px; background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); font-weight: 700; font-size: var(--text-xl); letter-spacing: .08em; }
+.slide-go { position: absolute; left: 50%; bottom: 14px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; min-width: 160px; min-height: calc(var(--tap) + 4px); padding: 0 28px; background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); font-weight: 800; font-size: var(--text-xl); letter-spacing: .08em; text-transform: uppercase; }
 .slide-go[hidden] { display: none; }
 .slide-go:hover { color: var(--accent-ink); filter: brightness(1.08); }
 
