@@ -1,4 +1,4 @@
-/* The two bands above the footer of the home page (components/HomeBands.astro). Colours, fonts and sizes come from the variables in global.css. */
+/* The bands above the footer of the home page (components/HomeBands.astro, Testimonials.astro). Colours, fonts and sizes come from the variables in global.css. */
 :root { --band-title: clamp(30px, 4.5vw, 44px); --band-gap: clamp(48px, 8vw, 96px); }
 .band { position: relative; border-top: 1px solid var(--line); background: var(--panel); }
 .band h2 { margin: 0; font-family: var(--display); font-weight: 800; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
@@ -25,3 +25,18 @@
 .band-custom p { margin: 0; max-width: 40ch; font-size: var(--text-xl); font-weight: 600; }
 .band-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); margin-top: 6px; padding: 0 28px; background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); font-family: var(--display); font-weight: 800; font-size: var(--text-xl); letter-spacing: .06em; text-transform: uppercase; }
 .band-btn:hover { color: var(--accent-ink); filter: brightness(1.1); }
+
+/* Testimonials: three people side by side. A colour set in GMC replaces the band colour; "light" (set from that colour) switches the words to dark. */
+.band-proof { background: var(--proof-bg, var(--panel)); text-align: center; }
+.band-proof.light { color: var(--bg); }
+.band-proof.light h2 { color: inherit; }
+.band-proof-in { padding-top: var(--band-gap); padding-bottom: var(--band-gap); }
+.band-proof h2 { font-size: var(--band-title); }
+.band-proof-text { margin: 14px auto 0; max-width: 90ch; font-size: var(--text-lg); }
+.band-proof-text span { display: block; }
+.band-proof-grid { margin: 48px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
+.band-proof-grid figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.band-proof-grid img { height: clamp(96px, 12vw, 140px); width: auto; max-width: 100%; object-fit: contain; }
+.band-proof-grid blockquote { margin: 0; font-size: var(--text-lg); font-style: italic; }
+.band-proof-grid figcaption { font-weight: 700; font-size: var(--text-lg); }
+@media (max-width: 699px) { .band-proof-grid { grid-template-columns: minmax(0, 1fr); } }

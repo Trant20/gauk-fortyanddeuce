@@ -23,8 +23,11 @@ export interface TreeNode { path: string, name: string, parent: string | null, i
 export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number }
 export interface FactTile { title: string, text: string }
 export interface Measurement { label: string, note: string, values: Record<string, number | null> }
-// The two bands above the footer of the home page. GMC sends them with the standard words when nothing is saved; an older GMC does not send them at all, and then the shop shows neither. `first` is the band shown on top (the quotes when missing). `image_fit` is how the quotes picture sits: the whole picture, or filling its space and keeping the left, middle or right side (the right side when missing).
+// The two bands above the footer of the home page. GMC sends them with the standard words when nothing is saved; an older GMC does not send them at all, and then the shop shows neither. `order` is the order the bands are shown in; an older GMC sends only `first` (the quotes or the custom band on top, the quotes when missing) and no testimonials. `image_fit` is how the quotes picture sits: the whole picture, or filling its space and keeping the left, middle or right side (the right side when missing).
+export interface Testimonials { on: boolean, background: string | null, heading: string, text: string, items: { image_url: string | null, quote: string, name: string }[] }
 export interface HomeBands {
+  order?: ('testimonials' | 'love' | 'custom')[]
+  testimonials?: Testimonials
   first?: 'love' | 'custom'
   love: { on: boolean, image_url: string | null, image_fit?: 'whole' | 'left' | 'center' | 'right', heading: string, quotes: string[] }
   custom: { on: boolean, image_url: string | null, darkness: number, heading: string, text: string, button_text: string, button_url: string | null }

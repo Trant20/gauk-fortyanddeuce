@@ -1,19 +1,24 @@
 ---
 import type { HomeBands } from '../lib/catalogue'
+import Testimonials from './Testimonials.astro'
 
-// The two bands above the footer of the home page, set in GMC (Shop > Settings > Home page bands): customer quotes beside a picture, then a
-// "Can't find it?" band over a picture with a button. Either can be switched off there, and either can go on top. The button shows only when it has words and an address.
+// The bands above the footer of the home page, set in GMC (Shop > Settings > Home page bands): three testimonials, customer quotes beside a picture, and a
+// "Can't find it?" band over a picture with a button. Each can be switched off there and moved up or down. The button shows only when it has words and an address.
 interface Props { bands: HomeBands }
 const { love, custom } = Astro.props.bands
 const showLove = love.on && (love.quotes.length > 0 || love.image_url !== null)
 const lines = custom.heading.split('\n')
-const order = Astro.props.bands.first === 'custom' ? ['custom', 'love'] : ['love', 'custom']
+// The order GMC sends; an older GMC sends only which of quotes and custom is on top. Names not listed follow, and anything unknown is dropped.
+const known = ['testimonials', 'love', 'custom']
+const asked: string[] = Array.isArray(Astro.props.bands.order) ? Astro.props.bands.order : Astro.props.bands.first === 'custom' ? ['custom', 'love'] : ['love', 'custom']
+const order = [...new Set([...asked, ...known])].filter(k => known.includes(k))
+const proof = Astro.props.bands.testimonials
 const fit = love.image_fit ?? 'right'
 const fills = fit !== 'whole'
 const focus = fit === 'left' || fit === 'center' ? fit : 'right'
 const link = custom.button_url && custom.button_text ? { href: custom.button_url, text: custom.button_text } : null
 ---
-{order.map(k => k === 'love' ? (showLove && (
+{order.map(k => k === 'testimonials' ? (proof && proof.on && proof.items.length > 0 && <Testimonials band={proof} />) : k === 'love' ? (showLove && (
   <section class={`band band-love${love.image_url ? ' has-img' : ''}`} aria-labelledby="band-love-h">
     <div class="wrap band-love-in">
       <div class="band-love-text">
