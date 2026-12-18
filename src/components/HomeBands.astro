@@ -1,0 +1,32 @@
+---
+import type { HomeBands } from '../lib/catalogue'
+
+// The two bands above the footer of the home page, set in GMC (Shop > Settings > Home page bands): customer quotes beside a picture, then a
+// "Can't find it?" band over a picture with a button. Either can be switched off there. The button shows only when it has words and an address.
+interface Props { bands: HomeBands }
+const { love, custom } = Astro.props.bands
+const showLove = love.on && (love.quotes.length > 0 || love.image_url !== null)
+const lines = custom.heading.split('\n')
+const link = custom.button_url && custom.button_text ? { href: custom.button_url, text: custom.button_text } : null
+---
+{showLove && (
+  <section class={`band band-love${love.image_url ? ' has-img' : ''}`} aria-labelledby="band-love-h">
+    <div class="wrap band-love-in">
+      <div class="band-love-text">
+        <h2 id="band-love-h">{love.heading}</h2>
+        {love.quotes.length > 0 && <ul class="band-quotes">{love.quotes.map(q => <li>{`\u201C${q}\u201D`}</li>)}</ul>}
+      </div>
+      {love.image_url && <img class="band-love-img" src={love.image_url} alt="" loading="lazy" decoding="async" />}
+    </div>
+  </section>
+)}
+{custom.on && (
+  <section class={`band band-custom${custom.image_url ? ' has-img' : ''}`} style={`--band-dark:${custom.darkness / 100}`} aria-labelledby="band-custom-h">
+    {custom.image_url && <img class="band-custom-bg" src={custom.image_url} alt="" loading="lazy" decoding="async" />}
+    <div class="band-custom-in">
+      <h2 id="band-custom-h">{lines.map(l => <span>{l}</span>)}</h2>
+      {custom.text && <p>{custom.text}</p>}
+      {link && <a class="band-btn" href={link.href}>{link.text}</a>}
+    </div>
+  </section>
+)}

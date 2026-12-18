@@ -23,7 +23,12 @@ export interface TreeNode { path: string, name: string, parent: string | null, i
 export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number }
 export interface FactTile { title: string, text: string }
 export interface Measurement { label: string, note: string, values: Record<string, number | null> }
-export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer_text: string | null, logo_url?: string | null, logo_scale?: number }
+// The two bands above the footer of the home page. GMC sends them with the standard words when nothing is saved; an older GMC does not send them at all, and then the shop shows neither.
+export interface HomeBands {
+  love: { on: boolean, image_url: string | null, heading: string, quotes: string[] }
+  custom: { on: boolean, image_url: string | null, darkness: number, heading: string, text: string, button_text: string, button_url: string | null }
+}
+export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer_text: string | null, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands }
 export interface Page extends Card {
   headline: string | null
   ghost_word?: string | null
