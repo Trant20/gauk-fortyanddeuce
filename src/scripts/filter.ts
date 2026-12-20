@@ -2,6 +2,8 @@ import { money } from '../lib/format'
 
 // Search and filter for the All products cards on the home page (src/components/ShopFilter.astro). Everything happens on the cards already there.
 // The choice is kept in the address (?q=, c=, t=, sort=, max=) so a filtered view can be shared. Sorting uses the grid's order, which also keeps the stacked cards in the right order.
+// The art ring above (scripts/picker.ts) follows the Collection and Product choices: they are kept on the bar (data-c, data-t) and announced as fd:filter. Choosing a product
+// in the ring's row comes back as fd:kind and sets the Product choice, so the two never disagree.
 
 interface Price { price_minor: number, currency: string }
 interface Info { el: HTMLElement, title: string, type: string, places: string[], prices: Record<string, Price>, at: number }
@@ -39,6 +41,7 @@ function start(root: HTMLElement): void {
   const currencyOf = (): string => (cards.map(c => c.prices[market] ?? c.prices.US ?? Object.values(c.prices)[0]).find(Boolean)?.currency ?? '')
 
   const state: State = { q: '', c: '', t: '', sort: '', max: null }
+  let sent = '|' // the collection and product last announced to the ring
   const params = new URLSearchParams(location.search)
   state.q = (params.get('q') ?? '').slice(0, 80)
   state.c = labels.has(`c:${params.get('c') ?? ''}`) ? (params.get('c') as string) : ''
@@ -98,6 +101,11 @@ function start(root: HTMLElement): void {
     if (state.max !== null) next.set('max', String(state.max))
     const qs = next.toString()
     history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash)
+    if (`${state.c}|${state.t}` !== sent) {
+      sent = `${state.c}|${state.t}`
+      root.dataset.c = state.c; root.dataset.t = state.t
+      window.dispatchEvent(new CustomEvent('fd:filter', { detail: { c: state.c, t: state.t } }))
+    }
   }
 
   function fill(): void {
@@ -119,6 +127,11 @@ function start(root: HTMLElement): void {
   max.addEventListener('input', () => { const v = Number(max.value); state.max = v >= hi ? null : v; apply() })
   clear.addEventListener('click', () => { state.q = ''; state.c = ''; state.t = ''; state.sort = ''; state.max = null; fill(); apply() })
   toggle.addEventListener('click', () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)) })
+  window.addEventListener('fd:kind', (e) => {
+    const k = (e as CustomEvent<{ kind: string }>).detail.kind
+    if (k !== '' && !labels.has(`t:${k}`)) return
+    state.t = k; fill(); apply()
+  })
   window.addEventListener('fd:market', (e) => { market = (e as CustomEvent<{ market: string }>).detail.market; bounds(); fill(); apply() })
 
   bounds(); fill(); apply()

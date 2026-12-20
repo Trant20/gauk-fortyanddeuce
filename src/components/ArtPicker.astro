@@ -1,7 +1,7 @@
 ---
 import type { Picker } from '../lib/art-picker'
 
-// The art flow: the art turning round in a ring, then a quiet row to see it on a product. The collection filter lives with the search above the cards. The art is shown first and on its own;
+// The art flow: the art turning round in a ring, then a quiet row to see it on a product. The filters above the cards steer it: the Collection filter narrows the art, and the Product filter and this row are kept in step (scripts/filter.ts, scripts/picker.ts). The art is shown first and on its own;
 // choosing a product turns the middle tile over to that product's picture and brings up Buy now. src/scripts/picker.ts does the flowing.
 interface Props { picker: Picker, bg?: string | null, dark?: number }
 const { picker, bg = null, dark = 60 } = Astro.props
@@ -18,7 +18,7 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
   )}
   <div class="flow" data-flow tabindex="0" role="region" aria-label="Art. Swipe, or use the arrow keys, to move along.">
     {picker.arts.map((a, i) => (
-      <article class="slide">
+      <article class="slide" data-places={a.places.join(' ')}>
         <div class="pic">
           <img class="art" src={a.art} alt="" width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
           {a.variants.map(v => <img class="scene" src={v.cover} data-kind={v.type} data-href={`/products/${v.slug}`} data-title={v.title} data-pv-from={JSON.stringify(v.from)} alt="" width="600" height="600" draggable="false" loading="lazy" hidden />)}

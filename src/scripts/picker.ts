@@ -2,7 +2,7 @@ import './quick-add'
 import './dock'
 import './filter'
 
-// The art picker (src/components/ArtPicker.astro): narrow the art to a collection, and flow through it.
+// The art picker (src/components/ArtPicker.astro): flow through the art. The Collection filter above the cards (scripts/filter.ts) narrows it, and the Product filter picks what it is shown on.
 // The page is complete without this. Here we only place what the server already drew, and turn the ring.
 
 const root = document.querySelector<HTMLElement>('[data-picker]')
@@ -18,15 +18,21 @@ function start(root: HTMLElement): void {
   const reach = 3 // how many slides each side of the middle are drawn: the middle one and three each side, seven in all
   const kinds = Array.from(root.querySelectorAll<HTMLButtonElement>('.pick-kind button'))
   const note = root.querySelector<HTMLElement>('[data-note]')
+  const bar = document.querySelector<HTMLElement>('[data-shopbar]')
+  let collection = bar?.dataset.c ?? '' // the collection chosen in the filter: only its art is in the ring
   let kind = '' // what the art is shown on: nothing (the art itself), or a product type. It stays as you swipe.
   let list: HTMLElement[] = []
   let at = 0
 
   const sceneOf = (s: HTMLElement, k: string): HTMLImageElement | null => (k ? s.querySelector<HTMLImageElement>(`.scene[data-kind="${k}"]`) : null)
 
-  // Starts with every art in the ring.
-  function begin(): void {
-    list = slides
+  const placesOf = (s: HTMLElement): string[] => (s.dataset.places ?? '').split(' ').filter(Boolean)
+  const inCollection = (s: HTMLElement): boolean => collection === '' || placesOf(s).some(p => p === collection || p.startsWith(collection + '/'))
+
+  // The art in the ring: everything, or only the chosen collection.
+  function show(): void {
+    for (const s of slides) { s.hidden = !inCollection(s); if (s.hidden) s.classList.remove('is-mid') } // a hidden tile must not stay the middle one: the cart button looks for it
+    list = slides.filter(s => !s.hidden)
     at = Math.min(at, Math.max(list.length - 1, 0))
     if (empty) empty.hidden = list.length > 0
     place()
@@ -121,7 +127,18 @@ function start(root: HTMLElement): void {
     place()
   }
 
-  kinds.forEach(b => b.addEventListener('click', () => { void chooseKind(b.dataset.kind ?? '') }))
+  // Choosing a product here sets the Product filter too (the art alone means all products), so the row and the filter agree.
+  kinds.forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.kind ?? ''
+    void chooseKind(k)
+    window.dispatchEvent(new CustomEvent('fd:kind', { detail: { kind: k } }))
+  }))
+  // The filter above the cards: a new collection narrows the art, a product turns the middle tile to it (a product the row does not have leaves it as it is).
+  window.addEventListener('fd:filter', (e) => {
+    const d = (e as CustomEvent<{ c: string, t: string }>).detail
+    if (d.c !== collection) { collection = d.c; at = 0; show() }
+    if (kinds.some(b => (b.dataset.kind ?? '') === d.t)) void chooseKind(d.t)
+  })
   root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => move(at + Number(b.dataset.dir))))
   flow.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); move(at + 1) }
@@ -162,8 +179,10 @@ function start(root: HTMLElement): void {
     if (i === at) openBox()
     else if (i >= 0) move(i)
   })
-  begin()
+  show()
   intro()
+  const first = bar?.dataset.t ?? ''
+  if (first !== '' && kinds.some(b => (b.dataset.kind ?? '') === first)) void chooseKind(first)
 
   // On load the art comes in round a ring, turning, then settles into the flow and each tile grows to its place.
   function intro(): void {
