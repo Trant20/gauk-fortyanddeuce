@@ -39,6 +39,7 @@
 
 /* On a phone the cards stack: each one holds near the top as you scroll and the next slides up over it. */
 @media (max-width: 599px) {
-  .pick-below .grid { grid-template-columns: 1fr; gap: 0; }
+  /* No scroll anchoring here: opening a card's options scrolls the page itself (scripts/quick-add.ts), and the browser must not also shift it. */
+  .pick-below .grid { grid-template-columns: 1fr; gap: 0; overflow-anchor: none; }
   .pick-below .card-wrap { position: sticky; top: var(--stack-top); align-self: start; padding: 14px 0 10px; background: var(--bg); border-top: 1px solid var(--line-2); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 }

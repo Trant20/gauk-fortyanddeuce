@@ -73,6 +73,24 @@ function start(q: Quick): void {
     close()
   }
 
+  // On a phone the cards stack: a card held at the top has the next card slide over its bottom, which is where its options open. So when they open, the page moves back
+  // until the card sits where it naturally lies. The next card is then below the options, and nothing covers them. A card further down the page only moves up if its options
+  // run off the screen.
+  function reveal(card: HTMLElement): void {
+    const style = getComputedStyle(card)
+    if (style.position !== 'sticky') return
+    const hold = parseFloat(style.top) || 0
+    const bar = document.querySelector<HTMLElement>('.tabbar')?.getBoundingClientRect().height ?? 0
+    const kept = card.style.position
+    card.style.position = 'static' // sticky offsets are ignored, so this is where the card lies in the page
+    const natural = card.getBoundingClientRect()
+    card.style.position = kept
+    const room = window.innerHeight - bar - 8
+    const by = natural.top < hold ? natural.top - hold : Math.min(Math.max(natural.bottom - room, 0), natural.top - hold)
+    if (Math.abs(by) < 2) return
+    window.scrollBy({ top: by, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+
   function open(s: HTMLElement, o: Options): void {
     close()
     const x = offered(o, market)
@@ -125,6 +143,7 @@ function start(q: Quick): void {
     s.append(el)
     sheet = el
     render()
+    if (card) reveal(s)
     ;(el.querySelector('button.chip') as HTMLElement | null)?.focus({ preventScroll: true })
   }
 

@@ -13,25 +13,20 @@ function start(root: HTMLElement): void {
   const empty = root.querySelector<HTMLElement>('[data-empty]')
   if (!flow) return
   const slides = Array.from(flow.querySelectorAll<HTMLElement>('.slide'))
-  const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-chip]'))
   const box = document.querySelector<HTMLDialogElement>('[data-lb]')
   const boxImg = box?.querySelector<HTMLImageElement>('img') ?? null
   const reach = 3 // how many slides each side of the middle are drawn: the middle one and three each side, seven in all
   const kinds = Array.from(root.querySelectorAll<HTMLButtonElement>('.pick-kind button'))
   const note = root.querySelector<HTMLElement>('[data-note]')
-  let chip = ''
   let kind = '' // what the art is shown on: nothing (the art itself), or a product type. It stays as you swipe.
   let list: HTMLElement[] = []
   let at = 0
 
-  const placesOf = (s: HTMLElement): string[] => (s.dataset.places ?? '').split(' ').filter(Boolean)
   const sceneOf = (s: HTMLElement, k: string): HTMLImageElement | null => (k ? s.querySelector<HTMLImageElement>(`.scene[data-kind="${k}"]`) : null)
-  const inChip = (s: HTMLElement): boolean => chip === '' || placesOf(s).some(p => p === chip || p.startsWith(chip + '/'))
 
-  function filter(): void {
-    for (const s of slides) s.hidden = !inChip(s)
-    for (const b of chips) b.setAttribute('aria-pressed', String(b.dataset.chip === chip))
-    list = slides.filter(s => !s.hidden)
+  // Starts with every art in the ring.
+  function begin(): void {
+    list = slides
     at = Math.min(at, Math.max(list.length - 1, 0))
     if (empty) empty.hidden = list.length > 0
     place()
@@ -127,7 +122,6 @@ function start(root: HTMLElement): void {
   }
 
   kinds.forEach(b => b.addEventListener('click', () => { void chooseKind(b.dataset.kind ?? '') }))
-  chips.forEach(b => b.addEventListener('click', () => { chip = b.dataset.chip ?? ''; at = 0; filter() }))
   root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => move(at + Number(b.dataset.dir))))
   flow.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); move(at + 1) }
@@ -168,7 +162,7 @@ function start(root: HTMLElement): void {
     if (i === at) openBox()
     else if (i >= 0) move(i)
   })
-  filter()
+  begin()
   intro()
 
   // On load the art comes in round a ring, turning, then settles into the flow and each tile grows to its place.

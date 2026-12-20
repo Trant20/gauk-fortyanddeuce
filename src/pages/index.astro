@@ -33,8 +33,8 @@ const filterTypes = listing ? (listing.types ?? []).filter(t => listing.products
     <main class="wrap home-grid pick-below">
       {listing.products.length > 0 ? (
         <>
-          {picker && <h2 class="pick-all">All products</h2>}
           <ShopFilter chips={picker?.chips ?? []} types={filterTypes} market={shown} />
+          {picker && <h2 class="pick-all">All products</h2>}
           <div class="grid">{listing.products.map(c => <ProductCard card={c} market={market} quick={quick !== ''} />)}</div>
         </>
       ) : (

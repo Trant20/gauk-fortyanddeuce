@@ -11,12 +11,6 @@
 .pick-bg .shade { position: absolute; inset: 0; background: var(--bg); }
 .pick-bg .fadeout { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(to bottom, transparent, var(--bg)); }
 
-.pick-chips { display: flex; gap: 2px; overflow-x: auto; margin-top: 8px; padding: 0 calc(var(--pad) - 12px); scrollbar-width: none; }
-@media (min-width: 721px) { .pick-chips { justify-content: center; } }
-.pick-chips::-webkit-scrollbar { display: none; }
-.pick-chips button { flex: 0 0 auto; min-height: var(--tap); padding: 0 12px; background: none; border: 0; color: var(--line-3); font-size: var(--text-sm); font-weight: 600; }
-.pick-chips button:hover { color: var(--muted); }
-.pick-chips button[aria-pressed="true"] { color: var(--text); }
 
 /* The flow: the middle art is large and sharp, the rest turn away, shrink and fade. */
 .flow { --step: calc(var(--s) * .36); --turn: 52deg; --back: calc(var(--s) * .9); position: relative; height: calc(var(--s) * 1.3); perspective: 1200px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
@@ -43,7 +37,7 @@
 
 .pick-empty { margin: 0; padding: 24px var(--pad); color: var(--muted); text-align: center; }
 
-.pick-all { margin: 0; padding: 0 var(--pad); font-family: var(--display); font-weight: 800; font-size: 26px; }
+.pick-all { margin: 16px 0 12px; padding: 0 var(--pad); font-family: var(--display); font-weight: 800; font-size: 26px; }
 
 /* On load the art grows up out of the page as it turns in round a ring, then settles forward into the flow. */
 .flow.intro { pointer-events: none; }
