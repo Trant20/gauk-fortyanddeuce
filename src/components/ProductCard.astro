@@ -6,7 +6,7 @@ import type { Market } from '../lib/markets'
 // quick: show the small cart button that adds the product from the card (the home page turns it on and supplies the choices, see scripts/quick-add.ts).
 interface Props { card: Card, market: Market | null, quick?: boolean }
 const { card, market, quick = false } = Astro.props
-const canAdd = quick && Object.keys(card.from).length > 0
+const canAdd = quick && !card.grouped && Object.keys(card.from).length > 0
 const shown = (market && card.from[market]) || card.from.US || Object.values(card.from)[0] || null
 ---
 <div class="card-wrap" data-slug={card.slug} data-title={card.title} data-type={card.type ?? ''} data-places={(card.places ?? []).join(' ')}>

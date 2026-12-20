@@ -60,7 +60,7 @@ function start(q: Quick): void {
     const s = mid()
     const b = s?.querySelector<HTMLElement>('.slide-add')
     const scene = s?.querySelector<HTMLElement>('.scene:not([hidden])')
-    if (b && scene && sellsHere(scene.dataset.pvFrom)) { b.hidden = false; void optionsFor(slugOf(s)) }
+    if (b && scene && scene.dataset.nocart === undefined && sellsHere(scene.dataset.pvFrom)) { b.hidden = false; void optionsFor(slugOf(s)) }
     // Every card that is sold in this market shows its cart button.
     document.querySelectorAll<HTMLElement>('.card-wrap').forEach((w) => {
       const cb = w.querySelector<HTMLElement>('.card-add')

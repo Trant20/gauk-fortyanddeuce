@@ -16,8 +16,12 @@ export interface FromPrice { currency: string, price_minor: number }
 // art_key, type and places are optional: older GMC answers do not send them. Products sharing an art_key are the same art on different things.
 // What can be chosen on a product, sent with the product list so a tile can offer a quick add to cart.
 export interface Options { colours: Colour[], sizes: string[], variants: Variant[], pictures?: { url: string, colour: string | null, model: Model | null }[] }
-export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string }
-export interface ProductType { key: string, label: string }
+// grouped is set by the shop (never sent by GMC) on a card that stands for the same artwork on several types of one group, such as Wall art.
+export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, grouped?: boolean }
+// group is sent for a type that is shown together with others of the same group (Canvas, Wood Print and Metallic Print are the Wall art group).
+export interface ProductType { key: string, label: string, group?: { key: string, label: string } }
+// The same artwork on the other types of the page's group, including the page's own, in the order GMC sets. Older GMC answers do not send it.
+export interface Sibling { slug: string, type: string, label: string, from: Partial<Record<Market, FromPrice>> }
 // A branch of the collection tree. path is its web names joined by "/", and is what a card's places and a child's parent refer to.
 export interface TreeNode { path: string, name: string, parent: string | null, intro: string }
 export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number }
@@ -47,12 +51,55 @@ export interface Page extends Card {
   pictures: Picture[]
   size_guide: { measurements: Measurement[] } | null
   related: Card[]
+  siblings?: Sibling[]
   markets: MarketInfo[]
   storefront: Storefront
 }
 export interface Listing { products: Card[], markets: MarketInfo[], storefront: Storefront, types?: ProductType[], tree?: TreeNode[] }
 
 export class CatalogueDown extends Error {}
+
+// Types in a group are shown as one: the list gets one card for each artwork and group, and the group takes the place of its types in the product list. The card is the
+// first type's own, with the lowest price of them all; its page offers the choice between the types (see Page.siblings). An artwork on only one type of a group keeps its plain
+// card. Pure.
+export function collapseGroups(l: Listing): Listing {
+  const types = l.types ?? []
+  const rank = new Map<string, number>()
+  const groupOf = new Map<string, { key: string, label: string }>()
+  types.forEach((t, i) => { rank.set(t.key, i); if (t.group) groupOf.set(t.key, t.group) })
+  if (groupOf.size === 0) return l
+  const slot = (c: Card): { key: string, group: { key: string, label: string } } | null => {
+    const g = c.type && c.art_key ? groupOf.get(c.type) : undefined
+    return g ? { key: `${c.art_key}|${g.key}`, group: g } : null
+  }
+  const members = new Map<string, Card[]>()
+  for (const c of l.products) { const s = slot(c); if (s) members.set(s.key, [...(members.get(s.key) ?? []), c]) }
+  const done = new Set<string>()
+  const products: Card[] = []
+  for (const c of l.products) {
+    const s = slot(c)
+    if (!s) { products.push(c); continue }
+    if (done.has(s.key)) continue
+    done.add(s.key)
+    const all = [...(members.get(s.key) ?? [c])].sort((a, b) => (rank.get(a.type ?? '') ?? 0) - (rank.get(b.type ?? '') ?? 0))
+    const lead = all[0]
+    if (all.length === 1) { products.push({ ...lead, type: s.group.key }); continue }
+    const from: Card['from'] = {}
+    for (const m of all) for (const [mk, p] of Object.entries(m.from) as [Market, FromPrice][]) { const have = from[mk]; if (!have || p.price_minor < have.price_minor) from[mk] = p }
+    const word = types.find(t => t.key === lead.type)?.label ?? ''
+    const base = word !== '' && lead.title.toLowerCase().endsWith(` ${word.toLowerCase()}`) ? lead.title.slice(0, lead.title.length - word.length - 1) : lead.title
+    products.push({ ...lead, type: s.group.key, title: `${base} ${s.group.label}`.trim(), from, places: [...new Set(all.flatMap(m => m.places ?? []))], grouped: true })
+  }
+  const seen = new Set<string>()
+  const outTypes: ProductType[] = []
+  for (const t of types) {
+    if (!t.group) { outTypes.push(t); continue }
+    if (seen.has(t.group.key)) continue
+    seen.add(t.group.key)
+    outTypes.push({ key: t.group.key, label: t.group.label })
+  }
+  return { ...l, products, types: outTypes }
+}
 
 // Asks GMC. Answers are kept for a minute at the edge, except a preview, which is never kept. Null means GMC said "not found".
 async function ask<T>(query: string, keep: boolean): Promise<{ data: T, preview: boolean } | null> {

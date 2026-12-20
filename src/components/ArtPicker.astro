@@ -21,7 +21,7 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
       <article class="slide" data-places={a.places.join(' ')}>
         <div class="pic">
           <img class="art" src={a.art} alt="" width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
-          {a.variants.map(v => <img class="scene" src={v.cover} data-kind={v.type} data-href={`/products/${v.slug}`} data-title={v.title} data-pv-from={JSON.stringify(v.from)} alt="" width="600" height="600" draggable="false" loading="lazy" hidden />)}
+          {a.variants.map(v => <img class="scene" src={v.cover} data-kind={v.type} data-href={`/products/${v.slug}`} data-title={v.title} data-pv-from={JSON.stringify(v.from)} data-nocart={v.grouped ? '' : undefined} alt="" width="600" height="600" draggable="false" loading="lazy" hidden />)}
         </div>
         <div class="slide-buy" hidden>
           <a class="slide-go" href="#" draggable="false">Buy now</a>

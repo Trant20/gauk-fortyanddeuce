@@ -4,7 +4,7 @@ import ArtPicker from '../components/ArtPicker.astro'
 import ProductCard from '../components/ProductCard.astro'
 import ShopFilter from '../components/ShopFilter.astro'
 import HomeBands from '../components/HomeBands.astro'
-import { CatalogueDown, getListing, type Listing } from '../lib/catalogue'
+import { CatalogueDown, collapseGroups, getListing, type Listing } from '../lib/catalogue'
 import { buildPicker } from '../lib/art-picker'
 import { marketFor } from '../lib/request-market'
 import { BUYING_OPEN } from '../lib/config'
@@ -15,7 +15,7 @@ import '../styles/bands.css'
 
 // The shop front: straight into the art with nothing over it, then the product to see it on, then the usual product cards below.
 let listing: Listing | null = null
-try { listing = await getListing() } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
+try { listing = collapseGroups(await getListing()) } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
 if (!listing) Astro.response.status = 503
 const { market } = marketFor(Astro)
 const store = listing?.storefront ?? null
