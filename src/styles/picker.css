@@ -84,7 +84,10 @@
 .pic img[hidden] { display: none; }
 
 /* Buy now and the quick add to cart sit together on the middle tile. */
-.slide-buy { position: absolute; left: 50%; bottom: 14px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; }
+.slide-buy { position: absolute; left: 50%; bottom: 14px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 16px); }
+/* Buy now stays on one line. On a phone the tile is narrow, so the button is a little tighter to leave room for the cart button beside it. */
+.slide-go { white-space: nowrap; }
+@media (max-width: 599px) { .slide-go { padding: 0 16px; font-size: var(--text-lg); letter-spacing: .06em; } }
 .slide-buy[hidden] { display: none; }
 .slide-add, .card-add { flex: 0 0 auto; width: calc(var(--tap) + 4px); height: calc(var(--tap) + 4px); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 85%, transparent); border: 1px solid var(--line-3); border-radius: var(--radius); color: var(--text); }
 .slide-add[hidden], .card-add[hidden] { display: none; }
