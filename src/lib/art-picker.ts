@@ -7,9 +7,8 @@ import { money } from './format'
 
 export interface PickVariant { type: string, slug: string, title: string, cover: string, from: Card['from'], price: string, grouped?: boolean }
 export interface PickArt { key: string, art: string, places: string[], variants: PickVariant[] }
-export interface PickChip { path: string, name: string }
 export interface PickType { key: string, label: string }
-export interface Picker { arts: PickArt[], chips: PickChip[], types: PickType[] }
+export interface Picker { arts: PickArt[], types: PickType[] }
 
 function priceOf(card: Card, market: Market | null): string {
   const f = (market && card.from[market]) || card.from.US || Object.values(card.from)[0] || null
@@ -33,11 +32,8 @@ export function buildPicker(listing: Listing, market: Market | null): Picker | n
   if (arts.length === 0) return null
   for (const a of arts) a.variants.sort((x, y) => order.indexOf(x.type) - order.indexOf(y.type))
   const used = new Set(arts.flatMap(a => a.variants.map(v => v.type)))
-  const placed = new Set(arts.flatMap(a => a.places))
   return {
     arts,
-    // A chip for each branch some artwork is filed in, in the order GMC sets.
-    chips: (listing.tree ?? []).filter(n => placed.has(n.path)).map(n => ({ path: n.path, name: n.name })),
     types: order.filter(k => used.has(k)).map(k => ({ key: k, label: labels.get(k) as string })),
   }
 }

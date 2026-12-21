@@ -1,56 +1,73 @@
 ---
-import type { PickChip, PickType } from '../lib/art-picker'
+import type { Facet } from '../lib/facets'
+import type { PickType } from '../lib/art-picker'
 import type { Market } from '../lib/markets'
 
 // The search and filter bar above the All products cards. It works on the cards already on the page, with no reload (scripts/filter.ts).
-interface Props { chips: PickChip[], types: PickType[], market: Market | null }
-const { chips, types, market } = Astro.props
+// Each top level branch of the collection tree (By Ride, Collections, and any added later) is a picture strip you go down into (scripts/filter-facets.ts). On a phone the panel is a sheet.
+interface Props { facets: Facet[], types: PickType[], market: Market | null }
+const { facets, types, market } = Astro.props
+const data = JSON.stringify(facets).replace(/</g, '\\u003c')
 ---
 <div class="shopbar" data-shopbar data-market={market ?? ''}>
   <div class="sb-row">
-    <label class="sb-search">
-      <span class="sr">Search the shop</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-      <input type="search" data-q placeholder="Search the shop" autocomplete="off" enterkeyhint="search" />
-    </label>
+    <div class="sb-find">
+      <label class="sb-search">
+        <span class="sr">Search the shop</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        <input type="search" data-q placeholder="Search the shop" autocomplete="off" enterkeyhint="search" />
+      </label>
+      <div class="sb-jump" data-jump hidden></div>
+    </div>
     <button type="button" class="sb-toggle" data-toggle aria-expanded="false" aria-controls="sb-panel">
       Filters <span class="sb-count" data-active hidden></span>
     </button>
   </div>
-  <div class="sb-panel" id="sb-panel" data-panel hidden>
-    {chips.length > 0 && (
-      <div class="sb-group" role="group" aria-label="Collection">
-        <span class="sb-label">Collection</span>
-        <div class="sb-chips" data-group="c">
-          <button type="button" data-v="" aria-pressed="true">All</button>
-          {chips.map(c => <button type="button" data-v={c.path} aria-pressed="false">{c.name}</button>)}
-        </div>
-      </div>
-    )}
-    {types.length > 1 && (
-      <div class="sb-group" role="group" aria-label="Product type">
-        <span class="sb-label">Product</span>
-        <div class="sb-chips" data-group="t">
-          <button type="button" data-v="" aria-pressed="true">All</button>
-          {types.map(t => <button type="button" data-v={t.key} aria-pressed="false">{t.label}</button>)}
-        </div>
-      </div>
-    )}
-    <div class="sb-group">
-      <label class="sb-label" for="sb-sort">Sort</label>
-      <select id="sb-sort" data-sort>
-        <option value="">Featured</option>
-        <option value="low">Price, low to high</option>
-        <option value="high">Price, high to low</option>
-        <option value="az">Name, A to Z</option>
-      </select>
+  <div class="sb-scrim" data-scrim hidden></div>
+  <div class="sb-panel" id="sb-panel" data-panel hidden role="region" aria-label="Filters">
+    <div class="sb-sheet-head">
+      <span>Filters</span>
+      <button type="button" class="sb-done" data-done>Done</button>
     </div>
-    <div class="sb-group sb-price" data-price-group hidden>
-      <label class="sb-label" for="sb-max">Price <output data-maxout>Any</output></label>
-      <input type="range" id="sb-max" data-max min="0" max="0" step="1" value="0" />
+    {facets.length > 0 && (
+      <div class="sb-facets">
+        {facets.map(f => (
+          <div class="sb-facet" data-facet={f.path} role="group" aria-label={f.name}>
+            <nav class="sb-trail" data-trail aria-label={`${f.name}, where you are`}></nav>
+            <input type="search" class="sb-tfind" data-tfind hidden autocomplete="off" aria-label={`Find in ${f.name}`} />
+            <div class="sb-strip" data-strip></div>
+          </div>
+        ))}
+      </div>
+    )}
+    <div class="sb-quick">
+      {types.length > 1 && (
+        <div class="sb-group">
+          <label class="sb-label" for="sb-type">Product</label>
+          <select id="sb-type" data-type>
+            <option value="">All products</option>
+            {types.map(t => <option value={t.key}>{t.label}</option>)}
+          </select>
+        </div>
+      )}
+      <div class="sb-group">
+        <label class="sb-label" for="sb-sort">Sort</label>
+        <select id="sb-sort" data-sort>
+          <option value="">Featured</option>
+          <option value="low">Price, low to high</option>
+          <option value="high">Price, high to low</option>
+          <option value="az">Name, A to Z</option>
+        </select>
+      </div>
+      <div class="sb-group sb-price" data-price-group hidden>
+        <label class="sb-label" for="sb-max">Price <output data-maxout>Any</output></label>
+        <input type="range" id="sb-max" data-max min="0" max="0" step="1" value="0" />
+      </div>
     </div>
   </div>
+  <script type="application/json" data-facets set:html={data}></script>
   <div class="sb-foot">
+    <div class="sb-pills" data-pills></div>
     <p class="sb-status" data-status aria-live="polite"></p>
     <button type="button" class="sb-clear" data-clear hidden>Clear all</button>
   </div>
