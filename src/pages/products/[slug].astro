@@ -4,14 +4,16 @@ import ProductCard from '../../components/ProductCard.astro'
 import { CatalogueDown, getPage, type Page } from '../../lib/catalogue'
 import { BUYING_OPEN, COLOUR_FILL, FALLBACK_FILL } from '../../lib/config'
 import type { Market } from '../../lib/markets'
-import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView } from '../../lib/product-view'
+import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, variantsFor } from '../../lib/product-view'
 import { marketFor } from '../../lib/request-market'
 import '../../styles/product.css'
 
 const slug = Astro.params.slug ?? ''
 let found: { page: Page, preview: boolean } | null = null
+let moved: string | null = null
 let down = false
-try { found = await getPage(slug, Astro.url.searchParams.get('preview')) } catch (e) { if (e instanceof CatalogueDown) down = true; else throw e }
+try { const r = await getPage(slug, Astro.url.searchParams.get('preview')); if (r && 'moved' in r) moved = r.moved; else found = r } catch (e) { if (e instanceof CatalogueDown) down = true; else throw e }
+if (moved) return Astro.redirect(`/products/${moved}`, 301)
 if (down) Astro.response.status = 503
 if (!down && !found) return Astro.rewrite('/404')
 if (found?.preview) Astro.response.headers.set('Cache-Control', 'private, no-store')
@@ -24,16 +26,22 @@ const market: Market | null = page ? (guess && page.markets.some(m => m.market =
 const shown: Market | null = market ?? page?.markets[0]?.market ?? null
 // A link from the art carousel can ask for a colour. Only one this product really sells is taken, otherwise it opens as it always did.
 const asked = Astro.url.searchParams.get('colour')
-const colour = page ? (page.variants.some(v => v.colour === asked) ? (asked as string) : firstColour(page)) : ''
+// A product that carries several art colours opens on the first (white), or on one a link asks for. Its colours, sizes and prices are those of the chosen art colour.
+const arts = page?.arts ?? []
+const askedArt = Astro.url.searchParams.get('art')
+const artKey: string | null = arts.length > 1 ? (arts.find(a => a.key === askedArt) ?? arts[0]).key : null
+const live = page ? variantsFor(page.variants, artKey) : []
+const colour = page ? (live.some(v => v.colour === asked) ? (asked as string) : firstColour({ colours: page.colours, variants: live })) : ''
+const liveColours = page ? page.colours.filter(c => live.some(v => v.colour === c.key)) : []
 const bothModels = page ? hasBothModels(page.pictures) : false
 const model = bothModels ? 'him' as const : null
-const pics = page ? picturesFor(page, colour, model) : []
+const pics = page ? picturesFor(page, colour, model, artKey) : []
 const look = pictureLook(pics[0])
-const price = page && shown ? priceView(page.variants, page.markets, colour, null, shown) : null
+const price = page && shown ? priceView(live, page.markets, colour, null, shown) : null
 const colourLabel = page?.colours.find(c => c.key === colour)?.label ?? ''
-const data = page && shown ? { title: page.title, markets: page.markets, colours: page.colours, sizes: page.sizes, variants: page.variants, pictures: page.pictures, colour, model, market: shown, buying: BUYING_OPEN && !preview, preview } : null
+const data = page && shown ? { title: page.title, markets: page.markets, colours: page.colours, sizes: page.sizes, variants: page.variants, pictures: page.pictures, arts: artKey ? arts : [], art: artKey, colour, model, market: shown, buying: BUYING_OPEN && !preview, preview } : null
 const json = data ? JSON.stringify(data).replace(/</g, '\\u003c') : ''
-const art = page?.art ?? null
+const art = (artKey ? arts.find(a => a.key === artKey)?.art : null) ?? page?.art ?? null
 const cmRows = page?.size_guide?.measurements ?? []
 const bg = page ? (page.hero_bg_url ?? page.storefront.hero_url) : null
 const buyLabel = preview ? 'PREVIEW ONLY' : BUYING_OPEN ? 'PICK YOUR SIZE' : 'OPENING SOON'
@@ -106,7 +114,11 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
         </p>
       </div>
       <div class="options" data-options>
-        {(page.art_colours?.length ?? 0) > 1 && <div class="row">
+        {artKey && <div class="row">
+          <span class="label">Art colour</span>
+          {arts.map(a => <button type="button" class="mat" data-art={a.key} aria-pressed={a.key === artKey ? 'true' : 'false'}>{a.colour}</button>)}
+        </div>}
+        {!artKey && (page.art_colours?.length ?? 0) > 1 && <div class="row">
           <span class="label">Art colour</span>
           {(page.art_colours ?? []).map(s => <a class="mat" href={`/products/${s.slug}`} aria-current={s.slug === page.slug ? 'true' : undefined}>{s.colour}</a>)}
         </div>}
@@ -114,16 +126,16 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
           <span class="label">Material</span>
           {(page.siblings ?? []).map(s => <a class="mat" href={`/products/${s.slug}`} aria-current={s.slug === page.slug ? 'true' : undefined}>{s.label}</a>)}
         </div>}
-        {page.colours.length > 1 && <div class="row">
+        {page.colours.length > 1 && <div class="row" data-colour-row hidden={liveColours.length < 2}>
           <span class="label">Colour</span>
           {page.colours.map(c => (
-            <button type="button" class="swatch" data-colour={c.key} aria-label={c.label} aria-pressed={c.key === colour ? 'true' : 'false'} style={`background:${COLOUR_FILL[c.key] ?? FALLBACK_FILL}`}></button>
+            <button type="button" class="swatch" data-colour={c.key} hidden={!live.some(v => v.colour === c.key)} aria-label={c.label} aria-pressed={c.key === colour ? 'true' : 'false'} style={`background:${COLOUR_FILL[c.key] ?? FALLBACK_FILL}`}></button>
           ))}
           <span class="colour-name" data-colour-name>{colourLabel}</span>
         </div>}
         <div class="row">
           <span class="label">Size</span>
-          {page.sizes.map(s => <button type="button" class="size" data-size={s} aria-pressed="false" disabled={!hasSize(page.variants, colour, s, shown)}>{s}</button>)}
+          {page.sizes.map(s => <button type="button" class="size" data-size={s} aria-pressed="false" disabled={!hasSize(live, colour, s, shown)}>{s}</button>)}
           {cmRows.length > 0 && <a class="guide-link" href="#sizes">Size guide</a>}
         </div>
       </div>

@@ -7,9 +7,11 @@ import type { Market } from './markets'
 export type Model = 'him' | 'her'
 // fade (0 to 100) is how much the picture's edges melt into the page; whole says to show all of the picture instead of filling the frame.
 // Both are set per scene in GMC. A picture without them (an older answer) looks as it always did: full fade, fills the frame.
-export interface Picture { url: string, alt: string, colour: string | null, model: Model | null, fade?: number, whole?: boolean }
+// art, on a product that carries several art colours (one page for the same art in White, Black and Red), is the key of the art colour a picture shows; null shows for all.
+export interface Picture { url: string, alt: string, colour: string | null, model: Model | null, fade?: number, whole?: boolean, art?: string | null }
 export interface VariantPrice { price_minor: number, delivery_min_days: number | null, delivery_max_days: number | null }
-export interface Variant { id: string, size: string, colour: string, label: string, prices: Partial<Record<Market, VariantPrice>> }
+// art is the key of the variant's art colour, only on a product that carries several.
+export interface Variant { id: string, size: string, colour: string, label: string, prices: Partial<Record<Market, VariantPrice>>, art?: string }
 export interface Colour { key: string, label: string, dark: boolean }
 export interface MarketInfo { market: Market, currency: string }
 export interface FromPrice { currency: string, price_minor: number }
@@ -29,6 +31,8 @@ export interface ArtColour { slug: string, colour: string, from: Partial<Record<
 // A branch of the collection tree. path is its web names joined by "/", and is what a card's places and a child's parent refer to.
 export interface TreeNode { path: string, name: string, parent: string | null, intro: string }
 export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number }
+// One art colour of a product that carries several, white first. Older GMC answers do not send them.
+export interface ArtChoice { key: string, colour: string, art: Art | null }
 export interface FactTile { title: string, text: string }
 export interface Measurement { label: string, note: string, values: Record<string, number | null> }
 // The two bands above the footer of the home page. GMC sends them with the standard words when nothing is saved; an older GMC does not send them at all, and then the shop shows neither. `order` is the order the bands are shown in; an older GMC sends only `first` (the quotes or the custom band on top, the quotes when missing) and no testimonials. `image_fit` is how the quotes picture sits: the whole picture, or filling its space and keeping the left, middle or right side (the right side when missing).
@@ -57,6 +61,7 @@ export interface Page extends Card {
   related: Card[]
   siblings?: Sibling[]
   art_colours?: ArtColour[]
+  arts?: ArtChoice[]
   markets: MarketInfo[]
   storefront: Storefront
 }
@@ -129,33 +134,40 @@ export function collapseGroups(l: Listing): Listing {
 }
 
 // Asks GMC. Answers are kept for a minute at the edge, except a preview, which is never kept. Null means GMC said "not found".
-async function ask<T>(query: string, keep: boolean): Promise<{ data: T, preview: boolean } | null> {
+// moved is set when GMC says the address now belongs to another product (colour versions that were joined into one).
+type Asked<T> = { data: T, preview: boolean } | { moved: string } | null
+const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/
+async function ask<T>(query: string, keep: boolean): Promise<Asked<T>> {
   const url = `${env.GMC_URL}/api/public/shop/catalogue?shop=${encodeURIComponent(env.SHOP_SLUG)}${query}`
   const store = keep ? (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default : undefined
   if (store) {
     const hit = await store.match(url)
-    if (hit) return (await hit.json()) as { data: T, preview: boolean }
+    if (hit) return (await hit.json()) as Asked<T>
   }
   let res: Response
   try { res = await fetch(url, { headers: { Accept: 'application/json' } }) } catch { throw new CatalogueDown('GMC could not be reached') }
   if (res.status === 404) return null
   if (!res.ok) throw new CatalogueDown(`GMC answered ${res.status}`)
-  const body = (await res.json()) as { data: T | null, preview?: boolean }
-  if (!body.data) return null
-  const out = { data: body.data, preview: body.preview === true }
+  const body = (await res.json()) as { data: T | null, preview?: boolean, moved_to?: unknown }
+  let out: Asked<T>
+  if (body.data) out = { data: body.data, preview: body.preview === true }
+  else if (typeof body.moved_to === 'string' && SLUG.test(body.moved_to)) out = { moved: body.moved_to }
+  else return null
   if (store) await store.put(url, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } }))
   return out
 }
 
 export async function getListing(): Promise<Listing> {
   const r = await ask<Listing>('', true)
-  if (!r) throw new CatalogueDown('GMC has no such shop')
+  if (!r || 'moved' in r) throw new CatalogueDown('GMC has no such shop')
   return r.data
 }
 
-export async function getPage(slug: string, previewToken: string | null): Promise<{ page: Page, preview: boolean } | null> {
+// A page, or { moved } when the address was passed on to another product (the shop sends the shopper there), or null when there is no such product.
+export async function getPage(slug: string, previewToken: string | null): Promise<{ page: Page, preview: boolean } | { moved: string } | null> {
   if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) return null
   const q = `&product=${encodeURIComponent(slug)}` + (previewToken ? `&preview=${encodeURIComponent(previewToken)}` : '')
   const r = await ask<Page>(q, previewToken === null)
-  return r ? { page: r.data, preview: r.preview } : null
+  if (!r) return null
+  return 'moved' in r ? r : { page: r.data, preview: r.preview }
 }

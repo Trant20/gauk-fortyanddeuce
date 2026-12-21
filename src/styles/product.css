@@ -99,11 +99,12 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .options .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .options .label { width: 64px; font-size: var(--text-md); color: var(--muted); }
 .swatch { width: var(--tap); height: var(--tap); border-radius: 50%; border: 1px solid var(--line-3); padding: 0; }
+.swatch[hidden], .options .row[hidden] { display: none; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bar), 0 0 0 5px var(--accent); }
 .colour-name { font-size: var(--text-md); font-weight: 500; margin-left: 6px; }
 .size, .mat { min-width: 52px; min-height: var(--tap); padding: 0 10px; border-radius: var(--radius); font-size: var(--text-lg); font-weight: 600; background: transparent; color: var(--text); border: 1px solid var(--line-3); }
 .mat { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.size[aria-pressed="true"], .mat[aria-current="true"] { background: var(--text); color: var(--accent-ink); border-color: var(--text); }
+.size[aria-pressed="true"], .mat[aria-current="true"], .mat[aria-pressed="true"] { background: var(--text); color: var(--accent-ink); border-color: var(--text); }
 .size:disabled { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
 .options.nudge .size:not(:disabled) { border-color: var(--accent); }
 .guide-link { font-size: 15px; color: var(--muted); text-decoration: underline; margin-left: 6px; }

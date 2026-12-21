@@ -1,13 +1,14 @@
 import { cmToInches } from '../lib/format'
-import type { Colour, MarketInfo, Model, Picture, Variant } from '../lib/catalogue'
+import type { ArtChoice, Colour, MarketInfo, Model, Picture, Variant } from '../lib/catalogue'
 import { MARKET_LABEL, type Market } from '../lib/markets'
-import { hasBothModels, hasSize, pictureLook, picturesFor, priceView } from '../lib/product-view'
+import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, variantsFor } from '../lib/product-view'
 import { lightbox, type Slide } from './lightbox'
 
 // The product page in the browser: colour, size, him or her, the photo, the price for the shopper's market, and the art drawn on a canvas.
 
 interface Data {
   title: string, markets: MarketInfo[], colours: Colour[], sizes: string[], variants: Variant[], pictures: Picture[]
+  arts?: ArtChoice[], art?: string | null
   colour: string, model: Model | null, market: Market, buying: boolean, preview: boolean
 }
 
@@ -80,7 +81,9 @@ function product(): void {
   const raw = document.getElementById('product-data')
   if (!raw?.textContent) return
   const data = JSON.parse(raw.textContent) as Data
-  const state = { colour: data.colour, size: null as string | null, model: data.model, market: data.market, idx: 0 }
+  const state = { colour: data.colour, art: data.art ?? null, size: null as string | null, model: data.model, market: data.market, idx: 0 }
+  // Only the variants of the chosen art colour can be bought; a product with one artwork has them all.
+  const live = (): Variant[] => variantsFor(data.variants, state.art)
   const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
   const all = <T extends HTMLElement>(sel: string) => Array.from(document.querySelectorAll<T>(sel))
   const layers = all<HTMLImageElement>('[data-layer]').sort((a, b) => Number(a.dataset.layer) - Number(b.dataset.layer))
@@ -91,7 +94,7 @@ function product(): void {
   let visible = 0
 
   function showPicture(): void {
-    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model)
+    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art)
     state.idx = Math.min(state.idx, Math.max(0, pics.length - 1))
     const pic = pics[state.idx]
     if (!pic || layers.length < 2) return
@@ -117,16 +120,22 @@ function product(): void {
   }
 
   function render(): void {
-    if (state.size && !hasSize(data.variants, state.colour, state.size, state.market)) state.size = null
+    const vs = live()
+    // A colour the chosen art colour is not sold on is hidden, and the page moves to one it is sold on (black art leads to a white garment).
+    if (!vs.some(v => v.colour === state.colour)) state.colour = firstColour({ colours: data.colours, variants: vs })
+    all('[data-art]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.art === state.art)))
+    all('[data-colour]').forEach(b => { b.hidden = !vs.some(v => v.colour === b.dataset.colour) })
+    const row = $('[data-colour-row]'); if (row) row.hidden = all('[data-colour]').filter(b => !b.hidden).length < 2
+    if (state.size && !hasSize(vs, state.colour, state.size, state.market)) state.size = null
     all('[data-colour]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.colour === state.colour)))
     const label = data.colours.find(c => c.key === state.colour)?.label ?? ''
     const name = $('[data-colour-name]'); if (name) name.textContent = label
     all<HTMLButtonElement>('[data-size]').forEach((b) => {
       const s = b.dataset.size ?? ''
-      b.disabled = !hasSize(data.variants, state.colour, s, state.market)
+      b.disabled = !hasSize(vs, state.colour, s, state.market)
       b.setAttribute('aria-pressed', String(s === state.size))
     })
-    const view = priceView(data.variants, data.markets, state.colour, state.size, state.market)
+    const view = priceView(vs, data.markets, state.colour, state.size, state.market)
     const price = $('[data-price]'), cur = $('[data-currency]'), ship = $('[data-ship]'), note = $('[data-note]')
     if (price) price.textContent = view.available ? view.text : 'Not available'
     if (cur) cur.textContent = view.currency
@@ -146,7 +155,7 @@ function product(): void {
   const viewer = expand ? lightbox() : null
   if (expand && !viewer) expand.remove()
   expand?.addEventListener('click', () => {
-    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model)
+    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art)
     const slides: Slide[] = pics.map(p => ({ url: p.url, alt: p.alt }))
     const art = document.querySelector<HTMLCanvasElement>('canvas[data-art]')
     if (art?.dataset.art) slides.push({ url: art.dataset.art, alt: art.getAttribute('aria-label') ?? data.title, art: true })
@@ -154,12 +163,29 @@ function product(): void {
     viewer?.open(slides, state.idx, (i) => { if (i < pics.length && i !== state.idx) { state.idx = i; showPicture() } })
   })
 
+  // Choosing an art colour draws that art in the hero, shows its pictures, and keeps the garment colour when it is sold on it.
+  function showArt(): void {
+    const a = data.arts?.find(x => x.key === state.art)?.art
+    const canvas = $<HTMLCanvasElement>('canvas[data-art]')
+    if (!a || !canvas || canvas.dataset.art === a.preview_url) return
+    const img = new Image()
+    img.onload = () => {
+      canvas.width = Math.min(900, a.width_px); canvas.height = Math.round(canvas.width * a.height_px / a.width_px)
+      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
+      canvas.dataset.art = a.preview_url
+    }
+    img.src = a.preview_url
+  }
+  all('[data-art]').forEach(b => b.addEventListener('click', () => {
+    state.art = b.dataset.art ?? state.art; state.idx = 0; render(); showArt()
+    const u = new URL(location.href); if (state.art) u.searchParams.set('art', state.art); history.replaceState(null, '', u)
+  }))
   all('[data-colour]').forEach(b => b.addEventListener('click', () => { state.colour = b.dataset.colour ?? state.colour; state.idx = 0; render() }))
   all('[data-size]').forEach(b => b.addEventListener('click', () => { state.size = b.dataset.size ?? null; render() }))
   all('[data-model]').forEach(b => b.addEventListener('click', () => { state.model = (b.dataset.model as Model) ?? null; state.idx = 0; render() }))
   buy?.addEventListener('click', () => {
     if (!data.buying) return
-    const view = priceView(data.variants, data.markets, state.colour, state.size, state.market)
+    const view = priceView(live(), data.markets, state.colour, state.size, state.market)
     if (!state.size || !view.variantId) { options?.classList.add('nudge'); return }
     window.dispatchEvent(new CustomEvent('fd:add', { detail: { variant_id: view.variantId, quantity: 1 } }))
   })

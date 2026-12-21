@@ -31,15 +31,20 @@ export function priceView(variants: Variant[], markets: MarketInfo[], colour: st
   }
 }
 
+// A product that carries several art colours sends each variant with the key of its art colour. The page works on the variants of the chosen one.
+export const variantsFor = (variants: Variant[], art: string | null): Variant[] => (art === null ? variants : variants.filter(v => v.art === art))
+
 export const hasSize = (variants: Variant[], colour: string, size: string, market: Market): boolean =>
   variants.some(v => v.colour === colour && v.size === size && v.prices[market])
 
 export const hasBothModels = (pictures: Picture[]): boolean => pictures.some(p => p.model === 'him') && pictures.some(p => p.model === 'her')
 
 // The pictures to show for a colour (and, when the product has both, for him or for her), best first.
-export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model: Model | null): Picture[] {
-  const inColour = page.pictures.filter(p => p.colour === colour)
-  const pool = inColour.length > 0 ? inColour : page.pictures
+export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model: Model | null, art: string | null = null): Picture[] {
+  // On a product with several art colours only the chosen art colour's pictures show, and pictures added by hand for all of them.
+  const mine = art === null ? page.pictures : page.pictures.filter(p => p.art == null || p.art === art)
+  const inColour = mine.filter(p => p.colour === colour)
+  const pool = inColour.length > 0 ? inColour : mine
   const worn = model ? pool.filter(p => p.model === model) : []
   return worn.length > 0 ? worn : pool
 }
