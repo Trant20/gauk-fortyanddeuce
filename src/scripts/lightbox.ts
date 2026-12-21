@@ -2,7 +2,7 @@
 // focus goes back to the button that opened it. Left and right arrows, the side buttons and a swipe all move between pictures.
 // The artwork is drawn on a canvas with the right click blocked, the same as in the hero, so it is no easier to save here than there.
 
-export interface Slide { url: string, alt: string, art?: boolean }
+export interface Slide { url: string, alt: string, art?: boolean, onLight?: boolean }
 
 export interface Viewer {
   // Opens on slide `start`. onClose gets the slide that was showing when the viewer closed.
@@ -38,6 +38,7 @@ export function lightbox(): Viewer | null {
     if (slide.art) {
       img!.hidden = true; img!.removeAttribute('src')
       canvas!.hidden = false
+      canvas!.classList.toggle('on-light', slide.onLight === true)
       canvas!.setAttribute('aria-label', slide.alt)
       const pic = new Image()
       pic.onload = () => {

@@ -7,6 +7,10 @@
 .hero .ghost { position: absolute; left: 2%; bottom: -10px; font-family: var(--display); font-weight: 900; font-size: clamp(90px, 25vw, 360px); line-height: .8; letter-spacing: -.01em; color: rgba(236,231,220,.07); white-space: nowrap; pointer-events: none; user-select: none; }
 .hero .art { position: relative; width: 100%; animation: drop .9s cubic-bezier(.2,.8,.2,1) both; }
 .art canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 36px 36px rgba(0,0,0,.65)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hero .art::before { content: ''; position: absolute; inset: -3% -3%; background: var(--text); -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; opacity: 0; transition: opacity .3s ease-out; pointer-events: none; }
+.hero .art.on-light::before { opacity: .94; }
+.hero .art.on-light canvas { filter: none; }
+.lightbox .stage canvas.on-light { background: var(--text); padding: 20px; box-sizing: border-box; border-radius: var(--radius-lg); }
 .hero .art canvas { transform: translate(calc(var(--mx) * -16px), calc(var(--my) * -8px)) rotate(calc(var(--mx) * -1.2deg)) scale(var(--art-scale, 1)); transition: transform .25s ease-out; }
 /* The soft edge of a picture in a frame: the centre of the frame sits high, so on its own the top of the picture only fades to about a third strength, and a model photo
    cropped at the face shows a hard cut. The two linear fades make every edge reach fully clear: a longer melt across the top, a short one down the sides. */

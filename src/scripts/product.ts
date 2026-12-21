@@ -158,7 +158,7 @@ function product(): void {
     const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art)
     const slides: Slide[] = pics.map(p => ({ url: p.url, alt: p.alt }))
     const art = document.querySelector<HTMLCanvasElement>('canvas[data-art]')
-    if (art?.dataset.art) slides.push({ url: art.dataset.art, alt: art.getAttribute('aria-label') ?? data.title, art: true })
+    if (art?.dataset.art) slides.push({ url: art.dataset.art, alt: art.getAttribute('aria-label') ?? data.title, art: true, onLight: art.parentElement?.classList.contains('on-light') === true })
     // Closing leaves the hero on the picture that was last looked at.
     viewer?.open(slides, state.idx, (i) => { if (i < pics.length && i !== state.idx) { state.idx = i; showPicture() } })
   })
@@ -173,6 +173,7 @@ function product(): void {
       canvas.width = Math.min(900, a.width_px); canvas.height = Math.round(canvas.width * a.height_px / a.width_px)
       canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
       canvas.dataset.art = a.preview_url
+      canvas.parentElement?.classList.toggle('on-light', a.on_light === true)
     }
     img.src = a.preview_url
   }
