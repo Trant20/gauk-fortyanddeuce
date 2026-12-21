@@ -106,6 +106,10 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
         </p>
       </div>
       <div class="options" data-options>
+        {(page.art_colours?.length ?? 0) > 1 && <div class="row">
+          <span class="label">Art colour</span>
+          {(page.art_colours ?? []).map(s => <a class="mat" href={`/products/${s.slug}`} aria-current={s.slug === page.slug ? 'true' : undefined}>{s.colour}</a>)}
+        </div>}
         {(page.siblings?.length ?? 0) > 1 && <div class="row">
           <span class="label">Material</span>
           {(page.siblings ?? []).map(s => <a class="mat" href={`/products/${s.slug}`} aria-current={s.slug === page.slug ? 'true' : undefined}>{s.label}</a>)}

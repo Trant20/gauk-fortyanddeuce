@@ -17,11 +17,15 @@ export interface FromPrice { currency: string, price_minor: number }
 // What can be chosen on a product, sent with the product list so a tile can offer a quick add to cart.
 export interface Options { colours: Colour[], sizes: string[], variants: Variant[], pictures?: { url: string, colour: string | null, model: Model | null }[] }
 // grouped is set by the shop (never sent by GMC) on a card that stands for the same artwork on several types of one group, such as Wall art.
-export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, grouped?: boolean }
+// family is sent when the artwork is one colour of a family (Racing One Ball in White, Red and Black); the shop shows the family as one card for each type.
+export interface Family { key: string, label: string, colour: string }
+export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, grouped?: boolean, family?: Family }
 // group is sent for a type that is shown together with others of the same group (Canvas, Wood Print and Metallic Print are the Wall art group).
 export interface ProductType { key: string, label: string, group?: { key: string, label: string } }
 // The same artwork on the other types of the page's group, including the page's own, in the order GMC sets. Older GMC answers do not send it.
 export interface Sibling { slug: string, type: string, label: string, from: Partial<Record<Market, FromPrice>> }
+// The same product in the other colours of the art's family, including the page's own, white first. Older GMC answers do not send it.
+export interface ArtColour { slug: string, colour: string, from: Partial<Record<Market, FromPrice>> }
 // A branch of the collection tree. path is its web names joined by "/", and is what a card's places and a child's parent refer to.
 export interface TreeNode { path: string, name: string, parent: string | null, intro: string }
 export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number }
@@ -52,6 +56,7 @@ export interface Page extends Card {
   size_guide: { measurements: Measurement[] } | null
   related: Card[]
   siblings?: Sibling[]
+  art_colours?: ArtColour[]
   markets: MarketInfo[]
   storefront: Storefront
 }
@@ -59,21 +64,37 @@ export interface Listing { products: Card[], markets: MarketInfo[], storefront: 
 
 export class CatalogueDown extends Error {}
 
-// Types in a group are shown as one: the list gets one card for each artwork and group, and the group takes the place of its types in the product list. The card is the
-// first type's own, with the lowest price of them all; its page offers the choice between the types (see Page.siblings). An artwork on only one type of a group keeps its plain
-// card. Pure.
+// Some products are shown together as one card. Types in a group (Canvas, Wood Print, Metallic Print: Wall art) are one card for each artwork, and the colour versions
+// of one artwork (Racing One Ball in White, Red and Black) are one card for each type or group. The card is the first type's own, in the family's first colour (white, then
+// black, then red), with the lowest price of them all; its page offers the choices (see Page.siblings and Page.art_colours). A card with nothing to join keeps its plain
+// look. Every card of a family gets the family's own art_key and picture, so the art picker shows the family once. Pure.
+const COLOUR_ORDER = ['white', 'black', 'red']
+const colourRank = (c: string | undefined): number => { const i = COLOUR_ORDER.indexOf((c ?? '').trim().toLowerCase()); return i === -1 ? COLOUR_ORDER.length : i }
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const without = (title: string, word: string): string => (word === '' ? title : title.replace(new RegExp(`\\b${escapeRe(word)}\\b`, 'i'), '').replace(/\s+/g, ' ').trim())
+
 export function collapseGroups(l: Listing): Listing {
   const types = l.types ?? []
   const rank = new Map<string, number>()
   const groupOf = new Map<string, { key: string, label: string }>()
   types.forEach((t, i) => { rank.set(t.key, i); if (t.group) groupOf.set(t.key, t.group) })
-  if (groupOf.size === 0) return l
-  const slot = (c: Card): { key: string, group: { key: string, label: string } } | null => {
-    const g = c.type && c.art_key ? groupOf.get(c.type) : undefined
-    return g ? { key: `${c.art_key}|${g.key}`, group: g } : null
+  if (groupOf.size === 0 && !l.products.some(c => c.family)) return l
+  const unitOf = (c: Card): string | undefined => (c.family ? `fam-${c.family.key}` : c.art_key)
+  const slot = (c: Card): { key: string, unit: string, group: { key: string, label: string } | null } | null => {
+    const unit = unitOf(c)
+    if (!unit || !c.type) return null
+    const g = groupOf.get(c.type) ?? null
+    if (!g && !c.family) return null
+    return { key: `${unit}|${g ? `g:${g.key}` : `t:${c.type}`}`, unit, group: g }
   }
+  const order = (a: Card, b: Card): number => (rank.get(a.type ?? '') ?? 0) - (rank.get(b.type ?? '') ?? 0) || colourRank(a.family?.colour) - colourRank(b.family?.colour)
   const members = new Map<string, Card[]>()
-  for (const c of l.products) { const s = slot(c); if (s) members.set(s.key, [...(members.get(s.key) ?? []), c]) }
+  const familyArt = new Map<string, Card>()
+  for (const c of l.products) {
+    const s = slot(c)
+    if (s) members.set(s.key, [...(members.get(s.key) ?? []), c])
+    if (c.family && s) { const have = familyArt.get(s.unit); if (!have || colourRank(c.family.colour) < colourRank(have.family?.colour)) familyArt.set(s.unit, c) }
+  }
   const done = new Set<string>()
   const products: Card[] = []
   for (const c of l.products) {
@@ -81,14 +102,20 @@ export function collapseGroups(l: Listing): Listing {
     if (!s) { products.push(c); continue }
     if (done.has(s.key)) continue
     done.add(s.key)
-    const all = [...(members.get(s.key) ?? [c])].sort((a, b) => (rank.get(a.type ?? '') ?? 0) - (rank.get(b.type ?? '') ?? 0))
+    const all = [...(members.get(s.key) ?? [c])].sort(order)
     const lead = all[0]
-    if (all.length === 1) { products.push({ ...lead, type: s.group.key }); continue }
+    const fam = lead.family ? familyArt.get(s.unit) : undefined
+    const base: Card = { ...lead, ...(s.group ? { type: s.group.key } : {}), ...(fam ? { art_key: s.unit, art_url: fam.art_url ?? fam.cover_url ?? undefined } : {}) }
+    if (all.length === 1) { products.push(base); continue }
     const from: Card['from'] = {}
     for (const m of all) for (const [mk, p] of Object.entries(m.from) as [Market, FromPrice][]) { const have = from[mk]; if (!have || p.price_minor < have.price_minor) from[mk] = p }
-    const word = types.find(t => t.key === lead.type)?.label ?? ''
-    const base = word !== '' && lead.title.toLowerCase().endsWith(` ${word.toLowerCase()}`) ? lead.title.slice(0, lead.title.length - word.length - 1) : lead.title
-    products.push({ ...lead, type: s.group.key, title: `${base} ${s.group.label}`.trim(), from, places: [...new Set(all.flatMap(m => m.places ?? []))], grouped: true })
+    let title = without(lead.title, lead.family?.colour ?? '')
+    if (s.group) {
+      const word = types.find(t => t.key === lead.type)?.label ?? ''
+      const trimmed = word !== '' && title.toLowerCase().endsWith(` ${word.toLowerCase()}`) ? title.slice(0, title.length - word.length - 1) : title
+      title = `${trimmed} ${s.group.label}`.trim()
+    }
+    products.push({ ...base, title, from, places: [...new Set(all.flatMap(m => m.places ?? []))], grouped: true })
   }
   const seen = new Set<string>()
   const outTypes: ProductType[] = []
