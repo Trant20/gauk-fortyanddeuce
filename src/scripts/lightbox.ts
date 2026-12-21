@@ -38,7 +38,7 @@ export function lightbox(): Viewer | null {
     if (slide.art) {
       img!.hidden = true; img!.removeAttribute('src')
       canvas!.hidden = false
-      canvas!.classList.toggle('on-light', slide.onLight === true)
+      canvas!.classList.toggle('make-white', slide.onLight === true)
       canvas!.setAttribute('aria-label', slide.alt)
       const pic = new Image()
       pic.onload = () => {

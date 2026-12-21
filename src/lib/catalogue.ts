@@ -30,8 +30,10 @@ export interface Sibling { slug: string, type: string, label: string, from: Part
 export interface ArtColour { slug: string, colour: string, from: Partial<Record<Market, FromPrice>> }
 // A branch of the collection tree. path is its web names joined by "/", and is what a card's places and a child's parent refer to.
 export interface TreeNode { path: string, name: string, parent: string | null, intro: string }
-// on_light: the art is dark ink (black art), so it is shown on a light backing. Older GMC answers do not send it.
-export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number, on_light?: boolean }
+// on_light: the art is dark ink (black art), which does not read on the dark hero. hero is then the white version of the same artwork, which the hero draws in its place;
+// without one the black art is drawn as white. Older GMC answers send neither.
+export interface HeroArt { preview_url: string, width_px: number, height_px: number }
+export interface Art { preview_url: string, width_px: number, height_px: number, scale?: number, on_light?: boolean, hero?: HeroArt }
 // One art colour of a product that carries several, white first. Older GMC answers do not send them.
 export interface ArtChoice { key: string, colour: string, art: Art | null }
 export interface FactTile { title: string, text: string }

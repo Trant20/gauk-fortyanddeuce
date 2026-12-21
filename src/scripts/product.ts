@@ -158,22 +158,23 @@ function product(): void {
     const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art)
     const slides: Slide[] = pics.map(p => ({ url: p.url, alt: p.alt }))
     const art = document.querySelector<HTMLCanvasElement>('canvas[data-art]')
-    if (art?.dataset.art) slides.push({ url: art.dataset.art, alt: art.getAttribute('aria-label') ?? data.title, art: true, onLight: art.parentElement?.classList.contains('on-light') === true })
+    if (art?.dataset.art) slides.push({ url: art.dataset.art, alt: art.getAttribute('aria-label') ?? data.title, art: true, onLight: art.parentElement?.classList.contains('make-white') === true })
     // Closing leaves the hero on the picture that was last looked at.
     viewer?.open(slides, state.idx, (i) => { if (i < pics.length && i !== state.idx) { state.idx = i; showPicture() } })
   })
 
   // Choosing an art colour draws that art in the hero, shows its pictures, and keeps the garment colour when it is sold on it.
   function showArt(): void {
-    const a = data.arts?.find(x => x.key === state.art)?.art
+    const choice = data.arts?.find(x => x.key === state.art)?.art
+    const a = choice ? (choice.hero ?? choice) : null
     const canvas = $<HTMLCanvasElement>('canvas[data-art]')
-    if (!a || !canvas || canvas.dataset.art === a.preview_url) return
+    if (!choice || !a || !canvas || canvas.dataset.art === a.preview_url) return
     const img = new Image()
     img.onload = () => {
       canvas.width = Math.min(900, a.width_px); canvas.height = Math.round(canvas.width * a.height_px / a.width_px)
       canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
       canvas.dataset.art = a.preview_url
-      canvas.parentElement?.classList.toggle('on-light', a.on_light === true)
+      canvas.parentElement?.classList.toggle('make-white', choice.on_light === true && !choice.hero)
     }
     img.src = a.preview_url
   }
