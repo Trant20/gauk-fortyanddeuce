@@ -6,6 +6,7 @@ import ShopFilter from '../components/ShopFilter.astro'
 import HomeBands from '../components/HomeBands.astro'
 import { CatalogueDown, collapseGroups, getListing, type Listing } from '../lib/catalogue'
 import { buildPicker } from '../lib/art-picker'
+import { buildFacets } from '../lib/facets'
 import { marketFor } from '../lib/request-market'
 import { BUYING_OPEN } from '../lib/config'
 import '../styles/home.css'
@@ -24,7 +25,8 @@ const picker = listing ? buildPicker(listing, market) : null
 const shown = listing ? (market && listing.markets.some(m => m.market === market) ? market : (listing.markets[0]?.market ?? null)) : null
 // What the quick add to cart needs on the page: the market in use and the currencies. A product's colours, sizes and variants are fetched only when someone taps its cart button (src/pages/api/quick/[slug].ts).
 const quick = listing && BUYING_OPEN && shown !== null ? JSON.stringify({ market: shown, markets: listing.markets.map(m => ({ market: m.market, currency: m.currency })) }).replace(/</g, '\\u003c') : ''
-// What the All products search and filter offers: the collections that hold art, and the product types that are for sale.
+// What the All products search and filter offers: a picture strip for each top level branch of the collection tree, and the product types that are for sale.
+const facets = listing ? buildFacets(listing, picker) : []
 const filterTypes = listing ? (listing.types ?? []).filter(t => listing.products.some(p => p.type === t.key)) : []
 ---
 {listing ? (
@@ -33,7 +35,7 @@ const filterTypes = listing ? (listing.types ?? []).filter(t => listing.products
     <main class="wrap home-grid pick-below">
       {listing.products.length > 0 ? (
         <>
-          <ShopFilter chips={picker?.chips ?? []} types={filterTypes} market={shown} />
+          <ShopFilter facets={facets} types={filterTypes} market={shown} />
           {picker && <h2 class="pick-all">All products</h2>}
           <div class="grid">{listing.products.map(c => <ProductCard card={c} market={market} quick={quick !== ''} />)}</div>
         </>
