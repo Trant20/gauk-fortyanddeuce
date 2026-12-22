@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro'
 import ProductCard from '../../components/ProductCard.astro'
 import { CatalogueDown, getPage, type Page } from '../../lib/catalogue'
-import { BUYING_OPEN, COLOUR_FILL, FALLBACK_FILL } from '../../lib/config'
+import { BUYING_OPEN, swatchFill } from '../../lib/config'
 import type { Market } from '../../lib/markets'
 import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, variantsFor } from '../../lib/product-view'
 import { marketFor } from '../../lib/request-market'
@@ -129,7 +129,7 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
         {page.colours.length > 1 && <div class="row" data-colour-row hidden={liveColours.length < 2}>
           <span class="label">Colour</span>
           {page.colours.map(c => (
-            <button type="button" class="swatch" data-colour={c.key} hidden={!live.some(v => v.colour === c.key)} aria-label={c.label} aria-pressed={c.key === colour ? 'true' : 'false'} style={`background:${COLOUR_FILL[c.key] ?? FALLBACK_FILL}`}></button>
+            <button type="button" class="swatch" data-colour={c.key} hidden={!live.some(v => v.colour === c.key)} aria-label={c.label} aria-pressed={c.key === colour ? 'true' : 'false'} style={`background:${swatchFill(c)}`}></button>
           ))}
           <span class="colour-name" data-colour-name>{colourLabel}</span>
         </div>}

@@ -3,6 +3,8 @@ export const BUYING_OPEN = true
 
 export const COLOUR_FILL: Record<string, string> = { black: '#1c1c1a', white: '#ece7dc', grey: '#8a8a86', navy: '#1f2a44' }
 export const FALLBACK_FILL = '#8a8a86'
+// A swatch is painted with the shade GMC holds for the colour. It is checked here too, because it goes into a style. Without one, the colour's name picks a fill.
+export const swatchFill = (c: { key: string, hex?: string | null }): string => (typeof c.hex === 'string' && /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : (COLOUR_FILL[c.key] ?? FALLBACK_FILL))
 
 // The central pages every GAUK property points to.
 export const LEGAL = [

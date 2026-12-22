@@ -12,7 +12,8 @@ export interface Picture { url: string, alt: string, colour: string | null, mode
 export interface VariantPrice { price_minor: number, delivery_min_days: number | null, delivery_max_days: number | null }
 // art is the key of the variant's art colour, only on a product that carries several.
 export interface Variant { id: string, size: string, colour: string, label: string, prices: Partial<Record<Market, VariantPrice>>, art?: string }
-export interface Colour { key: string, label: string, dark: boolean }
+// hex is the colour's shade (#rrggbb) that paints its swatch. Older GMC answers do not send it.
+export interface Colour { key: string, label: string, dark: boolean, hex?: string | null }
 export interface MarketInfo { market: Market, currency: string }
 export interface FromPrice { currency: string, price_minor: number }
 // art_key, type and places are optional: older GMC answers do not send them. Products sharing an art_key are the same art on different things.
