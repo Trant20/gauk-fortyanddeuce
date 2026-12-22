@@ -25,6 +25,7 @@
 .pv[hidden] { display: none; }
 .pic { display: block; width: 100%; aspect-ratio: 1 / 1; background: var(--panel); border-radius: var(--radius-lg); overflow: hidden; -webkit-box-reflect: below 2px linear-gradient(to bottom, transparent 62%, color-mix(in srgb, var(--text) 32%, transparent)); }
 .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic img.art { object-fit: contain; }   /* the artwork is shown whole, whatever its shape, on the card's own background; the product pictures fill the card */
 .slide.is-mid .pic { box-shadow: 0 0 0 1px var(--line-3); }
 @keyframes pvin { from { opacity: 0; } to { opacity: 1; } }
 
