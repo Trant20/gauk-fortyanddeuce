@@ -19,7 +19,7 @@ function start(root: HTMLElement): void {
   const kinds = Array.from(root.querySelectorAll<HTMLButtonElement>('.pick-kind button'))
   const note = root.querySelector<HTMLElement>('[data-note]')
   const bar = document.querySelector<HTMLElement>('[data-shopbar]')
-  let chosen = (bar?.dataset.sel ?? '').split(' ').filter(Boolean) // the branches chosen in the filter (one for each of its trees): only art filed in all of them is in the ring
+  let collection = bar?.dataset.c ?? '' // the collection chosen in the filter: only its art is in the ring
   let kind = '' // what the art is shown on: nothing (the art itself), or a product type. It stays as you swipe.
   let list: HTMLElement[] = []
   let at = 0
@@ -27,9 +27,9 @@ function start(root: HTMLElement): void {
   const sceneOf = (s: HTMLElement, k: string): HTMLImageElement | null => (k ? s.querySelector<HTMLImageElement>(`.scene[data-kind="${k}"]`) : null)
 
   const placesOf = (s: HTMLElement): string[] => (s.dataset.places ?? '').split(' ').filter(Boolean)
-  const inCollection = (s: HTMLElement): boolean => chosen.every(c => placesOf(s).some(p => p === c || p.startsWith(c + '/')))
+  const inCollection = (s: HTMLElement): boolean => collection === '' || placesOf(s).some(p => p === collection || p.startsWith(collection + '/'))
 
-  // The art in the ring: everything, or only the art that is in every chosen branch.
+  // The art in the ring: everything, or only the chosen collection.
   function show(): void {
     for (const s of slides) { s.hidden = !inCollection(s); if (s.hidden) s.classList.remove('is-mid') } // a hidden tile must not stay the middle one: the cart button looks for it
     list = slides.filter(s => !s.hidden)
@@ -133,10 +133,10 @@ function start(root: HTMLElement): void {
     void chooseKind(k)
     window.dispatchEvent(new CustomEvent('fd:kind', { detail: { kind: k } }))
   }))
-  // The filter above the cards: a new choice of branches narrows the art, a product turns the middle tile to it (a product the row does not have leaves it as it is).
+  // The filter above the cards: a new collection narrows the art, a product turns the middle tile to it (a product the row does not have leaves it as it is).
   window.addEventListener('fd:filter', (e) => {
-    const d = (e as CustomEvent<{ sel: string[], t: string }>).detail
-    if (d.sel.join(' ') !== chosen.join(' ')) { chosen = d.sel; at = 0; show() }
+    const d = (e as CustomEvent<{ c: string, t: string }>).detail
+    if (d.c !== collection) { collection = d.c; at = 0; show() }
     if (kinds.some(b => (b.dataset.kind ?? '') === d.t)) void chooseKind(d.t)
   })
   root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => move(at + Number(b.dataset.dir))))
