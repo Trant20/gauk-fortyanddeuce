@@ -4,7 +4,7 @@ import type { PickType } from '../lib/art-picker'
 import type { Market } from '../lib/markets'
 
 // The search and filter bar above the All products cards. It works on the cards already on the page, with no reload (scripts/filter.ts).
-// Each top level branch of the collection tree (By Ride, Collections, and any added later) is a picture strip you go down into (scripts/filter-facets.ts). On a phone the panel is a sheet.
+// Each top level branch of the collection tree (By Ride, Collections, and any added later) is a row of chips you go down into (scripts/filter-facets.ts). On a phone the panel is a sheet.
 interface Props { facets: Facet[], types: PickType[], market: Market | null }
 const { facets, types, market } = Astro.props
 const data = JSON.stringify(facets).replace(/</g, '\\u003c')

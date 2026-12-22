@@ -2,7 +2,7 @@ import { money } from '../lib/format'
 import { createFacets, type FFacet, type Pill } from './filter-facets'
 
 // Search and filter for the All products cards on the home page (src/components/ShopFilter.astro). Everything happens on the cards already there.
-// The picture strips for the collection tree are in scripts/filter-facets.ts. The choice is kept in the address (?q=, f=, t=, sort=, max=) so a filtered view can be shared. Sorting uses the grid's order, which also keeps the stacked cards in the right order.
+// The chips for the collection tree are in scripts/filter-facets.ts. The choice is kept in the address (?q=, f=, t=, sort=, max=) so a filtered view can be shared. Sorting uses the grid's order, which also keeps the stacked cards in the right order.
 // The art ring above (scripts/picker.ts) follows the branches and the product: they are kept on the bar (data-sel, data-t) and announced as fd:filter. Choosing a product
 // in the ring's row comes back as fd:kind and sets the Product choice, so the two never disagree.
 
@@ -52,7 +52,7 @@ function start(root: HTMLElement): void {
   let sent = '|' // the branches and product last announced to the ring
   const params = new URLSearchParams(location.search)
   state.q = (params.get('q') ?? '').slice(0, 80)
-  facets.restore([...params.getAll('f'), ...params.getAll('c')]) // c is what shared links used before the picture strips
+  facets.restore([...params.getAll('f'), ...params.getAll('c')]) // c is what shared links used before the chips
   state.t = typeLabels.has(params.get('t') ?? '') ? (params.get('t') as string) : ''
   state.sort = ['low', 'high', 'az'].includes(params.get('sort') ?? '') ? (params.get('sort') as string) : ''
   const askedMax = Number(params.get('max'))

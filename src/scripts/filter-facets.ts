@@ -1,7 +1,7 @@
-// The picture strips of the shop filter (src/components/ShopFilter.astro): one for each top level branch of the collection tree (src/lib/facets.ts).
-// A strip shows the branches one level down from where you are, each with its first art and how many products it would give. Choosing one goes down into it. The trail above the strip goes back up.
+// The chips of the shop filter (src/components/ShopFilter.astro): one row for each top level branch of the collection tree (src/lib/facets.ts).
+// A row shows the branches one level down from where you are, each with how many products it would give. Choosing one goes down into it. The trail above the row goes back up.
 
-export interface FNode { path: string, name: string, parent: string | null, cover: string | null }
+export interface FNode { path: string, name: string, parent: string | null }
 export interface FFacet { path: string, name: string, nodes: FNode[] }
 export type Count = (facet: string, path: string) => number
 export interface Pill { label: string, title: string, drop: () => void }
@@ -49,15 +49,13 @@ export function createFacets(host: HTMLElement, data: FFacet[], changed: () => v
     return b
   }
 
-  function tile(n: FNode, pressed: boolean, root: string): HTMLButtonElement {
+  function chip(n: FNode, pressed: boolean, root: string): HTMLButtonElement {
     const b = document.createElement('button')
-    b.type = 'button'; b.className = 'tile'; b.dataset.p = n.path; b.dataset.name = n.name.toLowerCase()
+    b.type = 'button'; b.className = 'chip'; b.dataset.p = n.path; b.dataset.name = n.name.toLowerCase()
     b.setAttribute('aria-pressed', String(pressed))
-    const pic = document.createElement('span'); pic.className = 't-pic'
-    if (n.cover) { const img = document.createElement('img'); img.src = n.cover; img.alt = ''; img.width = 76; img.height = 76; img.loading = 'lazy'; img.draggable = false; pic.append(img) }
-    const name = document.createElement('span'); name.className = 't-name'; name.textContent = n.name
-    const num = document.createElement('span'); num.className = 't-n'
-    b.append(pic, name, num)
+    const name = document.createElement('span'); name.className = 'c-name'; name.textContent = n.name
+    const num = document.createElement('span'); num.className = 'c-n'
+    b.append(name, num)
     b.addEventListener('click', () => choose(root, pressed ? up(n) : n.path))
     return b
   }
@@ -74,17 +72,16 @@ export function createFacets(host: HTMLElement, data: FFacet[], changed: () => v
         let kids = f.nodes.filter(n => n.parent === (s || f.path))
         let level = cur?.name ?? f.name // the branch the strip is a list of
         if (cur && kids.length === 0) { kids = f.nodes.filter(n => n.parent === cur.parent); level = byPath.get(up(cur))?.name ?? f.name } // at the bottom: show the branches beside it
-        p.strip.replaceChildren(...kids.map(n => tile(n, n.path === s, f.path)))
-        p.strip.scrollLeft = 0
+        p.strip.replaceChildren(...kids.map(n => chip(n, n.path === s, f.path)))
         p.find.value = ''
         p.find.hidden = kids.length <= SHOW_FIND
         p.find.placeholder = `Find in ${level}`
         p.find.oninput = () => narrow(p)
       }
-      p.strip.querySelectorAll<HTMLButtonElement>('.tile').forEach((t) => {
+      p.strip.querySelectorAll<HTMLButtonElement>('.chip').forEach((t) => {
         const path = t.dataset.p ?? ''
         const n = count(f.path, path)
-        const num = t.querySelector<HTMLElement>('.t-n')
+        const num = t.querySelector<HTMLElement>('.c-n')
         if (num) num.textContent = String(n)
         t.disabled = n === 0 && path !== s
       })
@@ -93,7 +90,7 @@ export function createFacets(host: HTMLElement, data: FFacet[], changed: () => v
   }
   const narrow = (p: { strip: HTMLElement, find: HTMLInputElement }): void => {
     const w = p.find.hidden ? '' : p.find.value.trim().toLowerCase()
-    p.strip.querySelectorAll<HTMLElement>('.tile').forEach((t) => { t.hidden = w !== '' && !(t.dataset.name ?? '').includes(w) })
+    p.strip.querySelectorAll<HTMLElement>('.chip').forEach((t) => { t.hidden = w !== '' && !(t.dataset.name ?? '').includes(w) })
   }
 
   return {
