@@ -50,19 +50,20 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
 ---
 {page && shown && price ? (
   <Base title={`${page.title} | Forty&Deuce`} description={desc} image={page.cover_url} markets={page.markets} market={market} storefront={page.storefront} preview={preview} overlay>
-    <div class:list={['hero', { 'only-art': pics.length === 0 }]} data-hero>
+    <div class:list={['hero', { 'only-art': pics.length === 0, room: look.room }]} data-hero>
       {bg && <img class="bg" src={bg} alt="" fetchpriority="high" />}
       <div class="shade" style={`opacity:${page.storefront.hero_darkness / 100}`}></div>
       <div class="vignette"></div>
       <div class="fadeout"></div>
+      <div class="roomfade" style={`--dark:${page.storefront.hero_darkness / 100}`}></div>
       {page.ghost_word && <div class="ghost" aria-hidden="true">{page.ghost_word.toUpperCase()}</div>}
       {art && (
         <div class:list={['art', { 'make-white': art.on_light === true && !art.hero }]} data-parallax="art" style={`--art-scale: ${(art.scale ?? 100) / 100}`}>
           <canvas data-art={(art.hero ?? art).preview_url} width={Math.min(900, (art.hero ?? art).width_px)} height={Math.round(Math.min(900, (art.hero ?? art).width_px) * (art.hero ?? art).height_px / (art.hero ?? art).width_px)} role="img" aria-label={page.title}></canvas>
         </div>
       )}
-      <div class:list={['photo', { whole: look.whole }]} style={`--fade:${look.fade}`} data-photo>
-        {pics[0] && <img src={pics[0].url} alt={pics[0].alt} class="on" data-layer="0" />}
+      <div class:list={['photo', { whole: look.whole }]} style={`--fade:${look.fade}; --fx:${look.focusX}%; --fy:${look.focusY}%`} data-fx={look.focusX} data-fy={look.focusY} data-photo>
+        {pics[0] && <img src={pics[0].url} alt={pics[0].alt} class="on" data-layer="0" fetchpriority={look.room ? 'high' : undefined} />}
         <img alt="" data-layer="1" />
       </div>
       <div class="photo-tools">

@@ -93,17 +93,41 @@ function product(): void {
   const options = $('[data-options]')
   let visible = 0
 
+  // Crops a picture that fills its frame so that its focus (where the board is, in percent) sits in the middle of the frame. A plain object-position percentage cannot:
+  // it lines that point of the picture up with the same point of the frame, which is only the middle for 50. With the picture's size and the frame's it is exact.
+  function aim(): void {
+    const img = layers[visible]
+    const fx = Number(frame?.dataset.fx), fy = Number(frame?.dataset.fy)
+    if (!frame || !img.naturalWidth || !frame.clientWidth || !frame.clientHeight || Number.isNaN(fx) || Number.isNaN(fy)) return
+    const scale = Math.max(frame.clientWidth / img.naturalWidth, frame.clientHeight / img.naturalHeight)
+    const at = (box: number, full: number, focus: number): number => {
+      const shown = full * scale
+      return shown <= box ? 50 : Math.min(100, Math.max(0, (((focus / 100) * shown - box / 2) / (shown - box)) * 100))
+    }
+    frame.style.setProperty('--fx', `${at(frame.clientWidth, img.naturalWidth, fx)}%`)
+    frame.style.setProperty('--fy', `${at(frame.clientHeight, img.naturalHeight, fy)}%`)
+  }
+  if (frame) new ResizeObserver(aim).observe(frame)   // the frame changes size with the screen, and when the art and the picture swap places on a phone
+  layers.forEach(l => l.addEventListener('load', () => { if (l === layers[visible]) aim() }))
+  aim()
+
   function showPicture(): void {
     const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art)
     state.idx = Math.min(state.idx, Math.max(0, pics.length - 1))
     const pic = pics[state.idx]
     if (!pic || layers.length < 2) return
     // The frame takes the look of the picture being shown (its scene's edge fade, and whole or filling).
-    if (frame) { const look = pictureLook(pic); frame.style.setProperty('--fade', String(look.fade)); frame.classList.toggle('whole', look.whole) }
+    if (frame) {
+      const look = pictureLook(pic)
+      frame.style.setProperty('--fade', String(look.fade)); frame.classList.toggle('whole', look.whole)
+      // A room (wall art) is cropped on the board, and on a wide screen it becomes the hero's background.
+      frame.dataset.fx = String(look.focusX); frame.dataset.fy = String(look.focusY)
+      $('[data-hero]')?.classList.toggle('room', look.room)
+    }
     const current = layers[visible]
     if (current.getAttribute('src') !== pic.url) {
       const next = layers[1 - visible]
-      next.onload = () => { next.style.display = ''; next.classList.add('on'); current.classList.remove('on'); visible = 1 - visible }
+      next.onload = () => { next.style.display = ''; next.classList.add('on'); current.classList.remove('on'); visible = 1 - visible; aim() }
       next.alt = pic.alt
       next.src = pic.url
     }
