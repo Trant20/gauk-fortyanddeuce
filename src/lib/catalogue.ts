@@ -9,8 +9,8 @@ export type Model = 'him' | 'her'
 // Both are set per scene in GMC. A picture without them (an older answer) looks as it always did: full fade, fills the frame.
 // art, on a product that carries several art colours (one page for the same art in White, Black and Red), is the key of the art colour a picture shows; null shows for all.
 // room says the picture is a room with the product on its wall (a wall art scene): the hero draws it full width behind the art, centred on the board, which is
-// focus_x and focus_y percent across and down the picture. dim is how dark the room is made on a phone, 0 to 100.
-export interface Picture { url: string, alt: string, colour: string | null, model: Model | null, fade?: number, whole?: boolean, room?: boolean, focus_x?: number, focus_y?: number, dim?: number, art?: string | null }
+// focus_x and focus_y percent across and down the picture. dim is how dark the room is made on a phone, 0 to 100, art_top how far down the hero the art starts on a phone (percent) and art_size how wide it is (percent).
+export interface Picture { url: string, alt: string, colour: string | null, model: Model | null, fade?: number, whole?: boolean, room?: boolean, focus_x?: number, focus_y?: number, dim?: number, art_top?: number, art_size?: number, art?: string | null }
 export interface VariantPrice { price_minor: number, delivery_min_days: number | null, delivery_max_days: number | null }
 // art is the key of the variant's art colour, only on a product that carries several.
 export interface Variant { id: string, size: string, colour: string, label: string, prices: Partial<Record<Market, VariantPrice>>, art?: string }

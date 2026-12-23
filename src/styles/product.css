@@ -81,10 +81,10 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .only-art .art { width: 100%; }
   /* A room (wall art) fills the hero, cropped so the board is in its upper part, with the art just under the board. The room is darkened (the scene's Darkness on
      phones), a little over the board and fully under the art, so the board stays the brightest thing. It is not a thumb here, so there is no swapping. */
-  .hero.room { display: block; height: clamp(560px, 150vw, 860px); padding: 0; --art-top: 50%; }
+  .hero.room { display: block; height: clamp(560px, 150vw, 860px); padding: 0; }
   .hero.room .photo { --aim-y: .3; }
   .hero.room .roomfade { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 35%), transparent) 0%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 35%), transparent) 24%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 100%), transparent) 50%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 100%), transparent) 100%); }
-  .hero.room .art { position: absolute; left: 0; right: 0; top: var(--art-top); margin-inline: auto; width: min(80%, 560px); }
+  .hero.room .art { position: absolute; left: 0; right: 0; top: var(--art-top, 50%); margin-inline: auto; width: min(var(--art-w, 80%), 560px); }
   .hero.room .photo-tools { position: absolute; left: var(--pad); bottom: 12px; margin: 0; z-index: 3; }
 }
 
