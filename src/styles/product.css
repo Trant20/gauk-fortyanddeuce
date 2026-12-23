@@ -59,8 +59,14 @@
 @media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } }
 html:has(.lightbox[open]) { overflow: hidden; }
 
-/* A room (wall art) behind the art on a wide screen: see the desktop block. The fade that darkens its left side is only for that. */
+/* A room (wall art) replaces the wood panelling on every screen: it fills the hero, centred on the board, with the art, word and tab in front of it. The roomfade
+   darkens it so the art stands out: from the left on a wide screen, from the bottom on a phone (see each block). */
 .hero .roomfade { display: none; }
+.hero.room .bg, .hero.room .shade, .hero.room .vignette { display: none; }
+.hero.room .photo { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; z-index: 0; transform: none; -webkit-mask-image: none; mask-image: none; --aim-x: .5; --aim-y: .5; }
+.hero.room .roomfade { display: block; position: absolute; inset: 0; z-index: 1; }
+.hero.room .fadeout, .hero.room .ghost { z-index: 1; }
+.hero.room .art { z-index: 2; }
 
 /* phones and small tablets: the art on top, the scene as a large thumb overlapping its lower right corner. Tapping the thumb swaps the two. */
 @media (max-width: 899px) {
@@ -73,6 +79,13 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .hero [role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .hero [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .only-art .art { width: 100%; }
+  /* A room (wall art) fills the hero, cropped so the board is in its upper part, with the art just under the board. The room is darkened (the scene's Darkness on
+     phones), a little over the board and fully under the art, so the board stays the brightest thing. It is not a thumb here, so there is no swapping. */
+  .hero.room { display: block; height: clamp(560px, 150vw, 860px); padding: 0; --art-top: 50%; }
+  .hero.room .photo { --aim-y: .3; }
+  .hero.room .roomfade { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 35%), transparent) 0%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 35%), transparent) 24%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 100%), transparent) 50%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 100%), transparent) 100%); }
+  .hero.room .art { position: absolute; left: 0; right: 0; top: var(--art-top); margin-inline: auto; width: min(80%, 560px); }
+  .hero.room .photo-tools { position: absolute; left: var(--pad); bottom: 12px; margin: 0; z-index: 3; }
 }
 
 /* small tablets: the same picture, kept to a column in the middle so the thumb still overlaps the art */
@@ -92,11 +105,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .only-art .art { left: 50%; transform: translateX(-50%); }
   /* A room picture (wall art) replaces the wood panelling: it fills the hero, centred on the board, with the left side fading to dark under the art and the
      word by the shop's hero darkness. The art, word and tab stay in front of it. */
-  .hero.room .bg, .hero.room .shade, .hero.room .vignette { display: none; }
-  .hero.room .photo { top: 0; right: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; z-index: 0; -webkit-mask-image: none; mask-image: none; }
-  .hero.room .roomfade { display: block; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to right, color-mix(in srgb, var(--bg) calc(var(--dark) * 100%), transparent) 0%, color-mix(in srgb, var(--bg) calc(var(--dark) * 85%), transparent) 35%, transparent 70%); }
-  .hero.room .fadeout, .hero.room .ghost { z-index: 1; }
-  .hero.room .art { z-index: 2; }
+  .hero.room .roomfade { background: linear-gradient(to right, color-mix(in srgb, var(--bg) calc(var(--dark) * 100%), transparent) 0%, color-mix(in srgb, var(--bg) calc(var(--dark) * 85%), transparent) 35%, transparent 70%); }
 }
 
 /* buy bar */

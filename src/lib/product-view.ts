@@ -51,11 +51,12 @@ export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model:
 
 // How a picture sits in the hero frame: the fade as a number from 0 to 1 and whether the whole picture shows. Anything missing or out of range
 // gets the look every picture had before this setting existed.
-// A room picture (wall art) also says where the board is, as a percentage across and down, which is where the picture is centred when it is cropped.
-export function pictureLook(p: Pick<Picture, 'fade' | 'whole' | 'room' | 'focus_x' | 'focus_y'> | undefined): { fade: number, whole: boolean, room: boolean, focusX: number, focusY: number } {
+// A room picture (wall art) also says where the board is, as a percentage across and down, which is where the picture is centred when it is cropped, and how
+// dark to make it on a phone (0 to 1) where the art sits on top of it. A room that says nothing gets 0.55.
+export function pictureLook(p: Pick<Picture, 'fade' | 'whole' | 'room' | 'focus_x' | 'focus_y' | 'dim'> | undefined): { fade: number, whole: boolean, room: boolean, focusX: number, focusY: number, dim: number } {
   const f = p?.fade
   const at = (v: number | undefined): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? v : 50)
-  return { fade: typeof f === 'number' && Number.isFinite(f) && f >= 0 && f <= 100 ? f / 100 : 1, whole: p?.whole === true, room: p?.room === true, focusX: at(p?.focus_x), focusY: at(p?.focus_y) }
+  return { fade: typeof f === 'number' && Number.isFinite(f) && f >= 0 && f <= 100 ? f / 100 : 1, whole: p?.whole === true, room: p?.room === true, focusX: at(p?.focus_x), focusY: at(p?.focus_y), dim: typeof p?.dim === 'number' && Number.isFinite(p.dim) && p.dim >= 0 && p.dim <= 100 ? p.dim / 100 : 0.55 }
 }
 
 // The colour a product opens on: black when it has it, otherwise the first colour that has something to buy.

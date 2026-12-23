@@ -50,7 +50,7 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
 ---
 {page && shown && price ? (
   <Base title={`${page.title} | Forty&Deuce`} description={desc} image={page.cover_url} markets={page.markets} market={market} storefront={page.storefront} preview={preview} overlay>
-    <div class:list={['hero', { 'only-art': pics.length === 0, room: look.room }]} data-hero>
+    <div class:list={['hero', { 'only-art': pics.length === 0, room: look.room }]} style={`--dim:${look.dim}`} data-hero>
       {bg && <img class="bg" src={bg} alt="" fetchpriority="high" />}
       <div class="shade" style={`opacity:${page.storefront.hero_darkness / 100}`}></div>
       <div class="vignette"></div>

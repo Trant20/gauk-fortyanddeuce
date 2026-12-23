@@ -35,6 +35,7 @@ function parallax(): void {
 }
 
 // On phones the scene is a thumb over the art's corner. Tapping the thumb (or Enter on it) swaps the two. Desktop keeps its side by side layout.
+// A room (wall art) is not a thumb: on every screen it is the hero's background, with the art on top, so there is nothing to swap.
 function heroSwap(): void {
   const hero = document.querySelector<HTMLElement>('[data-hero]')
   const art = hero?.querySelector<HTMLElement>('.art')
@@ -44,13 +45,14 @@ function heroSwap(): void {
   const thumb = (): HTMLElement => (hero.classList.contains('swap') ? art : photo)
   const sync = (): void => {
     for (const el of [art, photo]) { el.removeAttribute('role'); el.removeAttribute('tabindex'); el.removeAttribute('aria-label') }
-    if (!phone.matches) return
+    if (hero.classList.contains('room') && hero.classList.contains('swap')) hero.classList.remove('swap')
+    if (!phone.matches || hero.classList.contains('room')) return
     const t = thumb()
     t.setAttribute('role', 'button'); t.tabIndex = 0
     t.setAttribute('aria-label', t === photo ? 'Show the scene larger' : 'Show the art larger')
   }
   const flip = (): void => {
-    if (!phone.matches) return
+    if (!phone.matches || hero.classList.contains('room')) return
     const change = (): void => { hero.classList.toggle('swap'); sync() }
     const start = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition
     if (start && !matchMedia('(prefers-reduced-motion: reduce)').matches) start.call(document, change); else change()
@@ -62,6 +64,7 @@ function heroSwap(): void {
   // On a phone the scene starts as the small picture beside the art. Choosing On him or On her brings it up large, as tapping it does.
   document.querySelectorAll<HTMLElement>('[data-model]').forEach(b => b.addEventListener('click', () => { if (thumb() === photo) flip() }))
   phone.addEventListener('change', () => { if (!phone.matches) hero.classList.remove('swap'); sync() })
+  new MutationObserver(sync).observe(hero, { attributes: true, attributeFilter: ['class'] })   // the picture shown changes whether the hero is a room
   sync()
 }
 
@@ -93,19 +96,22 @@ function product(): void {
   const options = $('[data-options]')
   let visible = 0
 
-  // Crops a picture that fills its frame so that its focus (where the board is, in percent) sits in the middle of the frame. A plain object-position percentage cannot:
-  // it lines that point of the picture up with the same point of the frame, which is only the middle for 50. With the picture's size and the frame's it is exact.
+  // Crops a picture that fills its frame so that its focus (where the board is, in percent) sits where the frame's --aim-x and --aim-y say, as a fraction across and
+  // down the frame (the middle when they are not set). A plain object-position percentage cannot: it lines that point of the picture up with the same point of the
+  // frame, which is only the middle for 50. With the picture's size and the frame's it is exact.
   function aim(): void {
     const img = layers[visible]
     const fx = Number(frame?.dataset.fx), fy = Number(frame?.dataset.fy)
     if (!frame || !img.naturalWidth || !frame.clientWidth || !frame.clientHeight || Number.isNaN(fx) || Number.isNaN(fy)) return
     const scale = Math.max(frame.clientWidth / img.naturalWidth, frame.clientHeight / img.naturalHeight)
-    const at = (box: number, full: number, focus: number): number => {
+    const css = getComputedStyle(frame)
+    const aimed = (name: string): number => { const v = parseFloat(css.getPropertyValue(name)); return Number.isFinite(v) ? v : 0.5 }
+    const at = (box: number, full: number, focus: number, target: number): number => {
       const shown = full * scale
-      return shown <= box ? 50 : Math.min(100, Math.max(0, (((focus / 100) * shown - box / 2) / (shown - box)) * 100))
+      return shown <= box ? 50 : Math.min(100, Math.max(0, (((focus / 100) * shown - target * box) / (shown - box)) * 100))
     }
-    frame.style.setProperty('--fx', `${at(frame.clientWidth, img.naturalWidth, fx)}%`)
-    frame.style.setProperty('--fy', `${at(frame.clientHeight, img.naturalHeight, fy)}%`)
+    frame.style.setProperty('--fx', `${at(frame.clientWidth, img.naturalWidth, fx, aimed('--aim-x'))}%`)
+    frame.style.setProperty('--fy', `${at(frame.clientHeight, img.naturalHeight, fy, aimed('--aim-y'))}%`)
   }
   if (frame) new ResizeObserver(aim).observe(frame)   // the frame changes size with the screen, and when the art and the picture swap places on a phone
   layers.forEach(l => l.addEventListener('load', () => { if (l === layers[visible]) aim() }))
@@ -122,7 +128,8 @@ function product(): void {
       frame.style.setProperty('--fade', String(look.fade)); frame.classList.toggle('whole', look.whole)
       // A room (wall art) is cropped on the board, and on a wide screen it becomes the hero's background.
       frame.dataset.fx = String(look.focusX); frame.dataset.fy = String(look.focusY)
-      $('[data-hero]')?.classList.toggle('room', look.room)
+      const hero = $('[data-hero]')
+      hero?.classList.toggle('room', look.room); hero?.style.setProperty('--dim', String(look.dim))
     }
     const current = layers[visible]
     if (current.getAttribute('src') !== pic.url) {
