@@ -4,7 +4,7 @@ import ProductCard from '../../components/ProductCard.astro'
 import { CatalogueDown, getPage, type Page } from '../../lib/catalogue'
 import { BUYING_OPEN, swatchFill } from '../../lib/config'
 import type { Market } from '../../lib/markets'
-import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, variantsFor } from '../../lib/product-view'
+import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, soldIn, startSize, variantsFor } from '../../lib/product-view'
 import { marketFor } from '../../lib/request-market'
 import '../../styles/product.css'
 
@@ -30,21 +30,24 @@ const asked = Astro.url.searchParams.get('colour')
 const arts = page?.arts ?? []
 const askedArt = Astro.url.searchParams.get('art')
 const artKey: string | null = arts.length > 1 ? (arts.find(a => a.key === askedArt) ?? arts[0]).key : null
-const live = page ? variantsFor(page.variants, artKey) : []
+const ofArt = page ? variantsFor(page.variants, artKey) : []
+const live = shown ? soldIn(ofArt, shown) : ofArt
 const colour = page ? (live.some(v => v.colour === asked) ? (asked as string) : firstColour({ colours: page.colours, variants: live })) : ''
 const liveColours = page ? page.colours.filter(c => live.some(v => v.colour === c.key)) : []
 const bothModels = page ? hasBothModels(page.pictures) : false
 const model = bothModels ? 'him' as const : null
 const pics = page ? picturesFor(page, colour, model, artKey) : []
 const look = pictureLook(pics[0])
-const price = page && shown ? priceView(live, page.markets, colour, null, shown) : null
+const size = page && shown ? startSize(page.sizes, live, colour, shown) : null
+const offered = page && shown ? page.sizes.filter(s => hasSize(live, colour, s, shown)) : []
+const price = page && shown ? priceView(live, page.markets, colour, size, shown) : null
 const colourLabel = page?.colours.find(c => c.key === colour)?.label ?? ''
 const data = page && shown ? { title: page.title, markets: page.markets, colours: page.colours, sizes: page.sizes, variants: page.variants, pictures: page.pictures, arts: artKey ? arts : [], art: artKey, colour, model, market: shown, buying: BUYING_OPEN && !preview, preview } : null
 const json = data ? JSON.stringify(data).replace(/</g, '\\u003c') : ''
 const art = (artKey ? arts.find(a => a.key === artKey)?.art : null) ?? page?.art ?? null
 const cmRows = page?.size_guide?.measurements ?? []
 const bg = page ? (page.hero_bg_url ?? page.storefront.hero_url) : null
-const buyLabel = preview ? 'PREVIEW ONLY' : BUYING_OPEN ? 'PICK YOUR SIZE' : 'OPENING SOON'
+const buyLabel = preview ? 'PREVIEW ONLY' : BUYING_OPEN ? (size ? 'ADD TO CART' : 'PICK YOUR SIZE') : 'OPENING SOON'
 const desc = page ? (page.headline ?? `${page.title}, printed to order.`) : ''
 const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Shop', item: `${Astro.url.origin}/` }, { '@type': 'ListItem', position: 2, name: page.title }] }).replace(/</g, '\\u003c') : ''
 ---
@@ -134,9 +137,9 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
           ))}
           <span class="colour-name" data-colour-name>{colourLabel}</span>
         </div>}
-        <div class="row">
+        <div class="row" data-size-row hidden={offered.length === 0}>
           <span class="label">Size</span>
-          {page.sizes.map(s => <button type="button" class="size" data-size={s} aria-pressed="false" disabled={!hasSize(live, colour, s, shown)}>{s}</button>)}
+          {page.sizes.map(s => <button type="button" class="size" data-size={s} aria-pressed={s === size ? 'true' : 'false'} hidden={!offered.includes(s)}>{s}</button>)}
           {cmRows.length > 0 && <a class="guide-link" href="#sizes">Size guide</a>}
         </div>
       </div>
@@ -172,12 +175,12 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
           </div>
           <div class="scroll">
             <table>
-              <thead><tr><th scope="col">Measurement</th>{page.sizes.map(s => <th scope="col">{s}</th>)}</tr></thead>
+              <thead><tr><th scope="col">Measurement</th>{page.sizes.map(s => <th scope="col" data-size-col={s} hidden={!offered.includes(s)}>{s}</th>)}</tr></thead>
               <tbody>
                 {cmRows.map(r => (
                   <tr>
                     <th scope="row">{r.label}{r.note && <small>{r.note}</small>}</th>
-                    {page.sizes.map(s => { const v = r.values[s]; return <td data-cm={v ?? undefined}>{v ?? ''}</td> })}
+                    {page.sizes.map(s => { const v = r.values[s]; return <td data-cm={v ?? undefined} data-size-col={s} hidden={!offered.includes(s)}>{v ?? ''}</td> })}
                   </tr>
                 ))}
               </tbody>

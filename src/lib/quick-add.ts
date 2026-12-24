@@ -23,10 +23,11 @@ export function offered(o: Options, market: Market): { colours: Colour[], sizes:
   return { colours: o.colours.filter(c => vs.some(v => v.colour === c.key)), sizes: o.sizes.filter(s => vs.some(v => v.size === s)) }
 }
 
-// Whether the shopper has anything to choose. When not, the one variant is added straight away.
+// Whether the shopper has anything to choose. When not, the one variant is added straight away. A product that comes in sizes always asks, even when only one of them
+// can be had in this market, so a size never goes in the cart without being seen.
 export function needsChoice(o: Options, market: Market): boolean {
   const x = offered(o, market)
-  return x.colours.length > 1 || x.sizes.length > 1
+  return x.colours.length > 1 || o.sizes.length > 1
 }
 
 export function onlyVariant(o: Options, market: Market): string | null {
@@ -36,11 +37,11 @@ export function onlyVariant(o: Options, market: Market): string | null {
 
 export const sizeAvailable = (o: Options, market: Market, colour: string, size: string): boolean => priced(o, market).some(v => v.colour === colour && v.size === size)
 
-// Where the panel opens: black when it is there, otherwise the first colour. The size is filled in only when there is just one, so a shopper picks their own.
+// Where the panel opens: black when it is there, otherwise the first colour. The size is filled in only for a product made in one size, so a shopper picks their own.
 export function startChoice(o: Options, market: Market): Choice {
   const x = offered(o, market)
   const colour = (x.colours.find(c => c.key.toLowerCase() === 'black') ?? x.colours[0])?.key ?? ''
-  return { colour, size: x.sizes.length === 1 ? x.sizes[0] : null }
+  return { colour, size: o.sizes.length === 1 ? x.sizes[0] ?? null : null }
 }
 
 export function landing(o: Options, market: Market, currency: string, c: Choice): { variantId: string | null, text: string } {

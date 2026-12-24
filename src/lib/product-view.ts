@@ -37,6 +37,18 @@ export const variantsFor = (variants: Variant[], art: string | null): Variant[] 
 export const hasSize = (variants: Variant[], colour: string, size: string, market: Market): boolean =>
   variants.some(v => v.colour === colour && v.size === size && v.prices[market])
 
+// What can be bought in this market. The page only offers these, so nothing is shown that cannot be chosen. A product not sold in the market at all keeps
+// everything, and the page says so.
+export function soldIn(variants: Variant[], market: Market): Variant[] {
+  const here = variants.filter(v => v.prices[market])
+  return here.length > 0 ? here : variants
+}
+
+// The size a page starts on: a product made in one size has nothing to pick, so it is already chosen. A product with sizes always asks, even when only one of them
+// can be had here, so nobody buys a size without seeing it.
+export const startSize = (sizes: string[], variants: Variant[], colour: string, market: Market): string | null =>
+  sizes.length === 1 && hasSize(variants, colour, sizes[0], market) ? sizes[0] : null
+
 export const hasBothModels = (pictures: Picture[]): boolean => pictures.some(p => p.model === 'him') && pictures.some(p => p.model === 'her')
 
 // The pictures to show for a colour (and, when the product has both, for him or for her), best first.

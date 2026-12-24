@@ -119,17 +119,17 @@ function start(q: Quick): void {
       colourRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.colour === c.colour)))
       sizeRow.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
         const sz = b.dataset.size ?? ''
-        b.disabled = !sizeAvailable(o, market, c.colour, sz)
+        b.hidden = !sizeAvailable(o, market, c.colour, sz)
         b.setAttribute('aria-pressed', String(sz === c.size))
       })
       if (c.size !== null && !sizeAvailable(o, market, c.colour, c.size)) c.size = null
       const view = landing(o, market, currency(), c)
-      const waiting = c.size === null && x.sizes.length > 1
+      const waiting = c.size === null && o.sizes.length > 1
       if (fromEl) { fromEl.textContent = view.text; fromEl.classList.toggle('is-set', !waiting) } else { price.textContent = view.text; price.classList.toggle('is-wait', waiting) }
-      go.textContent = c.size === null && x.sizes.length > 1 ? 'PICK YOUR SIZE' : 'ADD TO CART'
+      go.textContent = c.size === null && o.sizes.length > 1 ? 'PICK YOUR SIZE' : 'ADD TO CART'
     }
     if (x.colours.length > 1) for (const k of x.colours) { const b = chip(k.label); b.dataset.colour = k.key; b.addEventListener('click', () => { c.colour = k.key; render() }); colourRow.append(b) }
-    if (x.sizes.length > 1) for (const z of x.sizes) { const b = chip(z); b.dataset.size = z; b.addEventListener('click', () => { c.size = z; render() }); sizeRow.append(b) }
+    if (o.sizes.length > 1) for (const z of x.sizes) { const b = chip(z); b.dataset.size = z; b.addEventListener('click', () => { c.size = z; render() }); sizeRow.append(b) }
     go.addEventListener('click', () => {
       const id = landing(o, market, currency(), c).variantId
       if (!id) { sizeRow.classList.add('nudge'); window.setTimeout(() => sizeRow.classList.remove('nudge'), 600); return }
@@ -138,7 +138,7 @@ function start(q: Quick): void {
     const foot = document.createElement('div'); foot.className = 'sheet-foot'; foot.append(...(card ? [go] : [price, go]))
     el.append(closeBtn)
     if (x.colours.length > 1) el.append(colourRow)
-    if (x.sizes.length > 1) el.append(sizeRow)
+    if (o.sizes.length > 1) el.append(sizeRow)
     el.append(foot)
     s.append(el)
     sheet = el

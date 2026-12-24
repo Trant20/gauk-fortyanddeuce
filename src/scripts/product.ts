@@ -1,7 +1,7 @@
 import { cmToInches } from '../lib/format'
 import type { ArtChoice, Colour, MarketInfo, Model, Picture, Variant } from '../lib/catalogue'
 import { MARKET_LABEL, type Market } from '../lib/markets'
-import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, variantsFor } from '../lib/product-view'
+import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, soldIn, startSize, variantsFor } from '../lib/product-view'
 import { lightbox, type Slide } from './lightbox'
 
 // The product page in the browser: colour, size, him or her, the photo, the price for the shopper's market, and the art drawn on a canvas.
@@ -85,8 +85,8 @@ function product(): void {
   if (!raw?.textContent) return
   const data = JSON.parse(raw.textContent) as Data
   const state = { colour: data.colour, art: data.art ?? null, size: null as string | null, model: data.model, market: data.market, idx: 0 }
-  // Only the variants of the chosen art colour can be bought; a product with one artwork has them all.
-  const live = (): Variant[] => variantsFor(data.variants, state.art)
+  // Only the variants of the chosen art colour that are sold in the shopper's market can be bought; a product with one artwork has them all.
+  const live = (): Variant[] => soldIn(variantsFor(data.variants, state.art), state.market)
   const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
   const all = <T extends HTMLElement>(sel: string) => Array.from(document.querySelectorAll<T>(sel))
   const layers = all<HTMLImageElement>('[data-layer]').sort((a, b) => Number(a.dataset.layer) - Number(b.dataset.layer))
@@ -158,14 +158,18 @@ function product(): void {
     all('[data-colour]').forEach(b => { b.hidden = !vs.some(v => v.colour === b.dataset.colour) })
     const row = $('[data-colour-row]'); if (row) row.hidden = all('[data-colour]').filter(b => !b.hidden).length < 2
     if (state.size && !hasSize(vs, state.colour, state.size, state.market)) state.size = null
+    state.size ??= startSize(data.sizes, vs, state.colour, state.market)
     all('[data-colour]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.colour === state.colour)))
     const label = data.colours.find(c => c.key === state.colour)?.label ?? ''
     const name = $('[data-colour-name]'); if (name) name.textContent = label
     all<HTMLButtonElement>('[data-size]').forEach((b) => {
       const s = b.dataset.size ?? ''
-      b.disabled = !hasSize(vs, state.colour, s, state.market)
+      b.hidden = !hasSize(vs, state.colour, s, state.market)
       b.setAttribute('aria-pressed', String(s === state.size))
     })
+    // The size guide shows the same sizes as the buttons.
+    all('[data-size-col]').forEach((cell) => { cell.hidden = !hasSize(vs, state.colour, cell.dataset.sizeCol ?? '', state.market) })
+    const sizeRow = $('[data-size-row]'); if (sizeRow) sizeRow.hidden = all('[data-size]').every(b => b.hidden)
     const view = priceView(vs, data.markets, state.colour, state.size, state.market)
     const price = $('[data-price]'), cur = $('[data-currency]'), ship = $('[data-ship]'), note = $('[data-note]')
     if (price) price.textContent = view.available ? view.text : 'Not available'
@@ -174,7 +178,7 @@ function product(): void {
     options?.classList.remove('nudge')
     if (buy && data.buying) {
       buy.disabled = !view.available
-      buy.textContent = state.size ? 'ADD TO CART' : 'PICK YOUR SIZE'
+      buy.textContent = !view.available ? 'NOT AVAILABLE' : state.size ? 'ADD TO CART' : 'PICK YOUR SIZE'
       if (note) note.textContent = 'Card, Apple Pay or Google Pay. No account.'
     }
     all('[data-model]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === state.model)))

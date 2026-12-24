@@ -106,7 +106,7 @@
 @keyframes nudge { 50% { transform: translateX(3px); } }
 .sheet-row .chip { min-width: 40px; min-height: 36px; padding: 0 10px; background: none; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--text); font-size: var(--text-sm); font-weight: 600; }
 .sheet-row .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.sheet-row .chip:disabled { color: var(--line-3); text-decoration: line-through; }
+.sheet-row .chip[hidden] { display: none; }
 .sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sheet-price { display: flex; align-items: center; min-height: var(--tap); color: var(--accent); font-size: var(--text-xl); font-weight: 800; }
 .sheet-price.is-wait { color: var(--muted); }

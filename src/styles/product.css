@@ -118,7 +118,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .priceline .rest { color: var(--muted); }
 .options { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 .options .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.options .label { width: 64px; font-size: var(--text-md); color: var(--muted); }
+.options .label { width: 80px; font-size: var(--text-md); color: var(--muted); }
 .swatch { width: var(--tap); height: var(--tap); border-radius: 50%; border: 1px solid var(--line-3); padding: 0; }
 .swatch[hidden], .options .row[hidden] { display: none; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bar), 0 0 0 5px var(--accent); }
@@ -126,8 +126,8 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .size, .mat { min-width: 52px; min-height: var(--tap); padding: 0 10px; border-radius: var(--radius); font-size: var(--text-lg); font-weight: 600; background: transparent; color: var(--text); border: 1px solid var(--line-3); }
 .mat { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .size[aria-pressed="true"], .mat[aria-current="true"], .mat[aria-pressed="true"] { background: var(--text); color: var(--accent-ink); border-color: var(--text); }
-.size:disabled { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
-.options.nudge .size:not(:disabled) { border-color: var(--accent); }
+.size[hidden], .guide [data-size-col][hidden] { display: none; }
+.options.nudge .size { border-color: var(--accent); }
 .guide-link { font-size: 15px; color: var(--muted); text-decoration: underline; margin-left: 6px; }
 .buy { flex: 0 0 auto; min-width: 240px; }
 .buy button { width: 100%; min-height: 60px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: .06em; padding: 0 32px; }
