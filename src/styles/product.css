@@ -84,7 +84,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .hero.room { display: block; height: clamp(560px, 150vw, 860px); padding: 0; }
   .hero.room .photo { --aim-y: .3; }
   .hero.room .roomfade { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 35%), transparent) 0%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 35%), transparent) 24%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 100%), transparent) 50%, color-mix(in srgb, var(--bg) calc(var(--dim, .55) * 100%), transparent) 100%); }
-  .hero.room .art { position: absolute; left: 0; right: 0; top: var(--art-top, 50%); margin-inline: auto; width: min(var(--art-w, 80%), 560px); }
+  .hero.room .art { --w: min(var(--art-w, 80%), 560px); position: absolute; left: calc(var(--art-x, 50%) - var(--w) / 2); right: auto; top: var(--art-top, 50%); margin: 0; width: var(--w); }
   .hero.room .photo-tools { position: absolute; left: var(--pad); bottom: 12px; margin: 0; z-index: 3; }
 }
 

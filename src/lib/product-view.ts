@@ -52,13 +52,13 @@ export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model:
 // How a picture sits in the hero frame: the fade as a number from 0 to 1 and whether the whole picture shows. Anything missing or out of range
 // gets the look every picture had before this setting existed.
 // A room picture (wall art) also says where the board is, as a percentage across and down, which is where the picture is centred when it is cropped, and how
-// dark to make it on a phone (0 to 1) where the art sits on top of it, and where the art goes there (how far down the hero, and how wide, in percent). A room that
-// says nothing gets 0.55, 50 and 80.
-export function pictureLook(p: Pick<Picture, 'fade' | 'whole' | 'room' | 'focus_x' | 'focus_y' | 'dim' | 'art_top' | 'art_size'> | undefined): { fade: number, whole: boolean, room: boolean, focusX: number, focusY: number, dim: number, artTop: number, artSize: number } {
+// dark to make it on a phone (0 to 1) where the art sits on top of it, and where the art goes there, in percent (its middle across the hero, how far
+// down the hero it starts, and how wide it is), placed by hand in GMC. The ranges are GMC's (lib/shop-phone-hero.ts). A room that says nothing gets 0.55, 50, 50 and 80.
+export function pictureLook(p: Pick<Picture, 'fade' | 'whole' | 'room' | 'focus_x' | 'focus_y' | 'dim' | 'art_x' | 'art_top' | 'art_size'> | undefined): { fade: number, whole: boolean, room: boolean, focusX: number, focusY: number, dim: number, artX: number, artTop: number, artSize: number } {
   const f = p?.fade
   const within = (v: number | undefined, lo: number, hi: number, otherwise: number): number => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : otherwise)
   const at = (v: number | undefined): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? v : 50)
-  return { fade: typeof f === 'number' && Number.isFinite(f) && f >= 0 && f <= 100 ? f / 100 : 1, whole: p?.whole === true, room: p?.room === true, focusX: at(p?.focus_x), focusY: at(p?.focus_y), dim: typeof p?.dim === 'number' && Number.isFinite(p.dim) && p.dim >= 0 && p.dim <= 100 ? p.dim / 100 : 0.55, artTop: within(p?.art_top, 20, 80, 50), artSize: within(p?.art_size, 40, 100, 80) }
+  return { fade: typeof f === 'number' && Number.isFinite(f) && f >= 0 && f <= 100 ? f / 100 : 1, whole: p?.whole === true, room: p?.room === true, focusX: at(p?.focus_x), focusY: at(p?.focus_y), dim: typeof p?.dim === 'number' && Number.isFinite(p.dim) && p.dim >= 0 && p.dim <= 100 ? p.dim / 100 : 0.55, artX: within(p?.art_x, 0, 100, 50), artTop: within(p?.art_top, -20, 95, 50), artSize: within(p?.art_size, 20, 120, 80) }
 }
 
 // The colour a product opens on: black when it has it, otherwise the first colour that has something to buy.

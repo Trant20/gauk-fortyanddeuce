@@ -129,7 +129,7 @@ function product(): void {
       // A room (wall art) is cropped on the board, and on a wide screen it becomes the hero's background.
       frame.dataset.fx = String(look.focusX); frame.dataset.fy = String(look.focusY)
       const hero = $('[data-hero]')
-      hero?.classList.toggle('room', look.room); hero?.style.setProperty('--dim', String(look.dim)); hero?.style.setProperty('--art-top', `${look.artTop}%`); hero?.style.setProperty('--art-w', `${look.artSize}%`)
+      hero?.classList.toggle('room', look.room); hero?.style.setProperty('--dim', String(look.dim)); hero?.style.setProperty('--art-x', `${look.artX}%`); hero?.style.setProperty('--art-top', `${look.artTop}%`); hero?.style.setProperty('--art-w', `${look.artSize}%`)
     }
     const current = layers[visible]
     if (current.getAttribute('src') !== pic.url) {
