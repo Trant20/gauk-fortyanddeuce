@@ -1,7 +1,7 @@
 import { cmToInches } from '../lib/format'
-import type { ArtChoice, Colour, MarketInfo, Model, Picture, Variant } from '../lib/catalogue'
+import type { ArtChoice, Colour, MarketInfo, Model, Picture, Shape, ShapeChoice, Variant } from '../lib/catalogue'
 import { MARKET_LABEL, type Market } from '../lib/markets'
-import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, soldIn, startSize, variantsFor } from '../lib/product-view'
+import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, shapeShown, shapesOffered, soldIn, startSize, variantsFor } from '../lib/product-view'
 import { lightbox, type Slide } from './lightbox'
 
 // The product page in the browser: colour, size, him or her, the photo, the price for the shopper's market, and the art drawn on a canvas.
@@ -9,6 +9,7 @@ import { lightbox, type Slide } from './lightbox'
 interface Data {
   title: string, markets: MarketInfo[], colours: Colour[], sizes: string[], variants: Variant[], pictures: Picture[]
   arts?: ArtChoice[], art?: string | null
+  shapes?: ShapeChoice[], shape?: Shape | null
   colour: string, model: Model | null, market: Market, buying: boolean, preview: boolean
 }
 
@@ -84,9 +85,9 @@ function product(): void {
   const raw = document.getElementById('product-data')
   if (!raw?.textContent) return
   const data = JSON.parse(raw.textContent) as Data
-  const state = { colour: data.colour, art: data.art ?? null, size: null as string | null, model: data.model, market: data.market, idx: 0 }
-  // Only the variants of the chosen art colour that are sold in the shopper's market can be bought; a product with one artwork has them all.
-  const live = (): Variant[] => soldIn(variantsFor(data.variants, state.art), state.market)
+  const state = { colour: data.colour, art: data.art ?? null, shape: data.shape ?? null, size: null as string | null, model: data.model, market: data.market, idx: 0 }
+  // Only the variants of the chosen art colour and shape that are sold in the shopper's market can be bought; a product with one artwork has them all.
+  const live = (): Variant[] => soldIn(variantsFor(data.variants, state.art, state.shape), state.market)
   const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
   const all = <T extends HTMLElement>(sel: string) => Array.from(document.querySelectorAll<T>(sel))
   const layers = all<HTMLImageElement>('[data-layer]').sort((a, b) => Number(a.dataset.layer) - Number(b.dataset.layer))
@@ -118,7 +119,7 @@ function product(): void {
   aim()
 
   function showPicture(): void {
-    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art)
+    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art, state.shape)
     state.idx = Math.min(state.idx, Math.max(0, pics.length - 1))
     const pic = pics[state.idx]
     if (!pic || layers.length < 2) return
@@ -151,6 +152,12 @@ function product(): void {
   }
 
   function render(): void {
+    // A shape that is not sold in this market, or not made in the chosen art colour, is hidden, and the page moves to one that is.
+    const shapes = shapesOffered(data.shapes ?? [], data.variants, state.art, state.market)
+    const shape = shapeShown(shapes, state.shape)
+    if (shape !== state.shape) { state.shape = shape; state.idx = 0 }
+    all('[data-shape]').forEach((b) => { b.hidden = !shapes.some(s => s.key === b.dataset.shape); b.setAttribute('aria-pressed', String(b.dataset.shape === state.shape)) })
+    const shapeRow = $('[data-shape-row]'); if (shapeRow) shapeRow.hidden = shapes.length < 2
     const vs = live()
     // A colour the chosen art colour is not sold on is hidden, and the page moves to one it is sold on (black art leads to a white garment).
     if (!vs.some(v => v.colour === state.colour)) state.colour = firstColour({ colours: data.colours, variants: vs })
@@ -190,7 +197,7 @@ function product(): void {
   const viewer = expand ? lightbox() : null
   if (expand && !viewer) expand.remove()
   expand?.addEventListener('click', () => {
-    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art)
+    const pics = picturesFor({ pictures: data.pictures }, state.colour, state.model, state.art, state.shape)
     const slides: Slide[] = pics.map(p => ({ url: p.url, alt: p.alt }))
     const art = document.querySelector<HTMLCanvasElement>('canvas[data-art]')
     if (art?.dataset.art) slides.push({ url: art.dataset.art, alt: art.getAttribute('aria-label') ?? data.title, art: true, onLight: art.parentElement?.classList.contains('make-white') === true })
@@ -216,6 +223,12 @@ function product(): void {
   all('[data-art]').forEach(b => b.addEventListener('click', () => {
     state.art = b.dataset.art ?? state.art; state.idx = 0; render(); showArt()
     const u = new URL(location.href); if (state.art) u.searchParams.set('art', state.art); history.replaceState(null, '', u)
+  }))
+  // A shape has its own sizes, so the size is chosen again. The address keeps the shape, so a shared link opens on it.
+  all('[data-shape]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.shape === state.shape) return
+    state.shape = (b.dataset.shape as Shape) ?? state.shape; state.size = null; state.idx = 0; render()
+    const u = new URL(location.href); if (state.shape) u.searchParams.set('shape', state.shape); history.replaceState(null, '', u)
   }))
   all('[data-colour]').forEach(b => b.addEventListener('click', () => { state.colour = b.dataset.colour ?? state.colour; state.idx = 0; render() }))
   all('[data-size]').forEach(b => b.addEventListener('click', () => { state.size = b.dataset.size ?? null; render() }))

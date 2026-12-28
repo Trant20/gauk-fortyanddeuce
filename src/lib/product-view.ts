@@ -1,5 +1,5 @@
 import type { Market } from './markets'
-import type { MarketInfo, Model, Page, Picture, Variant } from './catalogue'
+import type { MarketInfo, Model, Page, Picture, Shape, ShapeChoice, Variant } from './catalogue'
 import { deliveryText, money } from './format'
 
 // What a product page shows for a chosen colour, size and market. Used by the server for the first paint and by the browser when the
@@ -32,7 +32,20 @@ export function priceView(variants: Variant[], markets: MarketInfo[], colour: st
 }
 
 // A product that carries several art colours sends each variant with the key of its art colour. The page works on the variants of the chosen one.
-export const variantsFor = (variants: Variant[], art: string | null): Variant[] => (art === null ? variants : variants.filter(v => v.art === art))
+// A print sold in several shapes does the same with its shape.
+export const variantsFor = (variants: Variant[], art: string | null, shape: Shape | null = null): Variant[] =>
+  variants.filter(v => (art === null || v.art === art) && (shape === null || v.shape === shape))
+
+// The shapes that can be chosen: the ones sold in this market in the chosen art colour, or every shape it comes in when none is sold here.
+export function shapesOffered(shapes: ShapeChoice[], variants: Variant[], art: string | null, market: Market): ShapeChoice[] {
+  const made = variantsFor(variants, art)
+  const some = shapes.filter(s => made.some(v => v.shape === s.key))
+  const here = some.filter(s => made.some(v => v.shape === s.key && v.prices[market]))
+  return here.length > 0 ? here : some
+}
+
+// The shape a page shows: the one asked for when it can be chosen, otherwise the first that can. Null for a product that has no shapes.
+export const shapeShown = (offered: ShapeChoice[], asked: string | null | undefined): Shape | null => (offered.find(s => s.key === asked) ?? offered[0])?.key ?? null
 
 export const hasSize = (variants: Variant[], colour: string, size: string, market: Market): boolean =>
   variants.some(v => v.colour === colour && v.size === size && v.prices[market])
@@ -52,9 +65,10 @@ export const startSize = (sizes: string[], variants: Variant[], colour: string, 
 export const hasBothModels = (pictures: Picture[]): boolean => pictures.some(p => p.model === 'him') && pictures.some(p => p.model === 'her')
 
 // The pictures to show for a colour (and, when the product has both, for him or for her), best first.
-export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model: Model | null, art: string | null = null): Picture[] {
+export function picturesFor(page: Pick<Page, 'pictures'>, colour: string, model: Model | null, art: string | null = null, shape: Shape | null = null): Picture[] {
   // On a product with several art colours only the chosen art colour's pictures show, and pictures added by hand for all of them.
-  const mine = art === null ? page.pictures : page.pictures.filter(p => p.art == null || p.art === art)
+  const ofArt = art === null ? page.pictures : page.pictures.filter(p => p.art == null || p.art === art)
+  const mine = shape === null ? ofArt : ofArt.filter(p => p.shape === undefined || p.shape === shape)
   const inColour = mine.filter(p => p.colour === colour)
   const pool = inColour.length > 0 ? inColour : mine
   const worn = model ? pool.filter(p => p.model === model) : []

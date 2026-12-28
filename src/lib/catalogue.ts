@@ -6,15 +6,19 @@ import type { Market } from './markets'
 // Fields marked optional are not sent by older GMC versions, so the shop still works when they are missing.
 
 export type Model = 'him' | 'her'
+// A print sold in more than one shape (Wood Print) has one page. shape, on a picture or a variant, says which shape it is.
+export type Shape = 'landscape' | 'portrait' | 'square'
+// The shapes this artwork comes in, in the order they are offered, each with the address of its own product, which opens the same page on that shape.
+export interface ShapeChoice { key: Shape, label: string, slug: string }
 // fade (0 to 100) is how much the picture's edges melt into the page; whole says to show all of the picture instead of filling the frame.
 // Both are set per scene in GMC. A picture without them (an older answer) looks as it always did: full fade, fills the frame.
 // art, on a product that carries several art colours (one page for the same art in White, Black and Red), is the key of the art colour a picture shows; null shows for all.
 // room says the picture is a room with the product on its wall (a wall art scene): the hero draws it full width behind the art, centred on the board, which is
 // focus_x and focus_y percent across and down the picture. dim is how dark the room is made on a phone, 0 to 100, art_x where the art's middle is across the hero on a phone (percent), art_top how far down the hero the art starts on a phone (percent) and art_size how wide it is (percent).
-export interface Picture { url: string, alt: string, colour: string | null, model: Model | null, fade?: number, whole?: boolean, room?: boolean, focus_x?: number, focus_y?: number, dim?: number, art_x?: number, art_top?: number, art_size?: number, art?: string | null }
+export interface Picture { url: string, alt: string, colour: string | null, model: Model | null, fade?: number, whole?: boolean, room?: boolean, focus_x?: number, focus_y?: number, dim?: number, art_x?: number, art_top?: number, art_size?: number, art?: string | null, shape?: Shape }
 export interface VariantPrice { price_minor: number, delivery_min_days: number | null, delivery_max_days: number | null }
 // art is the key of the variant's art colour, only on a product that carries several.
-export interface Variant { id: string, size: string, colour: string, label: string, prices: Partial<Record<Market, VariantPrice>>, art?: string }
+export interface Variant { id: string, size: string, colour: string, label: string, prices: Partial<Record<Market, VariantPrice>>, art?: string, shape?: Shape }
 // hex is the colour's shade (#rrggbb) that paints its swatch. Older GMC answers do not send it.
 export interface Colour { key: string, label: string, dark: boolean, hex?: string | null }
 export interface MarketInfo { market: Market, currency: string }
@@ -22,13 +26,13 @@ export interface FromPrice { currency: string, price_minor: number }
 // art_key, type and places are optional: older GMC answers do not send them. Products sharing an art_key are the same art on different things.
 // What can be chosen on a product, sent with the product list so a tile can offer a quick add to cart.
 export interface Options { colours: Colour[], sizes: string[], variants: Variant[], pictures?: { url: string, colour: string | null, model: Model | null }[] }
-// grouped is set by the shop (never sent by GMC) on a card that stands for the same artwork on several types of one group, such as Wall art.
+// grouped is set by the shop (never sent by GMC) on a card that stands for the same artwork on several types of one group, such as the shapes of a wood print.
 // family is sent when the artwork is one colour of a family (Racing One Ball in White, Red and Black); the shop shows the family as one card for each type.
 export interface Family { key: string, label: string, colour: string }
 export interface Card { slug: string, title: string, cover_url: string | null, cover_at?: ThumbAt, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, grouped?: boolean, family?: Family }
-// group is sent for a type that is shown together with others of the same group (Canvas, Wood Print and Metallic Print are the Wall art group).
+// group is sent for a type that is one shape of a print sold on one page (the square, landscape and portrait wood prints are Wood Print).
 export interface ProductType { key: string, label: string, group?: { key: string, label: string } }
-// The same artwork on the other types of the page's group, including the page's own, in the order GMC sets. Older GMC answers do not send it.
+// The same artwork on the other kinds of thing in its range (the canvas and the alloy print of a wood print), including the page's own, in the order GMC sets. Older GMC answers do not send it.
 export interface Sibling { slug: string, type: string, label: string, from: Partial<Record<Market, FromPrice>> }
 // The same product in the other colours of the art's family, including the page's own, white first. Older GMC answers do not send it.
 export interface ArtColour { slug: string, colour: string, from: Partial<Record<Market, FromPrice>> }
@@ -69,6 +73,8 @@ export interface Page extends Card {
   size_guide: { measurements: Measurement[] } | null
   related: Card[]
   siblings?: Sibling[]
+  shapes?: ShapeChoice[]
+  shape?: Shape | null
   art_colours?: ArtColour[]
   arts?: ArtChoice[]
   markets: MarketInfo[]
@@ -78,9 +84,9 @@ export interface Listing { products: Card[], markets: MarketInfo[], storefront: 
 
 export class CatalogueDown extends Error {}
 
-// Some products are shown together as one card. Types in a group (Canvas, Wood Print, Metallic Print: Wall art) are one card for each artwork, and the colour versions
+// Some products are shown together as one card. Types in a group (the square, landscape and portrait wood prints: Wood Print) are one card for each artwork, and the colour versions
 // of one artwork (Racing One Ball in White, Red and Black) are one card for each type or group. The card is the first type's own, in the family's first colour (white, then
-// black, then red), with the lowest price of them all; its page offers the choices (see Page.siblings and Page.art_colours). A card with nothing to join keeps its plain
+// black, then red), with the lowest price of them all; its page offers the choices (see Page.shapes and Page.art_colours). A card with nothing to join keeps its plain
 // look. Every card of a family gets the family's own art_key and picture, so the art picker shows the family once. Pure.
 const COLOUR_ORDER = ['white', 'black', 'red']
 const colourRank = (c: string | undefined): number => { const i = COLOUR_ORDER.indexOf((c ?? '').trim().toLowerCase()); return i === -1 ? COLOUR_ORDER.length : i }
@@ -127,7 +133,8 @@ export function collapseGroups(l: Listing): Listing {
     if (s.group) {
       const word = types.find(t => t.key === lead.type)?.label ?? ''
       const trimmed = word !== '' && title.toLowerCase().endsWith(` ${word.toLowerCase()}`) ? title.slice(0, title.length - word.length - 1) : title
-      title = `${trimmed} ${s.group.label}`.trim()
+      // The artwork's name may already end in the group's (AC Cobra Wood Print).
+      title = trimmed.toLowerCase().endsWith(s.group.label.toLowerCase()) ? trimmed : `${trimmed} ${s.group.label}`.trim()
     }
     products.push({ ...base, title, from, places: [...new Set(all.flatMap(m => m.places ?? []))], grouped: true })
   }

@@ -27,8 +27,9 @@ interface Props {
   preview?: boolean
   previewNote?: string
   noindex?: boolean
+  canonical?: string | null   // the page's own address, when it can be reached at others too
 }
-const { title, description, image, overlay = false, markets = [], market = null, storefront = null, preview = false, previewNote = 'This product is not on sale yet', noindex = false } = Astro.props
+const { title, description, image, overlay = false, markets = [], market = null, storefront = null, preview = false, previewNote = 'This product is not on sale yet', noindex = false, canonical = null } = Astro.props
 const accent = storefront?.accent && /^#[0-9a-fA-F]{6}$/.test(storefront.accent) ? storefront.accent : null
 const indexable = env.INDEXABLE === 'true' && !preview && !noindex
 ---
@@ -39,6 +40,7 @@ const indexable = env.INDEXABLE === 'true' && !preview && !noindex
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {canonical && <link rel="canonical" href={new URL(canonical, Astro.url.origin).href} />}
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}

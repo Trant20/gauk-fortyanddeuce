@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
 import { getBlog } from '../lib/blog'
-import { CatalogueDown, getListing } from '../lib/catalogue'
+import { CatalogueDown, collapseGroups, getListing } from '../lib/catalogue'
 
 // Every page search engines should know: the shop, its products and the blog. Not there until the shop goes live (INDEXABLE in wrangler.jsonc).
 const escape = (t: string): string => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -11,7 +11,7 @@ export const GET: APIRoute = async ({ url }) => {
   try {
     const [listing, blog] = await Promise.all([getListing(), getBlog()])
     const pages: { path: string, changed?: string }[] = [
-      { path: '/' }, ...listing.products.map(p => ({ path: `/products/${p.slug}` })),
+      { path: '/' }, ...collapseGroups(listing).products.map(p => ({ path: `/products/${p.slug}` })),
       ...(blog.articles.length > 0 ? [{ path: '/blog' }] : []), ...blog.articles.map(a => ({ path: `/blog/${a.slug}`, changed: a.updated_at.slice(0, 10) })),
     ]
     const rows = pages.map(p => `<url><loc>${escape(url.origin + p.path)}</loc>${p.changed ? `<lastmod>${escape(p.changed)}</lastmod>` : ''}</url>`).join('\n')
