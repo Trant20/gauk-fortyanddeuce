@@ -136,10 +136,6 @@ html:has(.lightbox[open]) { overflow: hidden; }
 @media (max-width: 720px) { .buy { min-width: 0; width: 100%; } }
 
 /* facts, story, guide, more */
-.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; font-size: var(--text-sm); color: var(--muted); }
-.crumbs a { color: var(--muted); }
-.crumbs a:hover { color: var(--accent); }
-.crumbs [aria-current] { color: var(--text); }
 .story { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .story .inner { padding-top: 72px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 56px; }
 .story .facts { display: flex; flex-wrap: wrap; gap: 40px; }
@@ -154,11 +150,6 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .story .facts > div { flex: none; }
 }
 .story h2 { margin: 0 0 20px; font-family: var(--display); font-weight: 900; font-size: clamp(44px, 6vw, 80px); line-height: .95; }
-.prose { font-size: var(--text-xl); line-height: 1.6; color: var(--text); }
-.prose p { margin: 0 0 16px; }
-.prose ul, .prose ol { margin: 0 0 16px; padding-left: 1.2em; color: var(--muted); font-size: var(--text-lg); }
-.prose h2, .prose h3 { font-family: var(--display); font-weight: 800; margin: 24px 0 8px; font-size: 30px; }
-.prose a { color: var(--accent); text-decoration: underline; }
 .guide { padding-top: 72px; padding-bottom: 72px; }
 .guide .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 32px; }
 .guide .head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }

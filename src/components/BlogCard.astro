@@ -1,0 +1,15 @@
+---
+import type { BlogCard } from '../lib/blog'
+
+// One article in a list. lead is the big one at the top of the blog.
+interface Props { article: BlogCard, lead?: boolean }
+const { article, lead = false } = Astro.props
+const Title = lead ? 'h2' : 'h3'
+---
+<a class:list={['post', { lead }]} href={`/blog/${article.slug}`}>
+  <div class="post-pic">{article.image_url && <img src={article.image_url} alt="" width="1200" height="800" loading={lead ? undefined : 'lazy'} fetchpriority={lead ? 'high' : undefined} />}{!article.image_url && <span aria-hidden="true">Forty&amp;Deuce</span>}</div>
+  <div class="post-words">
+    <Title>{article.title}</Title>
+    {article.excerpt && <p>{article.excerpt}</p>}
+  </div>
+</a>

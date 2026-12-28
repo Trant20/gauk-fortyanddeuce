@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro'
+import BlogCard from '../../components/BlogCard.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import { getArticle, type BlogPage } from '../../lib/blog'
+import { CatalogueDown } from '../../lib/catalogue'
+import { marketFor } from '../../lib/request-market'
+import '../../styles/prose.css'
+import '../../styles/blog.css'
+
+const slug = Astro.params.slug ?? ''
+let found: { page: BlogPage, preview: boolean } | null = null
+let down = false
+try { found = await getArticle(slug, Astro.url.searchParams.get('preview')) } catch (e) { if (e instanceof CatalogueDown) down = true; else throw e }
+if (down) Astro.response.status = 503
+if (!down && !found) return Astro.rewrite('/404')
+if (found?.preview) Astro.response.headers.set('Cache-Control', 'private, no-store')
+
+const page = found?.page
+const preview = found?.preview ?? false
+const { market: guess } = marketFor(Astro)
+const market = page && guess && page.markets.some(m => m.market === guess) ? guess : null
+const shown = market ?? page?.markets[0]?.market ?? null
+const origin = Astro.url.origin
+const data = page ? JSON.stringify([
+  { '@context': 'https://schema.org', '@type': 'Article', headline: page.title, description: page.summary, ...(page.image_url ? { image: page.image_url } : {}), mainEntityOfPage: `${origin}/blog/${page.slug}`, author: { '@type': 'Organization', name: 'Forty&Deuce' }, publisher: { '@type': 'Organization', name: 'Forty&Deuce' } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Blog', item: `${origin}/blog` }, { '@type': 'ListItem', position: 2, name: page.title }] },
+]).replace(/</g, '\\u003c') : ''
+---
+{page ? (
+  <Base title={`${page.title} | Forty&Deuce`} description={page.summary} image={page.image_url} markets={page.markets} market={market} storefront={page.storefront} preview={preview} previewNote="This article is a draft" overlay={page.image_url !== null}>
+    <main>
+      <header class:list={['post-hero', { plain: page.image_url === null }]}>
+        {page.image_url && <img src={page.image_url} alt="" fetchpriority="high" />}
+        <div class="wrap">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a>{page.category && <><span aria-hidden="true">/</span><a href={`/blog?c=${page.category.slug}`}>{page.category.name}</a></>}</nav>
+          <h1>{page.title}</h1>
+        </div>
+      </header>
+      <article class="wrap post-body">
+        <div class="prose" set:html={page.body_html}></div>
+      </article>
+      {page.gallery.length > 0 && (
+        <section class="wrap post-gallery" aria-label="Pictures">
+          {page.gallery.map(g => <figure><img src={g.url} alt={g.caption} loading="lazy" />{g.caption && <figcaption>{g.caption}</figcaption>}</figure>)}
+        </section>
+      )}
+      {(page.products.length > 0 || page.see_all) && (
+        <section class="post-shop">
+          <div class="wrap">
+            <div class="post-shop-head">
+              <h2 class="page-title">Shop the art</h2>
+              {page.see_all && <a class="line" href={`/?f=${page.see_all.path}`}>See all {page.see_all.name}</a>}
+            </div>
+            {page.products.length > 0 && <div class="grid">{page.products.map(c => <ProductCard card={c} market={shown} />)}</div>}
+          </div>
+        </section>
+      )}
+      {page.more.length > 0 && (
+        <section class="wrap post-more">
+          <h2 class="page-title">More stories</h2>
+          <div class="posts">{page.more.map(a => <BlogCard article={a} />)}</div>
+        </section>
+      )}
+    </main>
+    <script type="application/ld+json" set:html={data}></script>
+  </Base>
+) : (
+  <Base title="Back in a minute | Forty&Deuce">
+    <main class="notice">
+      <h1>Back in a minute</h1>
+      <p class="muted">The shop is taking a short break. Please try again shortly.</p>
+    </main>
+  </Base>
+)}

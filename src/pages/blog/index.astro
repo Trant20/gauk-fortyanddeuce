@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro'
+import BlogCard from '../../components/BlogCard.astro'
+import { getBlog, type BlogList } from '../../lib/blog'
+import { CatalogueDown } from '../../lib/catalogue'
+import { marketFor } from '../../lib/request-market'
+import '../../styles/blog.css'
+
+// The blog: the featured (or newest) article big at the top, the rest below. /blog?c=the-art shows one category.
+let blog: BlogList | null = null
+try { blog = await getBlog() } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
+if (!blog) Astro.response.status = 503
+const { market } = marketFor(Astro)
+const asked = Astro.url.searchParams.get('c')
+const chosen = blog?.categories.find(c => c.slug === asked) ?? null
+const articles = (blog?.articles ?? []).filter(a => !chosen || a.category?.slug === chosen.slug)
+const [first, ...rest] = articles
+---
+{blog ? (
+  <Base title={`${chosen ? `${chosen.name} | ` : ''}Blog | Forty&Deuce`} description="The stories behind Forty&Deuce: the art, the cars and bikes, and the people who draw them." image={first?.image_url} markets={blog.markets} market={market} storefront={blog.storefront}>
+    <main class="wrap blog">
+      <h1 class="page-title">{chosen ? chosen.name : 'Blog'}</h1>
+      {blog.categories.length > 1 && (
+        <nav class="blog-cats" aria-label="Blog categories">
+          <a href="/blog" aria-current={chosen ? undefined : 'page'}>All</a>
+          {blog.categories.map(c => <a href={`/blog?c=${c.slug}`} aria-current={c === chosen ? 'page' : undefined}>{c.name}</a>)}
+        </nav>
+      )}
+      {first ? <BlogCard article={first} lead /> : <p class="muted">No stories yet. <a class="line" href="/">Have a look at the art</a>.</p>}
+      {rest.length > 0 && <div class="posts">{rest.map(a => <BlogCard article={a} />)}</div>}
+    </main>
+  </Base>
+) : (
+  <Base title="Back in a minute | Forty&Deuce">
+    <main class="notice">
+      <h1>Back in a minute</h1>
+      <p class="muted">The shop is taking a short break. Please try again shortly.</p>
+    </main>
+  </Base>
+)}

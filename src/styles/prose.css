@@ -1,0 +1,10 @@
+/* Written text (a product's description, a blog article) and the line that says where a page sits. */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; font-size: var(--text-sm); color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--accent); }
+.crumbs [aria-current] { color: var(--text); }
+.prose { font-size: var(--text-xl); line-height: 1.6; color: var(--text); }
+.prose p { margin: 0 0 16px; }
+.prose ul, .prose ol { margin: 0 0 16px; padding-left: 1.2em; color: var(--muted); font-size: var(--text-lg); }
+.prose h2, .prose h3 { font-family: var(--display); font-weight: 800; margin: 24px 0 8px; font-size: 30px; }
+.prose a { color: var(--accent); text-decoration: underline; }
