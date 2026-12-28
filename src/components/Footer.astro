@@ -1,25 +1,39 @@
 ---
 import Brand from './Brand.astro'
-import { FOOTER_COLUMNS } from '../lib/config'
+import { LEGAL } from '../lib/config'
+import type { ShopFooter } from '../lib/catalogue'
 
-interface Props { text?: string | null, logo?: string | null }
-const { text = null, logo = null } = Astro.props
+// The words, columns and links come from GMC (Shop > Settings > Footer). The year, the name and the Contact, Privacy and Terms links are always here.
+interface Props { footer?: ShopFooter | null, logo?: string | null }
+const { footer = null, logo = null } = Astro.props
 const year = new Date().getFullYear()
+const linesOf = (s: string): string[] => s.split('\n').filter(l => l !== '')
+// Checked here too, because it goes into a link: a page of the shop, or a secure address.
+const safe = (url: string): boolean => /^https:\/\/[^\s/]/.test(url) || /^\/(?![/\\])/.test(url)
+const columns = (footer?.columns ?? []).map(c => ({ ...c, links: c.links.filter(l => safe(l.url)) }))
 ---
 <footer class="site-footer">
+  {footer?.strip && <p class="foot-strip">{footer.strip}</p>}
   <div class="foot-top">
     <div class="foot-about">
       <Brand logo={logo} />
-      <p>{text ?? 'Made on demand, no minimums.'}</p>
+      {footer?.about_title && <h2>{footer.about_title}</h2>}
+      {footer && linesOf(footer.about_text).map(l => <p>{l}</p>)}
     </div>
-    <nav class="foot-cols" aria-label="Footer">
-      {FOOTER_COLUMNS.map(col => (
-        <div class="foot-col">
-          <h2>{col.title}</h2>
-          <ul>{col.links.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-        </div>
-      ))}
-    </nav>
+    {columns.length > 0 && (
+      <div class="foot-cols">
+        {columns.map(c => (
+          <section class="foot-col">
+            <h2>{c.title}</h2>
+            {linesOf(c.text).map(l => <p>{l}</p>)}
+            {c.links.length > 0 && <ul>{c.links.map(l => <li><a href={l.url}>{l.label}</a></li>)}</ul>}
+          </section>
+        ))}
+      </div>
+    )}
   </div>
-  <p class="foot-base">&copy; {year} Forty&amp;Deuce. Printed on demand, shipped free.</p>
+  <div class="foot-base">
+    <p>&copy; {year} Forty&amp;Deuce.{footer?.small ? ` ${footer.small}` : ''}</p>
+    <ul>{LEGAL.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+  </div>
 </footer>

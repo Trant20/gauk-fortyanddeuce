@@ -50,7 +50,7 @@ const indexable = env.INDEXABLE === 'true' && !preview && !noindex
     {preview && <div class="preview-bar" role="status">Preview. This product is not on sale yet, and nobody else can see this page.</div>}
     <Header overlay={overlay} markets={markets} market={market} storefront={storefront} />
     <slot />
-    <Footer text={storefront?.footer_text ?? null} logo={storefront?.logo_url ?? null} />
+    <Footer footer={storefront?.footer ?? null} logo={storefront?.logo_url ?? null} />
     <TabBar markets={markets} market={market} path={Astro.url.pathname} />
     <Cart markets={markets} market={market} />
     <ToTop />
