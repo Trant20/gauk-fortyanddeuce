@@ -1,3 +1,4 @@
+import type { ThumbAt } from './thumb'
 import { env } from 'cloudflare:workers'
 import type { Market } from './markets'
 
@@ -24,7 +25,7 @@ export interface Options { colours: Colour[], sizes: string[], variants: Variant
 // grouped is set by the shop (never sent by GMC) on a card that stands for the same artwork on several types of one group, such as Wall art.
 // family is sent when the artwork is one colour of a family (Racing One Ball in White, Red and Black); the shop shows the family as one card for each type.
 export interface Family { key: string, label: string, colour: string }
-export interface Card { slug: string, title: string, cover_url: string | null, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, grouped?: boolean, family?: Family }
+export interface Card { slug: string, title: string, cover_url: string | null, cover_at?: ThumbAt, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, grouped?: boolean, family?: Family }
 // group is sent for a type that is shown together with others of the same group (Canvas, Wood Print and Metallic Print are the Wall art group).
 export interface ProductType { key: string, label: string, group?: { key: string, label: string } }
 // The same artwork on the other types of the page's group, including the page's own, in the order GMC sets. Older GMC answers do not send it.

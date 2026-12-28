@@ -1,3 +1,4 @@
+import type { ThumbAt } from './thumb'
 // The shopper's cart as the browser holds it: only which item and how many (plus the price they last saw, to spot a change).
 // Prices are never stored here. GMC prices the cart every time it is shown. Pure functions, no browser access.
 
@@ -11,7 +12,7 @@ export type AddResult = 'added' | 'more' | 'limit' | 'full'
 // What GMC sends back (see the cart address in GMC). Only the fields the slide-over uses.
 export type LineStatus = 'ok' | 'gone' | 'region' | 'not_ready'
 export interface ViewLine {
-  variant_id: string, quantity: number, title: string, option_label: string, image_url: string | null, status: LineStatus
+  variant_id: string, quantity: number, title: string, option_label: string, image_url: string | null, image_at?: ThumbAt, status: LineStatus
   unit_price_minor: number | null, line_total_minor: number | null, price_changed: boolean, was_price_minor: number | null
 }
 export interface View {

@@ -85,6 +85,17 @@ body.has-preview { --preview-h: 44px; }
 .cart-fab [data-cart-count] { min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font-size: var(--text-sm); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 body.header-hidden .cart-fab:not(:has([data-cart-count][hidden])) { display: inline-flex; }
 
+/* back to top: above the phone's bottom bar, and above the floating cart when that shows */
+.to-top { position: fixed; right: 16px; bottom: 16px; z-index: 29; width: var(--tap); height: var(--tap); padding: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--bar); color: var(--text); border: 1px solid var(--line-3); border-radius: var(--radius); animation: fade .2s ease; }
+.to-top[hidden] { display: none; }
+.to-top:hover { color: var(--accent); border-color: var(--accent); }
+.to-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+body.header-hidden:has(.cart-fab [data-cart-count]:not([hidden])) .to-top { bottom: calc(16px + var(--tap) + 10px); }
+body.cart-open .to-top { display: none; }
+@media (max-width: 720px) {
+  .to-top, body.header-hidden:has(.cart-fab [data-cart-count]:not([hidden])) .to-top { bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); }
+}
+
 /* footer */
 .site-footer { border-top: 1px solid var(--line); padding: 48px var(--pad) 28px; display: flex; flex-direction: column; gap: 36px; }
 .foot-top { display: flex; flex-wrap: wrap; gap: 36px 72px; justify-content: space-between; }

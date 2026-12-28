@@ -76,7 +76,7 @@ function start(root: HTMLElement): void {
       const k = b.dataset.kind ?? ''
       const img = b.querySelector<HTMLImageElement>('img')
       const own = mid ? (k ? sceneOf(mid, k) : mid.querySelector<HTMLImageElement>('.art')) : null
-      if (img && own && img.src !== own.src) img.src = own.src
+      if (img && own && img.src !== own.src) { img.src = own.src; img.style.objectPosition = own.style.objectPosition }
       b.classList.toggle('is-off', !!k && !!mid && !own)
     }
     if (note) {

@@ -1,12 +1,13 @@
 ---
-import type { Picker } from '../lib/art-picker'
+import type { Picker, PickVariant } from '../lib/art-picker'
+import { thumbStyle } from '../lib/thumb'
 
 // The art flow: the art turning round in a ring, then a quiet row to see it on a product. The filters above the cards steer it: the Collection filter narrows the art, and the Product filter and this row are kept in step (scripts/filter.ts, scripts/picker.ts). The art is shown first and on its own;
 // choosing a product turns the middle tile over to that product's picture and brings up Buy now. src/scripts/picker.ts does the flowing.
 interface Props { picker: Picker, bg?: string | null, dark?: number }
 const { picker, bg = null, dark = 60 } = Astro.props
 // A picture for each choice in the row: the first art that comes on that product (the page swaps in the middle art's own).
-const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).find(v => v.type === key)?.cover ?? ''
+const thumbOf = (key: string): PickVariant | undefined => picker.arts.flatMap(a => a.variants).find(v => v.type === key)
 ---
 <section class="pick" data-picker aria-label="Browse the art">
   {bg && (
@@ -21,7 +22,7 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
       <article class="slide" data-places={a.places.join(' ')}>
         <div class="pic">
           <img class="art" src={a.art} alt="" width="600" height="600" draggable="false" loading={i < 5 ? 'eager' : 'lazy'} />
-          {a.variants.map(v => <img class="scene" src={v.cover} data-kind={v.type} data-href={`/products/${v.slug}`} data-title={v.title} data-pv-from={JSON.stringify(v.from)} data-nocart={v.grouped ? '' : undefined} alt="" width="600" height="600" draggable="false" loading="lazy" hidden />)}
+          {a.variants.map(v => <img class="scene" src={v.cover} style={thumbStyle(v.at)} data-kind={v.type} data-href={`/products/${v.slug}`} data-title={v.title} data-pv-from={JSON.stringify(v.from)} data-nocart={v.grouped ? '' : undefined} alt="" width="600" height="600" draggable="false" loading="lazy" hidden />)}
         </div>
         <div class="slide-buy" hidden>
           <a class="slide-go" href="#" draggable="false">Buy now</a>
@@ -41,7 +42,7 @@ const thumbOf = (key: string): string => picker.arts.flatMap(a => a.variants).fi
   {picker.types.length > 0 && (
     <div class="pick-kind" role="group" aria-label="See it on">
       <button type="button" data-kind="" aria-pressed="true"><span class="k-pic"><img src={picker.arts[0]?.art} alt="" width="104" height="104" /></span><span class="k-name">Art</span></button>
-      {picker.types.map(t => <button type="button" data-kind={t.key} aria-pressed="false"><span class="k-pic"><img src={thumbOf(t.key)} alt="" width="104" height="104" /></span><span class="k-name">{t.label}</span></button>)}
+      {picker.types.map(t => <button type="button" data-kind={t.key} aria-pressed="false"><span class="k-pic"><img src={thumbOf(t.key)?.cover ?? ''} style={thumbStyle(thumbOf(t.key)?.at)} alt="" width="104" height="104" /></span><span class="k-name">{t.label}</span></button>)}
     </div>
   )}
   <p class="pick-note" data-note aria-live="polite"></p>

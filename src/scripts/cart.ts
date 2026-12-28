@@ -1,3 +1,4 @@
+import { thumbPosition } from '../lib/thumb'
 import { deliveryText, money } from '../lib/format'
 import { MARKET_LABEL, isMarket } from '../lib/markets'
 import {
@@ -62,7 +63,7 @@ function start(panel: HTMLElement): void {
     const v: ViewLine | undefined = view?.lines.find(x => x.variant_id === l.variant_id)
     const li = el('li', v && v.status !== 'ok' ? 'line bad' : 'line')
     const img = el('div', 'thumb')
-    if (v?.image_url) { const i = el('img'); i.src = v.image_url; i.alt = ''; i.width = 72; i.height = 72; i.loading = 'lazy'; img.append(i) }
+    if (v?.image_url) { const i = el('img'); i.src = v.image_url; i.alt = ''; i.width = 72; i.height = 72; i.loading = 'lazy'; i.style.objectPosition = thumbPosition(v.image_at); img.append(i) }
     const info = el('div', 'info')
     info.append(el('div', 'name', v?.title ?? 'Loading…'))
     if (v?.option_label) info.append(el('div', 'opt', v.option_label))

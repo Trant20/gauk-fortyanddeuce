@@ -2,6 +2,7 @@
 import type { Card } from '../lib/catalogue'
 import { money } from '../lib/format'
 import type { Market } from '../lib/markets'
+import { thumbStyle } from '../lib/thumb'
 
 // quick: show the small cart button that adds the product from the card (the home page turns it on and supplies the choices, see scripts/quick-add.ts).
 interface Props { card: Card, market: Market | null, quick?: boolean }
@@ -12,7 +13,7 @@ const shown = (market && card.from[market]) || card.from.US || Object.values(car
 <div class="card-wrap" data-slug={card.slug} data-title={card.title} data-type={card.type ?? ''} data-places={(card.places ?? []).join(' ')}>
 <a class="card" href={`/products/${card.slug}`}>
   <div class="pic">
-    {card.cover_url ? <img src={card.cover_url} alt="" loading="lazy" width="600" height="600" /> : <span>{card.title}</span>}
+    {card.cover_url ? <img src={card.cover_url} style={thumbStyle(card.cover_at)} alt="" loading="lazy" width="600" height="600" /> : <span>{card.title}</span>}
   </div>
   <h3>{card.title}</h3>
   <span class="from" data-from={JSON.stringify(card.from)}>{shown ? `From ${money(shown.price_minor, shown.currency)}` : ''}</span>
