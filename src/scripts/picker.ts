@@ -2,6 +2,7 @@ import './quick-add'
 import './dock'
 import './filter'
 import { frontPlayer } from './front-card'
+import { nudger } from './nudge'
 
 // The art picker (src/components/ArtPicker.astro): flow through the art. The Collection filter above the cards (scripts/filter.ts) narrows it, and the Product filter picks what it is shown on.
 // The page is complete without this. Here we only place what the server already drew, and turn the ring.
@@ -139,7 +140,7 @@ function start(root: HTMLElement): void {
   }
 
   // From the front card to the first artwork.
-  function leaveFront(): void { if (front && list[at] === front) move(at + 1) }
+  function leaveFront(): void { if (front && list[at] === front) { move(at + 1); nudge.again() } }
 
   // Choosing a product here sets the Product filter too (the art alone means all products), so the row and the filter agree.
   kinds.forEach(b => b.addEventListener('click', () => {
@@ -154,10 +155,10 @@ function start(root: HTMLElement): void {
     if (d.sel.join(' ') !== chosen.join(' ')) { chosen = d.sel; at = 0; show() }
     if (kinds.some(b => (b.dataset.kind ?? '') === d.t)) void chooseKind(d.t)
   })
-  root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => move(at + Number(b.dataset.dir))))
+  root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => { nudge.used(); move(at + Number(b.dataset.dir)) }))
   flow.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); move(at + 1) }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); move(at - 1) }
+    if (e.key === 'ArrowRight') { e.preventDefault(); nudge.used(); move(at + 1) }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); nudge.used(); move(at - 1) }
   })
 
   // Drag or swipe: every slide's width of travel moves one along. A tap on a side slide brings it to the middle; a tap on the middle one opens it.
@@ -166,6 +167,8 @@ function start(root: HTMLElement): void {
   let dragging = false
   let moved = false
   let down = false
+  // Shows a newcomer that the carousel moves, until they have moved it.
+  const nudge = nudger(flow, () => !down && list.length > 1)
   const stepPx = (): number => Math.max(48, (list[0]?.offsetWidth ?? 240) * 0.45)
   flow.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('.flow-arrow')) return
@@ -174,7 +177,7 @@ function start(root: HTMLElement): void {
   flow.addEventListener('pointermove', (e) => {
     if (!down) return
     if (!dragging && Math.abs(e.clientX - startX) > 8) {
-      dragging = true; moved = true
+      dragging = true; moved = true; nudge.used()
       try { flow.setPointerCapture(e.pointerId) } catch { /* the swipe still works without it */ }
     }
     if (!dragging) return
@@ -201,7 +204,7 @@ function start(root: HTMLElement): void {
     }
     const i = list.indexOf(slide)
     if (i === at) openBox()
-    else if (i >= 0) move(i)
+    else if (i >= 0) { nudge.used(); move(i) }
   })
   show()
   intro()
@@ -212,7 +215,7 @@ function start(root: HTMLElement): void {
   function intro(): void {
     const n = list.length
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (calm || n < 3 || !flow) { player?.play(); return }
+    if (calm || n < 3 || !flow) { player?.play(); nudge.start(); return }
     const w = list[0].offsetWidth || 240
     const r = Math.min(w * 3.2, Math.max(w * 0.9, (w * 0.62) / (2 * Math.tan(Math.PI / n))))
     flow.style.setProperty('--r', `${r}px`)
@@ -234,7 +237,9 @@ function start(root: HTMLElement): void {
       flow!.style.removeProperty('--grow')
       flow!.classList.add('settle')
       flow!.classList.remove('intro')
-      if (front && list[at] === front) window.setTimeout(() => player?.play(), 350)
+      const plays = front !== null && list[at] === front
+      if (plays) window.setTimeout(() => player?.play(), 350)
+      window.setTimeout(() => nudge.start(), plays ? 2600 : 600) // after the front card's show
       window.setTimeout(() => flow!.classList.remove('settle'), 1100)
     }
     requestAnimationFrame(tick)
