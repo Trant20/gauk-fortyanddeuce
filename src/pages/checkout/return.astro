@@ -1,10 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro'
+import { ordersHref } from '../../lib/config'
 ---
 <Base title="Your order | Forty&Deuce">
   <main class="notice" data-return>
     <h1 data-return-title>Checking your payment</h1>
     <p class="muted" data-return-text>One moment.</p>
+    <p data-return-orders hidden><a href={ordersHref(Astro.url)}>Follow your order</a></p>
     <p><a href="/">Back to the shop</a></p>
   </main>
   <script>

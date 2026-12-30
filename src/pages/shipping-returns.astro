@@ -2,12 +2,13 @@
 import Base from '../layouts/Base.astro'
 import { CatalogueDown } from '../lib/catalogue'
 import { marketFor } from '../lib/request-market'
-import { getReturnsPage, MAX_PHOTOS, PROBLEMS, type ReturnsPage } from '../lib/returns'
+import { ordersHref } from '../lib/config'
+import { getReturnsPage, type ReturnsPage } from '../lib/returns'
 import '../styles/prose.css'
 import '../styles/returns.css'
 
-// Shipping and returns: the words from GMC, then the form where a customer reports a problem with an order (src/scripts/returns.ts). A link from one of our
-// emails carries the order number (?order=1677).
+// Shipping and returns: the words from GMC, and the way to the customer's account, where a problem with an order is reported. The emails we sent before that moved
+// link here with the order number (?order=1677), so it is passed on.
 let page: ReturnsPage | null = null
 try { page = await getReturnsPage() } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
 if (!page) Astro.response.status = 503
@@ -18,44 +19,15 @@ const order = /^\d{1,9}$/.exec(Astro.url.searchParams.get('order') ?? '')?.[0] ?
   <Base title="Shipping and returns | Forty&Deuce" description="Free shipping, and what to do if something is wrong with your order." markets={page.markets} market={market} storefront={page.storefront} canonical="/shipping-returns">
     <main class="wrap returns">
       <h1 class="page-title">Shipping and returns</h1>
-      <p class="returns-jump"><a class="line" href="#report">Something wrong with your order? Report a problem</a></p>
       <div class="returns-cols">
         <div class="prose returns-words" set:html={page.html}></div>
-        <section class="report" id="report" aria-labelledby="report-h" data-report data-max={MAX_PHOTOS}>
-          <h2 id="report-h">Report a problem</h2>
-          <form data-find novalidate>
-            <p class="report-lead">First, let's find your order. The number is in your confirmation email.</p>
-            <label class="f"><span>Order number</span><input name="order_number" inputmode="numeric" autocomplete="off" maxlength="12" value={order} required /></label>
-            <label class="f"><span>Email you ordered with</span><input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
-            <p class="report-error" data-find-error role="alert"></p>
-            <button class="report-go" data-find-go>Find my order</button>
-          </form>
-          <form data-tell novalidate hidden>
-            <p class="report-lead" data-tell-lead></p>
-            <fieldset data-items-wrap><legend>Which item?</legend><div class="report-items" data-items></div></fieldset>
-            <fieldset data-kinds-wrap><legend>What's wrong?</legend>
-              <div class="report-kinds">{PROBLEMS.map(p => <label class="pick"><input type="radio" name="kind" value={p.key} data-photo={p.photo ? '1' : '0'} /><span>{p.label}</span></label>)}</div>
-            </fieldset>
-            <label class="f"><span>Tell us about it</span><textarea name="description" rows="4" maxlength="2000" placeholder="What does it look like? Where on the print?"></textarea></label>
-            <fieldset data-photos-wrap><legend>Photos <small data-photo-note></small></legend>
-              <div class="report-photos" data-photos>
-                <label class="report-add" data-add><input type="file" accept="image/*" multiple data-files /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg><span>Add photos</span></label>
-              </div>
-              <p class="report-help">Up to {MAX_PHOTOS}. Get the whole thing in one and the problem close up in another. If the box was damaged, one of that too.</p>
-            </fieldset>
-            <label class="report-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-            <p class="report-error" data-tell-error role="alert"></p>
-            <button class="report-go" data-tell-go>Send it</button>
-            <button type="button" class="report-back" data-back>Different order</button>
-          </form>
-          <div data-done hidden tabindex="-1"><p class="report-done" data-done-title></p><p class="report-lead" data-done-text></p></div>
-          <noscript><p>This form needs JavaScript. You can email support@fortyanddeuce.com with your order number and photos instead.</p></noscript>
+        <section class="report" aria-labelledby="report-h">
+          <h2 id="report-h">Something wrong with your order?</h2>
+          <p>Sign in with the email you ordered with, open the order and add your photos. There is no password, we email you a code.</p>
+          <a class="report-go" href={ordersHref(Astro.url, { back: '/shipping-returns', order })}>Report a problem</a>
         </section>
       </div>
     </main>
-    <script>
-      import '../scripts/returns.ts'
-    </script>
   </Base>
 ) : (
   <Base title="Back in a minute | Forty&Deuce">

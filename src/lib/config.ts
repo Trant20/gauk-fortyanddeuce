@@ -16,3 +16,11 @@ export const LEGAL = [
 
 // The logo size GMC sends is a percentage (50 to 200). Anything else means the standard size.
 export const logoScale = (v: number | null | undefined): number => (typeof v === 'number' && Number.isFinite(v) && v >= 50 && v <= 200 ? v / 100 : 1)
+
+// Orders are kept in the customer's GAUK account, which every property shares: they sign in with the email they ordered with. It is told which shop they came
+// from, so it can offer the way back, and it can be asked to open one order.
+export function ordersHref(here: URL, to: { back?: string, order?: string } = {}): string {
+  const q = new URLSearchParams({ from: here.hostname, return: to.back ?? '/' })
+  if (to.order) q.set('order', to.order)
+  return `https://gaukauth.com/account/orders?${q}`
+}

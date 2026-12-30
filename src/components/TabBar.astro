@@ -1,8 +1,9 @@
 ---
+import { ordersHref } from '../lib/config'
 import { MARKET_LABEL, type Market } from '../lib/markets'
 import type { MarketInfo } from '../lib/catalogue'
 
-// The phone's bottom bar: Shop, Cart and Ship to, like an app. Phones only (hidden above 720px in global.css).
+// The phone's bottom bar: Shop, Orders, Cart and Ship to, like an app. Phones only (hidden above 720px in global.css).
 // Ship to is the same native chooser as the header's, laid invisibly over the tab so a tap opens the phone's own picker.
 interface Props { markets?: MarketInfo[], market?: Market | null, path?: string }
 const { markets = [], market = null, path = '/' } = Astro.props
@@ -13,6 +14,10 @@ const inShop = path === '/' || path.startsWith('/products')
     <a class="tab" href="/" aria-current={inShop ? 'page' : undefined}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4z" /><path d="M10 20v-5h4v5" /></svg>
       <span>Shop</span>
+    </a>
+    <a class="tab" href={ordersHref(Astro.url)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8.5l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v8.5" /></svg>
+      <span>Orders</span>
     </a>
     <button type="button" class="tab" data-cart-open aria-label="Open cart">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>

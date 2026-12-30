@@ -1,6 +1,6 @@
 ---
 import Brand from './Brand.astro'
-import { logoScale } from '../lib/config'
+import { logoScale, ordersHref } from '../lib/config'
 import { MARKET_LABEL, type Market } from '../lib/markets'
 import type { MarketInfo, Storefront } from '../lib/catalogue'
 
@@ -14,6 +14,7 @@ const logo = storefront?.logo_url ?? null
   <Brand logo={logo} />
   <nav class="site-nav" aria-label="Main">
     <a class="shop-link" href="/">Shop</a>
+    <a href={ordersHref(Astro.url)}>My orders</a>
     {markets.length > 0 && (
       <label class="shipto">
         <span class="shipto-label">Ship to</span>

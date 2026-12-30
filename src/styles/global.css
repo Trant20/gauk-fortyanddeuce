@@ -64,7 +64,7 @@ body.has-preview { --preview-h: 44px; }
   .site-header.is-away:focus-within { opacity: 1; pointer-events: auto; }
 }
 
-/* the phone bottom bar (src/components/TabBar.astro): Shop, Cart, Ship to */
+/* the phone bottom bar (src/components/TabBar.astro): Shop, Orders, Cart, Ship to */
 .tabbar { display: none; }
 @media (max-width: 720px) {
   body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
