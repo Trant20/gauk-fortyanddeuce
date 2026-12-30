@@ -4,6 +4,7 @@ The public Forty&Deuce shop (shop.fortyanddeuce.com). It shows what GMC publishe
 
 - Products, prices and pictures come from GMC: `GET {GMC_URL}/api/public/shop/catalogue?shop={SHOP_SLUG}` (list) and `&product=<slug>` (one page, `&preview=<token>` for a draft). Types are in `src/lib/catalogue.ts`.
 - The blog (`/blog`) comes from `GET {GMC_URL}/api/public/shop/articles?shop={SHOP_SLUG}` (list) and `&article=<slug>` (one article, `&preview=<token>` for a draft). Types are in `src/lib/blog.ts`.
+- The Shipping and returns page (`/shipping-returns`) gets its words from `GET {GMC_URL}/api/public/shop/returns?shop={SHOP_SLUG}`. Its form posts to GMC's `/api/public/shop/claims/order`, `/claims/photo` and `/claims`. Types are in `src/lib/returns.ts`.
 - Only the ~900px art preview and the mockups are ever served. Never ask GMC for, or serve, a print file.
 - Settings are in `wrangler.jsonc` (GMC_URL, SHOP_SLUG, INDEXABLE). Keys added in Cloudflare as Secrets are never put in this repo.
 - INDEXABLE is "false" until the shop address goes live, which adds noindex everywhere.

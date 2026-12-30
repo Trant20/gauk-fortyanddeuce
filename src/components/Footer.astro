@@ -3,7 +3,7 @@ import Brand from './Brand.astro'
 import { LEGAL } from '../lib/config'
 import type { ShopFooter } from '../lib/catalogue'
 
-// The words, columns and links come from GMC (Shop > Settings > Footer). The year, the name and the Contact, Privacy and Terms links are always here.
+// The words, columns and links come from GMC (Shop > Settings > Footer). The year, the name and the Shipping and returns, Contact, Privacy and Terms links are always here.
 interface Props { footer?: ShopFooter | null, logo?: string | null }
 const { footer = null, logo = null } = Astro.props
 const year = new Date().getFullYear()

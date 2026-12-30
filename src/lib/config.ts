@@ -6,8 +6,9 @@ export const FALLBACK_FILL = '#8a8a86'
 // A swatch is painted with the shade GMC holds for the colour. It is checked here too, because it goes into a style. Without one, the colour's name picks a fill.
 export const swatchFill = (c: { key: string, hex?: string | null }): string => (typeof c.hex === 'string' && /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : (COLOUR_FILL[c.key] ?? FALLBACK_FILL))
 
-// The central pages every GAUK property points to, at the foot of every page.
+// At the foot of every page: the shop's own shipping and returns page, then the central pages every GAUK property points to.
 export const LEGAL = [
+  { label: 'Shipping and returns', href: '/shipping-returns' },
   { label: 'Privacy', href: 'https://preferences.gaukmedia.com/privacy/' },
   { label: 'Terms', href: 'https://preferences.gaukmedia.com/terms/' },
   { label: 'Contact', href: 'https://preferences.gaukmedia.com/contact/' },

@@ -154,8 +154,8 @@ export function collapseGroups(l: Listing): Listing {
 // moved is set when GMC says the address now belongs to another product (colour versions that were joined into one).
 type Asked<T> = { data: T, preview: boolean } | { moved: string } | null
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/
-// what is the GMC address asked: the products, or the blog's articles.
-export async function ask<T>(query: string, keep: boolean, what: 'catalogue' | 'articles' = 'catalogue'): Promise<Asked<T>> {
+// what is the GMC address asked: the products, the blog's articles, or the shipping and returns page.
+export async function ask<T>(query: string, keep: boolean, what: 'catalogue' | 'articles' | 'returns' = 'catalogue'): Promise<Asked<T>> {
   const url = `${env.GMC_URL}/api/public/shop/${what}?shop=${encodeURIComponent(env.SHOP_SLUG)}${query}`
   const store = keep ? (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default : undefined
   if (store) {
