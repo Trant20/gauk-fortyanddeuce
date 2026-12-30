@@ -14,6 +14,8 @@ if (!page) Astro.response.status = 503
 const { market } = marketFor(Astro)
 const left = page ? Math.max(0, page.spots - page.taken.length) : 0
 const open = !!page && page.taking && left > 0
+// The ones with a page of their own: their tile is their photo and goes there.
+const artists = page?.artists ?? []
 const numbers = page ? Array.from({ length: page.spots }, (_, i) => i + 1) : []
 ---
 {page ? (
@@ -26,8 +28,14 @@ const numbers = page ? Array.from({ length: page.spots }, (_, i) => i + 1) : []
           {open && <a class="artists-go" href="#apply">{page.top.button}</a>}
         </div>
         <div class="places">
-          <ol aria-hidden="true">{numbers.map(n => <li class:list={{ taken: page!.taken.includes(n) }} style={`--n:${n}`}>{n}</li>)}</ol>
+          <ol>{numbers.map((n) => {
+            const who = artists.find(a => a.place === n)
+            return who
+              ? <li class="taken" style={`--n:${n}`}><a href={`/artists/${who.slug}`} aria-label={`${who.name}, artist ${n}`} title={who.name}>{who.photo_url && <img src={who.photo_url} alt="" width="160" height="160" />}<span>{n}</span></a></li>
+              : <li class:list={{ taken: page!.taken.includes(n) }} style={`--n:${n}`} aria-hidden="true">{n}</li>
+          })}</ol>
           <p>{left === 0 ? 'Every place is taken.' : left === page.spots ? `All ${left} places are open.` : `${left} of ${page.spots} places left.`}</p>
+          {artists.length > 0 && <p class="places-who">Meet {artists.map((a, i) => <>{i > 0 && (i === artists.length - 1 ? ' and ' : ', ')}<a href={`/artists/${a.slug}`}>{a.name}</a></>)}</p>}
         </div>
       </section>
       <div class="wrap artists-cols">

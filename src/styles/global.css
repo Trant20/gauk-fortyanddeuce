@@ -138,6 +138,7 @@ body.cart-open .to-top { display: none; }
 .card .pic { width: 100%; aspect-ratio: 1 / 1; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: var(--text-md); }
 .card .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card h3 { margin: 12px 0 2px; font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1.1; }
+.card .by { display: block; margin-bottom: 2px; color: var(--muted); font-size: var(--text-md); }
 .card .from { color: var(--muted); font-size: var(--text-md); }
 
 .page-title { margin: 0 0 28px; font-family: var(--display); font-weight: 900; font-size: 48px; line-height: 1; }

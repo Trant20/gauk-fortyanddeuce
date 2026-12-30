@@ -30,7 +30,11 @@ export interface Options { colours: Colour[], sizes: string[], variants: Variant
 // grouped is set by the shop (never sent by GMC) on a card that stands for the same artwork on several types of one group, such as the shapes of a wood print.
 // family is sent when the artwork is one colour of a family (Racing One Ball in White, Red and Black); the shop shows the family as one card for each type.
 export interface Family { key: string, label: string, colour: string }
-export interface Card { slug: string, title: string, cover_url: string | null, cover_at?: ThumbAt, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, grouped?: boolean, family?: Family }
+// Who the art is by, sent when they have a page here (/artists/<slug>). Older GMC answers do not send it.
+export interface Credit { slug: string, name: string }
+// An artist with a page. bio is plain text, and links come without their https://.
+export interface Artist extends Credit { place: number, bio: string, links: string[], photo_url: string | null }
+export interface Card { slug: string, title: string, cover_url: string | null, cover_at?: ThumbAt, from: Partial<Record<Market, FromPrice>>, art_key?: string, type?: string, places?: string[], art_url?: string, grouped?: boolean, family?: Family, artist?: Credit }
 // group is sent for a type that is one shape of a print sold on one page (the square, landscape and portrait wood prints are Wood Print).
 export interface ProductType { key: string, label: string, group?: { key: string, label: string } }
 // The same artwork on the other kinds of thing in its range (the canvas and the alloy print of a wood print), including the page's own, in the order GMC sets. Older GMC answers do not send it.
@@ -81,7 +85,7 @@ export interface Page extends Card {
   markets: MarketInfo[]
   storefront: Storefront
 }
-export interface Listing { products: Card[], markets: MarketInfo[], storefront: Storefront, types?: ProductType[], tree?: TreeNode[] }
+export interface Listing { products: Card[], markets: MarketInfo[], storefront: Storefront, types?: ProductType[], tree?: TreeNode[], artists?: Artist[] }
 
 export class CatalogueDown extends Error {}
 

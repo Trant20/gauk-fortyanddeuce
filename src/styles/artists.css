@@ -12,6 +12,15 @@
 .places ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .places li { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--line-3); font-family: var(--display); font-weight: 800; font-size: clamp(20px, 2.6vw, 38px); line-height: 1; animation: fade .5s ease calc(var(--n) * 14ms) both; }
 .places li.taken { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* The place of an artist with a page: their photo, with the number in the corner. */
+.places li a { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: inherit; }
+.places li img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.places li:has(img) { overflow: hidden; }
+.places li img + span { position: absolute; left: 0; bottom: 0; min-width: 1.5em; padding: 3px 5px; background: var(--accent); font-size: .6em; text-align: center; }
+.places li a:hover img { filter: brightness(1.15); }
+.places .places-who { margin-top: 4px; }
+.places-who a { display: inline-block; padding: 6px 0; color: var(--text); text-decoration: underline; }
+.places-who a:hover { color: var(--accent); }
 .places p { margin: 16px 0 0; color: var(--muted); font-size: var(--text-md); }
 
 .artists-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 72px; align-items: start; }

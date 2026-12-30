@@ -120,6 +120,7 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Shop</a><span aria-hidden="true">/</span><span aria-current="page">{page.title}</span></nav>
         <h1>{page.title}</h1>
         {page.type_label && <p class="type">{page.type_label}</p>}
+        {page.artist && <p class="by">Art by <a href={`/artists/${page.artist.slug}`}>{page.artist.name}</a></p>}
         <p class="priceline" aria-live="polite">
           <span class="amount" data-price>{price.text}</span>
           <span class="rest"> <span data-currency>{price.currency}</span>. <span data-ship>{price.ship ? `Free shipping, ${price.ship}.` : 'Free shipping.'}</span></span>

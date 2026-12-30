@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import ShopFilter from '../../components/ShopFilter.astro'
+import { linkFor } from '../../lib/artists'
+import { CatalogueDown, collapseGroups, getListing, type Artist, type Listing } from '../../lib/catalogue'
+import { BUYING_OPEN } from '../../lib/config'
+import { buildFacets } from '../../lib/facets'
+import { marketFor } from '../../lib/request-market'
+import '../../styles/home.css'
+import '../../styles/picker.css'
+import '../../styles/shopbar.css'
+import '../../styles/artist.css'
+
+// An artist's page: who they are, then everything of theirs we sell, with the same search, filters and quick add to cart as the home page. The artist writes the words and adds
+// the photo in the members area.
+const slug = Astro.params.slug ?? ''
+let listing: Listing | null = null
+try { listing = await getListing() } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
+if (!listing) Astro.response.status = 503
+const artist: Artist | null = listing?.artists?.find(a => a.slug === slug) ?? null
+if (listing && !artist) return Astro.rewrite('/404')
+
+const { market } = marketFor(Astro)
+const shop = listing ? collapseGroups({ ...listing, products: listing.products.filter(p => p.artist?.slug === slug) }) : null
+const shown = listing ? (market && listing.markets.some(m => m.market === market) ? market : (listing.markets[0]?.market ?? null)) : null
+const quick = listing && BUYING_OPEN && shown !== null ? JSON.stringify({ market: shown, markets: listing.markets.map(m => ({ market: m.market, currency: m.currency })) }).replace(/</g, '\\u003c') : ''
+const facets = shop ? buildFacets(shop) : []
+const types = shop ? (shop.types ?? []).filter(t => shop.products.some(p => p.type === t.key)) : []
+const words = (artist?.bio ?? '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+const links = (artist?.links ?? []).flatMap(l => { const x = linkFor(l); return x ? [x] : [] })
+const about = words.join(' ').replace(/\s+/g, ' ')
+const desc = artist ? (about.length > 155 ? `${about.slice(0, 152).replace(/\s+\S*$/, '')}...` : about || `Art by ${artist.name}, on tees, mugs and wall prints.`) : ''
+---
+{artist && shop ? (
+  <Base title={`${artist.name} | Forty&Deuce`} description={desc} image={artist.photo_url} markets={shop.markets} market={market} storefront={shop.storefront} canonical={`/artists/${artist.slug}`}>
+    <main>
+      <section class:list={['wrap', 'artist-top', { 'no-face': !artist.photo_url }]}>
+        {artist.photo_url && <img class="artist-face" src={artist.photo_url} alt={artist.name} width="800" height="800" fetchpriority="high" />}
+        <div class="artist-say">
+          <h1>{artist.name}</h1>
+          <p class="artist-place"><a href="/artists">Artist {artist.place} at Forty&amp;Deuce</a></p>
+          {words.length > 0 && <div class="artist-bio">{words.map(p => <p>{p}</p>)}</div>}
+          {links.length > 0 && <ul class="artist-links">{links.map(l => <li><a href={l.href} target="_blank" rel="noopener nofollow">{l.label}</a></li>)}</ul>}
+        </div>
+      </section>
+      <div class="wrap home-grid pick-below artist-art">
+        {shop.products.length > 0 ? (
+          <>
+            <h2 class="visually-hidden">Art by {artist.name}</h2>
+            <ShopFilter facets={facets} types={types} market={shown} find={`Search ${artist.name}`} />
+            <div class="grid">{shop.products.map(c => <ProductCard card={c} market={market} quick={quick !== ''} credit={false} />)}</div>
+          </>
+        ) : <p class="muted">The first pieces are on their way. Check back soon.</p>}
+      </div>
+    </main>
+    {quick && <script type="application/json" id="pick-quick" set:html={quick}></script>}
+    <script>
+      import '../../scripts/quick-add.ts'
+      import '../../scripts/filter.ts'
+    </script>
+  </Base>
+) : (
+  <Base title="Back in a minute | Forty&Deuce">
+    <main class="notice">
+      <h1>Back in a minute</h1>
+      <p class="muted">The shop is taking a short break. Please try again shortly.</p>
+    </main>
+  </Base>
+)}

@@ -1,0 +1,20 @@
+/* An artist's page: their photo and words, above their art. */
+.artist-top { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 56px; align-items: center; padding-top: 56px; }
+.artist-top.no-face { grid-template-columns: minmax(0, 1fr); }
+.artist-face { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radius-lg); }
+.artist-say h1 { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(52px, 7vw, 104px); line-height: .9; overflow-wrap: anywhere; }
+.artist-place { margin: 12px 0 0; font-size: var(--text-lg); }
+.artist-place a { display: inline-block; padding: 6px 0; color: var(--accent); }
+.artist-place a:hover { text-decoration: underline; }
+.artist-bio { max-width: 62ch; margin-top: 14px; font-size: var(--text-xl); }
+.artist-bio p { margin: 0 0 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.artist-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+.artist-links a { display: flex; align-items: center; min-height: var(--tap); padding: 0 16px; border: 1px solid var(--line-3); border-radius: var(--radius); font-weight: 600; font-size: var(--text-md); }
+.artist-links a:hover { border-color: var(--accent); }
+@media (max-width: 860px) {
+  .artist-top, .artist-top.no-face { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
+  .artist-face { max-width: 420px; }
+}
+/* The search lines up with the art below it here: on the home page it lines up with the headings above it. The filters are a sheet of their own below 900px. */
+.artist-art :is(.sb-row, .sb-foot) { padding-left: 0; padding-right: 0; }
+@media (min-width: 900px) { .artist-art .sb-panel { padding-left: 0; padding-right: 0; } }
