@@ -1,5 +1,5 @@
 /* The front card of the art carousel (src/components/FrontCard.astro). Sizes inside it follow the card's own width (cqw), so it reads the same on a phone and a big screen. */
-.front { z-index: 11; }   /* before the script has placed the cards they lie in one pile, with this one on top */
+.front:not([aria-hidden]) { z-index: 11; }   /* before the script has placed the cards they lie in one pile, with this one on top; once placed (they then have aria-hidden) it goes behind like any other */
 .front .pic { position: relative; container-type: inline-size; }
 .slide.front.is-mid .pic { cursor: pointer; }
 .front-faces { position: absolute; inset: 0; }
