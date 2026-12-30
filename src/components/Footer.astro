@@ -3,7 +3,7 @@ import Brand from './Brand.astro'
 import { LEGAL, ordersHref } from '../lib/config'
 import type { ShopFooter } from '../lib/catalogue'
 
-// The words, columns and links come from GMC (Shop > Settings > Footer). The year, the name and the My orders, Shipping and returns, Contact, Privacy and Terms links are always here.
+// The words, columns and links come from GMC (Shop > Settings > Footer). The year, the name and the My orders, Artists, Shipping and returns, Contact, Privacy and Terms links are always here.
 interface Props { footer?: ShopFooter | null, logo?: string | null }
 const { footer = null, logo = null } = Astro.props
 const year = new Date().getFullYear()
@@ -34,6 +34,6 @@ const columns = (footer?.columns ?? []).map(c => ({ ...c, links: c.links.filter(
   </div>
   <div class="foot-base">
     <p>&copy; {year} Forty&amp;Deuce.{footer?.small ? ` ${footer.small}` : ''}</p>
-    <ul><li><a href={ordersHref(Astro.url)}>My orders</a></li>{LEGAL.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    <ul><li><a href={ordersHref(Astro.url)}>My orders</a></li><li><a href="/artists">Artists</a></li>{LEGAL.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
   </div>
 </footer>

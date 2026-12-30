@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro'
+import { getArtistsPage, type ArtistsPage } from '../lib/artists'
+import { CatalogueDown } from '../lib/catalogue'
+import { marketFor } from '../lib/request-market'
+import '../styles/prose.css'
+import '../styles/artists.css'
+
+// Artists: invite only, with a fixed number of places. The numbers on the wall are the places, and a taken one is filled in. The form asks for an invitation
+// (src/scripts/artists.ts) and arrives in GMC > Forty&Deuce > Artists.
+let page: ArtistsPage | null = null
+try { page = await getArtistsPage() } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
+if (!page) Astro.response.status = 503
+const { market } = marketFor(Astro)
+const left = page ? Math.max(0, page.spots - page.taken.length) : 0
+const open = !!page && page.taking && left > 0
+const numbers = page ? Array.from({ length: page.spots }, (_, i) => i + 1) : []
+---
+{page ? (
+  <Base title="Artists | Forty&Deuce" description={`${page.spots} artists. That's it. Forty&Deuce is invite only. Show us your art and ask for a place.`} markets={page.markets} market={market} storefront={page.storefront} canonical="/artists">
+    <main class="artists">
+      <section class="wrap artists-top">
+        <div class="artists-say">
+          <h1>{page.spots} artists. <span>That's it.</span></h1>
+          <p>Forty&amp;Deuce is invite only. We pick artists one at a time and get behind the ones we pick. If you make something people would hang on a wall, show us.</p>
+          {open && <a class="artists-go" href="#apply">Ask for an invitation</a>}
+        </div>
+        <div class="places">
+          <ol aria-hidden="true">{numbers.map(n => <li class:list={{ taken: page!.taken.includes(n) }} style={`--n:${n}`}>{n}</li>)}</ol>
+          <p>{left === 0 ? 'Every place is taken.' : left === page.spots ? `All ${left} places are open.` : `${left} of ${page.spots} places left.`}</p>
+        </div>
+      </section>
+      <div class="wrap artists-cols">
+        <div class="prose artists-words" set:html={page.html}></div>
+        <section class="apply" id="apply" aria-labelledby="apply-h">
+          <h2 id="apply-h">{open ? 'Show us your art' : 'Not right now'}</h2>
+          {open ? (
+            <form novalidate data-apply data-pieces={page.pieces} data-min={page.min_long_side}>
+              <p class="apply-lead">A real person looks at every one.</p>
+              <label class="f"><span>The name you make art under</span><input name="name" maxlength="80" autocomplete="name" /></label>
+              <label class="f"><span>Email</span><input name="email" type="email" maxlength="254" autocomplete="email" /></label>
+              <label class="f"><span>Country</span><input name="country" maxlength="60" autocomplete="country-name" /></label>
+              <fieldset data-links><legend>Where can we see your work?</legend>
+                <p class="apply-help">Your socials and your website, if you have one. The first is the one we look at first.</p>
+                {[1, 2, 3].map(n => <input name="link" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="300" aria-label={`Link ${n}`} placeholder={n === 1 ? 'instagram.com/yourname' : ''} />)}
+              </fieldset>
+              <fieldset data-following><legend>How many people follow you, all together?</legend>
+                <div class="apply-picks">{page.following.map(f => <label class="pick"><input type="radio" name="following" value={f} /><span>{f}</span></label>)}</div>
+              </fieldset>
+              <label class="f"><span>You and your art</span><textarea name="about" rows="5" maxlength="1500" placeholder="What do you make, how do you make it, and why should it be on somebody's wall?"></textarea></label>
+              <fieldset data-shots="piece"><legend>{page.pieces} pieces you are proud of</legend>
+                <p class="apply-help">JPG or PNG, at least {page.min_long_side.toLocaleString('en')} pixels on the long side, because that is what it takes to print them.</p>
+                <div class="shots" data-tiles><label class="shot-add" data-add><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-files aria-label="Add pieces" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span data-left>Add pieces</span></label></div>
+              </fieldset>
+              <fieldset data-shots="making"><legend>One of you making it</legend>
+                <p class="apply-help">A sketch, the layers on your screen, paint on the table. Anything that shows it came from you.</p>
+                <div class="shots" data-tiles><label class="shot-add" data-add><input type="file" accept="image/jpeg,image/png,image/webp" data-files aria-label="Add a picture of your art being made" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>Add a picture</span></label></div>
+              </fieldset>
+              <label class="tick"><input type="checkbox" name="own_work" /><span>It is all my own work. I made it, not AI, and nobody else owns any part of it.</span></label>
+              <label class="apply-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+              <p class="apply-error" data-error role="alert"></p>
+              <button class="artists-go" data-send>Send it</button>
+              <p class="apply-help">We only use what you send to decide. If it's a no, we delete all of it after 90 days. <a href="https://gaukauth.com/privacy">Privacy</a></p>
+              <noscript><p>This form needs JavaScript. You can email support@fortyanddeuce.com with your links instead.</p></noscript>
+            </form>
+          ) : <p class="apply-lead">{left === 0 ? 'Every place is taken. When one opens up, the form comes back.' : 'We are not taking applications at the moment. Check back soon.'}</p>}
+          <div data-done hidden tabindex="-1"><p class="apply-lead" data-done-text></p></div>
+        </section>
+      </div>
+    </main>
+    <script>
+      import '../scripts/artists.ts'
+    </script>
+  </Base>
+) : (
+  <Base title="Back in a minute | Forty&Deuce">
+    <main class="notice">
+      <h1>Back in a minute</h1>
+      <p class="muted">The shop is taking a short break. Please try again shortly.</p>
+    </main>
+  </Base>
+)}
