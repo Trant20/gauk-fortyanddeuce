@@ -17,6 +17,10 @@ export const LEGAL = [
 // The logo size GMC sends is a percentage (50 to 200). Anything else means the standard size.
 export const logoScale = (v: number | null | undefined): number => (typeof v === 'number' && Number.isFinite(v) && v >= 50 && v <= 200 ? v / 100 : 1)
 
+// The customer's account: their orders, messages and details, and for an artist their page. It lives on the members area every property shares, and is told which shop they
+// came from, so it opens in the shop's colours and offers the way back. The shop cannot see whether they are signed in, so the link never says "log in".
+export const accountHref = (here: URL): string => `https://gaukauth.com/account?${new URLSearchParams({ from: here.hostname, return: '/' })}`
+
 // Orders are kept in the customer's GAUK account, which every property shares: they sign in with the email they ordered with. It is told which shop they came
 // from, so it can offer the way back, and it can be asked to open one order.
 export function ordersHref(here: URL, to: { back?: string, order?: string } = {}): string {

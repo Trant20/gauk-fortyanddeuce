@@ -1,6 +1,6 @@
 ---
 import Brand from './Brand.astro'
-import { logoScale, ordersHref } from '../lib/config'
+import { accountHref, logoScale } from '../lib/config'
 import { MARKET_LABEL, type Market } from '../lib/markets'
 import type { MarketInfo, Storefront } from '../lib/catalogue'
 
@@ -17,7 +17,7 @@ const pill = Astro.url.pathname.replace(/\/$/, '') === '/artists' ? null : (stor
   {pill && <a class="artists-pill" href="/artists">{pill}</a>}
   <nav class="site-nav" aria-label="Main">
     <a class="shop-link" href="/">Shop</a>
-    <a href={ordersHref(Astro.url)}>My orders</a>
+    <a href={accountHref(Astro.url)}>My account</a>
     {markets.length > 0 && (
       <label class="shipto">
         <span class="shipto-label">Ship to</span>
