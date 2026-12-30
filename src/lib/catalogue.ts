@@ -1,6 +1,7 @@
 import type { ThumbAt } from './thumb'
 import { env } from 'cloudflare:workers'
 import type { Market } from './markets'
+import type { Front } from './front-card'
 
 // What GMC publishes for the shop. These types are the contract with GMC's catalogue address (lib/shop-catalogue.ts in GMC).
 // Fields marked optional are not sent by older GMC versions, so the shop still works when they are missing.
@@ -57,7 +58,7 @@ export interface HomeBands {
 }
 // The footer set in GMC. An older GMC does not send one, and then only the logo, the name and the legal links show.
 export interface ShopFooter { strip: string, about_title: string, about_text: string, columns: { title: string, text: string, links: { label: string, url: string }[] }[], small: string }
-export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer?: ShopFooter, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands }
+export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer?: ShopFooter, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands, front_card?: Front }
 export interface Page extends Card {
   headline: string | null
   ghost_word?: string | null
@@ -178,6 +179,12 @@ export async function getListing(): Promise<Listing> {
   const r = await ask<Listing>('', true)
   if (!r || 'moved' in r) throw new CatalogueDown('GMC has no such shop')
   return r.data
+}
+
+// The product list as a signed preview link shows it: with the promo card before its time. Null when the link is out of date or made up.
+export async function getListingPreview(token: string): Promise<Listing | null> {
+  const r = await ask<Listing>(`&preview=${encodeURIComponent(token)}`, false)
+  return r && !('moved' in r) && r.preview ? r.data : null
 }
 
 // A page, or { moved } when the address was passed on to another product (the shop sends the shopper there), or null when there is no such product.

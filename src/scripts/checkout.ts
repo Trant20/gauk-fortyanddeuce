@@ -154,6 +154,7 @@ function start(cart: HTMLElement): void {
     try { sessionStorage.setItem(EMAIL_KEY, e) } catch { /* only used to prefill */ }
     const key = `${secret}|${e}`
     if (key === emailSent) return
+    window.dispatchEvent(new CustomEvent('fd:details'))
     window.clearTimeout(emailTimer)
     emailTimer = window.setTimeout(() => {
       const sent = secret
@@ -213,6 +214,7 @@ function start(cart: HTMLElement): void {
   async function pay(extra: object = {}): Promise<void> {
     if (paying || !checkout || !secret || latest?.state !== 'ready' || running) return
     paying = true; refreshPay(); errorEl.textContent = ''
+    window.dispatchEvent(new CustomEvent('fd:paying'))
     const sessionId = sessionIdFrom(secret); const number = orderNumber
     const email = (carry.email ?? '').trim()
     try {

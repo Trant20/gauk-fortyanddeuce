@@ -68,8 +68,8 @@ function start(q: Quick): void {
     })
   }
 
-  function add(variantId: string): void {
-    window.dispatchEvent(new CustomEvent('fd:add', { detail: { variant_id: variantId, quantity: 1 } }))
+  function add(variantId: string, slug: string): void {
+    window.dispatchEvent(new CustomEvent('fd:add', { detail: { variant_id: variantId, quantity: 1, slug } }))
     close()
   }
 
@@ -133,7 +133,7 @@ function start(q: Quick): void {
     go.addEventListener('click', () => {
       const id = landing(o, market, currency(), c).variantId
       if (!id) { sizeRow.classList.add('nudge'); window.setTimeout(() => sizeRow.classList.remove('nudge'), 600); return }
-      add(id)
+      add(id, slugOf(s))
     })
     const foot = document.createElement('div'); foot.className = 'sheet-foot'; foot.append(...(card ? [go] : [price, go]))
     el.append(closeBtn)
@@ -164,7 +164,7 @@ function start(q: Quick): void {
     b.removeAttribute('aria-busy')
     // If the choices could not be fetched, the product page does the job.
     if (!o) { location.href = `/products/${encodeURIComponent(slug)}`; return }
-    if (!needsChoice(o, market)) { const id = onlyVariant(o, market); if (id) add(id); else location.href = `/products/${encodeURIComponent(slug)}`; return }
+    if (!needsChoice(o, market)) { const id = onlyVariant(o, market); if (id) add(id, slug); else location.href = `/products/${encodeURIComponent(slug)}`; return }
     open(s, o)
   })
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet) close() })

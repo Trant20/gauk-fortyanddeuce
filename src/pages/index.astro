@@ -4,23 +4,34 @@ import ArtPicker from '../components/ArtPicker.astro'
 import ProductCard from '../components/ProductCard.astro'
 import ShopFilter from '../components/ShopFilter.astro'
 import HomeBands from '../components/HomeBands.astro'
-import { CatalogueDown, collapseGroups, getListing, type Listing } from '../lib/catalogue'
+import { CatalogueDown, collapseGroups, getListing, getListingPreview, type Listing } from '../lib/catalogue'
 import { buildPicker } from '../lib/art-picker'
 import { buildFacets } from '../lib/facets'
+import { frontFor } from '../lib/front-card'
 import { marketFor } from '../lib/request-market'
 import { BUYING_OPEN } from '../lib/config'
 import '../styles/home.css'
 import '../styles/picker.css'
+import '../styles/front-card.css'
 import '../styles/shopbar.css'
 import '../styles/bands.css'
 
 // The shop front: straight into the art with nothing over it, then the product to see it on, then the usual product cards below.
 let listing: Listing | null = null
-try { listing = collapseGroups(await getListing()) } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
+// A signed link from GMC shows the promo card before it starts. One that is out of date just shows the shop.
+const token = Astro.url.searchParams.get('preview')
+let preview = false
+try {
+  const early = token ? await getListingPreview(token) : null
+  preview = early !== null
+  listing = collapseGroups(early ?? await getListing())
+} catch (e) { if (!(e instanceof CatalogueDown)) throw e }
 if (!listing) Astro.response.status = 503
 const { market } = marketFor(Astro)
 const store = listing?.storefront ?? null
 const picker = listing ? buildPicker(listing, market) : null
+if (preview) Astro.response.headers.set('Cache-Control', 'private, no-store')
+const front = frontFor(store?.front_card, Date.now(), ['q', 'f', 't'].some(k => Astro.url.searchParams.has(k)))
 // The market prices are shown in: the visitor's own when GMC sells there, otherwise the first market GMC sells in (the same rule as the product page).
 const shown = listing ? (market && listing.markets.some(m => m.market === market) ? market : (listing.markets[0]?.market ?? null)) : null
 // What the quick add to cart needs on the page: the market in use and the currencies. A product's colours, sizes and variants are fetched only when someone taps its cart button (src/pages/api/quick/[slug].ts).
@@ -30,8 +41,9 @@ const facets = listing ? buildFacets(listing) : []
 const filterTypes = listing ? (listing.types ?? []).filter(t => listing.products.some(p => p.type === t.key)) : []
 ---
 {listing ? (
-  <Base title="Forty&Deuce | Car art on heavyweight tees" description="Car art printed on heavyweight tees, made to order and shipped free." markets={listing.markets} market={market} storefront={store} overlay>
-    {picker && <ArtPicker picker={picker} bg={store?.home_hero_url ?? store?.hero_url ?? null} dark={store?.home_hero_url ? (store.home_hero_darkness ?? 60) : (store?.hero_darkness ?? 60)} />}
+  <Base title="Forty&Deuce | Car and bike art on tees, mugs and wall prints" description="Car and bike art on tees, hoodies, mugs, canvas, wood and alloy. Made to order and shipped free." markets={listing.markets} market={market} storefront={store} overlay preview={preview} previewNote="This is the promo card as it will look">
+    <h1 class="visually-hidden">Car and bike art on T-shirts, hoodies, mugs and wall prints</h1>
+    {picker && <ArtPicker picker={picker} bg={store?.home_hero_url ?? store?.hero_url ?? null} dark={store?.home_hero_url ? (store.home_hero_darkness ?? 60) : (store?.hero_darkness ?? 60)} front={front} />}
     <main class="wrap home-grid pick-below">
       {listing.products.length > 0 ? (
         <>

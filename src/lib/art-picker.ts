@@ -8,6 +8,7 @@ import type { ThumbAt } from './thumb'
 
 export interface PickVariant { type: string, slug: string, title: string, cover: string, at?: ThumbAt, from: Card['from'], price: string, grouped?: boolean }
 export interface PickArt { key: string, art: string, places: string[], variants: PickVariant[] }
+// label is short, because it sits under a small round picture: Hoodie, not Unisex Hoodie.
 export interface PickType { key: string, label: string }
 export interface Picker { arts: PickArt[], types: PickType[] }
 
@@ -15,6 +16,8 @@ function priceOf(card: Card, market: Market | null): string {
   const f = (market && card.from[market]) || card.from.US || Object.values(card.from)[0] || null
   return f ? `From ${money(f.price_minor, f.currency)}` : ''
 }
+
+export const shortLabel = (label: string): string => label.replace(/^unisex\s+/i, '').replace(/^tank top$/i, 'Tank')
 
 export function buildPicker(listing: Listing, market: Market | null): Picker | null {
   const labels = new Map((listing.types ?? []).map(t => [t.key, t.label]))
@@ -35,6 +38,6 @@ export function buildPicker(listing: Listing, market: Market | null): Picker | n
   const used = new Set(arts.flatMap(a => a.variants.map(v => v.type)))
   return {
     arts,
-    types: order.filter(k => used.has(k)).map(k => ({ key: k, label: labels.get(k) as string })),
+    types: order.filter(k => used.has(k)).map(k => ({ key: k, label: shortLabel(labels.get(k) as string) })),
   }
 }

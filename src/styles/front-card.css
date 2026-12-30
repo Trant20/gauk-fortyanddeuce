@@ -1,0 +1,39 @@
+/* The front card of the art carousel (src/components/FrontCard.astro). Sizes inside it follow the card's own width (cqw), so it reads the same on a phone and a big screen. */
+.front { z-index: 11; }   /* before the script has placed the cards they lie in one pile, with this one on top */
+.front .pic { position: relative; container-type: inline-size; }
+.slide.front.is-mid .pic { cursor: pointer; }
+.front-faces { position: absolute; inset: 0; }
+.front-faces img { position: absolute; inset: 0; visibility: hidden; }
+.front-faces img.on { visibility: visible; }
+.front-faces img.whole { object-fit: contain; }
+.front-shade { position: absolute; inset: 0; background: var(--bg); opacity: var(--dark, .6); transition: opacity .35s ease; }
+
+.front-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 3.4cqw, 20px); padding: 4cqw; text-align: center; }
+.front h2 { margin: 0; font-family: var(--display); font-weight: 900; font-size: var(--head); line-height: .92; letter-spacing: -.005em; text-transform: uppercase; color: var(--text); }
+.front h2 span { display: block; white-space: nowrap; }
+.front-text { margin: 0; max-width: 34ch; font-size: clamp(var(--text-sm), 3.4cqw, var(--text-xl)); font-weight: 500; line-height: 1.3; color: var(--text); }
+.front-go { max-width: 100%; margin-top: clamp(0px, 1cqw, 6px); }
+
+/* During the show the picture is clear, with one line across the bottom. */
+.front-say { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 14cqw 3cqw 4cqw; background: linear-gradient(to top, var(--bg) 20%, transparent); font-family: var(--display); font-weight: 900; font-size: 12.5cqw; line-height: 1; text-align: center; text-transform: uppercase; white-space: nowrap; color: var(--text); visibility: hidden; }
+.front[data-step="art"] .front-say, .front[data-step="thing"] .front-say { visibility: visible; animation: front-say .22s cubic-bezier(.2, .7, .2, 1) both; }
+.front[data-step="thing"] .front-say { animation-name: front-say-2; }
+.front[data-step="wait"] .front-shade, .front[data-step="art"] .front-shade, .front[data-step="thing"] .front-shade { opacity: 0; }
+.front[data-step="wait"] .front-in, .front[data-step="art"] .front-in, .front[data-step="thing"] .front-in { visibility: hidden; }
+.front[data-step="wait"]:not([data-play]) .front-shade { opacity: var(--dark, .6); }
+
+/* Each product turns over into place. */
+.front[data-step="thing"] .front-faces { animation: front-turn .34s ease-out both; }
+.front[data-step="thing"].odd .front-faces { animation-name: front-turn-2; }
+
+/* The headline lands a line at a time, then the small line and the button. */
+.front[data-step="end"] h2 span, .front[data-step="end"] .front-text, .front[data-step="end"] .front-go { animation: front-land .42s cubic-bezier(.2, .9, .25, 1.15) both; animation-delay: calc(var(--n) * 90ms); }
+
+/* Until the script has taken over, the words wait, so they do not flash up before the carousel turns. If it never does, they come in by themselves. */
+@media (prefers-reduced-motion: no-preference) { .front:not([data-step]) .front-in { animation: fade .3s 4s both; } }
+
+@keyframes front-say { from { transform: translateY(30%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes front-say-2 { from { transform: translateY(30%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes front-turn { from { transform: rotateY(80deg); } to { transform: none; } }
+@keyframes front-turn-2 { from { transform: rotateY(-80deg); } to { transform: none; } }
+@keyframes front-land { from { transform: scale(1.35); opacity: 0; } to { transform: none; opacity: 1; } }

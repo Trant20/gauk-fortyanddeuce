@@ -1,6 +1,7 @@
 import './quick-add'
 import './dock'
 import './filter'
+import { frontPlayer } from './front-card'
 
 // The art picker (src/components/ArtPicker.astro): flow through the art. The Collection filter above the cards (scripts/filter.ts) narrows it, and the Product filter picks what it is shown on.
 // The page is complete without this. Here we only place what the server already drew, and turn the ring.
@@ -21,6 +22,9 @@ function start(root: HTMLElement): void {
   const bar = document.querySelector<HTMLElement>('[data-shopbar]')
   let chosen = (bar?.dataset.sel ?? '').split(' ').filter(Boolean) // the branches chosen in the filter (one for each of its trees): only art filed in all of them is in the ring
   let kind = '' // what the art is shown on: nothing (the art itself), or a product type. It stays as you swipe.
+  // The front card (src/components/FrontCard.astro) is the first card, when there is one. It is not art: a product cannot be shown on it, and the full screen view passes it by.
+  const front = slides.find(s => s.dataset.front !== undefined) ?? null
+  const player = front ? frontPlayer(front) : null
   let list: HTMLElement[] = []
   let at = 0
 
@@ -40,6 +44,7 @@ function start(root: HTMLElement): void {
 
   // Only the middle tile shows the product picture; every other tile stays as the art. A tile turns over when its face changes.
   function face(s: HTMLElement, want: HTMLImageElement | null): void {
+    if (s === front) return
     const now = s.querySelector<HTMLImageElement>('.scene:not([hidden])')
     if (now === want) return
     s.querySelector<HTMLElement>('.art')!.hidden = !!want
@@ -62,6 +67,8 @@ function start(root: HTMLElement): void {
       s.classList.toggle('is-mid', d === 0)
       s.classList.toggle('is-far', a > reach)
       s.setAttribute('aria-hidden', String(d !== 0))
+      if (s === front) s.querySelector<HTMLElement>('.front-in')!.inert = d !== 0 // its button cannot be reached while the card is to one side, but a tap still brings the card back
+      if (a <= reach + 1) s.querySelectorAll<HTMLImageElement>('.art[loading="lazy"]').forEach((i) => { i.loading = 'eager' })
       const buy = s.querySelector<HTMLElement>('.slide-buy')
       const go = buy?.querySelector<HTMLAnchorElement>('.slide-go')
       const scene = sceneOf(s, kind)
@@ -71,7 +78,8 @@ function start(root: HTMLElement): void {
       }
       face(s, d === 0 ? scene : null)
     })
-    const mid = list[at]
+    // Under the front card the row shows the first artwork, which is where a tap on it goes.
+    const mid = list[at] === front ? list[at + 1] : list[at]
     for (const b of kinds) {
       const k = b.dataset.kind ?? ''
       const img = b.querySelector<HTMLImageElement>('img')
@@ -90,6 +98,7 @@ function start(root: HTMLElement): void {
   async function chooseKind(k: string): Promise<void> {
     if (k === kind) return
     kind = k
+    leaveFront()
     for (const b of kinds) b.setAttribute('aria-pressed', String((b.dataset.kind ?? '') === kind))
     const scenes = k ? slides.flatMap(s => { const i = sceneOf(s, k); return i ? [i] : [] }) : []
     // Load the pictures first so the turn-over never shows a blank.
@@ -100,20 +109,21 @@ function start(root: HTMLElement): void {
 
   // Full screen view of the art in the middle. Arrows and the keys move along without closing it.
   function showBox(): void {
-    const img = list[at]?.querySelector<HTMLImageElement>('.pic img:not([hidden])')
+    const img = list[at] === front ? null : list[at]?.querySelector<HTMLImageElement>('.pic img:not([hidden])')
     if (boxImg && img) boxImg.src = img.currentSrc || img.src
   }
   function openBox(): void {
-    if (!box || list.length === 0 || typeof box.showModal !== 'function') return
+    if (!box || list.length === 0 || list[at] === front || typeof box.showModal !== 'function') return
     showBox()
     box.showModal()
   }
   if (box) {
     box.querySelectorAll<HTMLElement>('[data-lb-close]').forEach(b => b.addEventListener('click', () => box.close()))
-    box.querySelectorAll<HTMLElement>('[data-lb-dir]').forEach(b => b.addEventListener('click', () => { move(at + Number(b.dataset.lbDir)); showBox() }))
+    const turn = (by: number): void => { move(at + by); if (list[at] === front) move(at + by); showBox() }
+    box.querySelectorAll<HTMLElement>('[data-lb-dir]').forEach(b => b.addEventListener('click', () => turn(Number(b.dataset.lbDir))))
     box.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { move(at + 1); showBox() }
-      if (e.key === 'ArrowLeft') { move(at - 1); showBox() }
+      if (e.key === 'ArrowRight') turn(1)
+      if (e.key === 'ArrowLeft') turn(-1)
     })
     box.addEventListener('click', (e) => { if (e.target === box) box.close() })
   }
@@ -124,12 +134,17 @@ function start(root: HTMLElement): void {
     const next = n >= 7 ? ((to % n) + n) % n : Math.max(0, Math.min(n - 1, to))
     if (next === at) return
     at = next
+    player?.finish()
     place()
   }
+
+  // From the front card to the first artwork.
+  function leaveFront(): void { if (front && list[at] === front) move(at + 1) }
 
   // Choosing a product here sets the Product filter too (the art alone means all products), so the row and the filter agree.
   kinds.forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.kind ?? ''
+    leaveFront()
     void chooseKind(k)
     window.dispatchEvent(new CustomEvent('fd:kind', { detail: { kind: k } }))
   }))
@@ -175,6 +190,15 @@ function start(root: HTMLElement): void {
     const slide = (e.target as HTMLElement).closest<HTMLElement>('.slide')
     if (moved) { e.preventDefault(); moved = false; return }
     if (!slide) return
+    // The whole front card works as its button. A tap during the show goes to the end of it, and the button with no address brings up the art.
+    if (slide === front && list[at] === front) {
+      const go = front.querySelector<HTMLAnchorElement>('[data-front-go]')
+      const onGo = !!go && go.contains(e.target as Node)
+      if (player?.playing()) { e.preventDefault(); player.finish(); return }
+      if (!onGo) { if (go) go.click(); else leaveFront(); return }
+      if (go.dataset.frontGo === 'art') { e.preventDefault(); leaveFront() }
+      return
+    }
     const i = list.indexOf(slide)
     if (i === at) openBox()
     else if (i >= 0) move(i)
@@ -188,7 +212,7 @@ function start(root: HTMLElement): void {
   function intro(): void {
     const n = list.length
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (calm || n < 3 || !flow) return
+    if (calm || n < 3 || !flow) { player?.play(); return }
     const w = list[0].offsetWidth || 240
     const r = Math.min(w * 3.2, Math.max(w * 0.9, (w * 0.62) / (2 * Math.tan(Math.PI / n))))
     flow.style.setProperty('--r', `${r}px`)
@@ -210,6 +234,7 @@ function start(root: HTMLElement): void {
       flow!.style.removeProperty('--grow')
       flow!.classList.add('settle')
       flow!.classList.remove('intro')
+      if (front && list[at] === front) window.setTimeout(() => player?.play(), 350)
       window.setTimeout(() => flow!.classList.remove('settle'), 1100)
     }
     requestAnimationFrame(tick)
