@@ -4,7 +4,8 @@
 .hero .shade { position: absolute; inset: 0; background: var(--bg); }
 .hero .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 38% 48%, rgba(10,10,9,0) 0%, rgba(10,10,9,.78) 72%); }
 .hero .fadeout { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(to bottom, rgba(10,10,9,0), var(--bar)); }
-.hero .ghost { position: absolute; left: 2%; bottom: -10px; font-family: var(--display); font-weight: 900; font-size: clamp(90px, 25vw, 360px); line-height: .8; letter-spacing: -.01em; color: rgba(236,231,220,.07); white-space: nowrap; pointer-events: none; user-select: none; }
+/* The big word is as large as the screen allows: a long one (--len letters) is set smaller, so all of it shows. */
+.hero .ghost { position: absolute; left: 2%; bottom: -10px; font-family: var(--display); font-weight: 900; font-size: min(25vw, 360px, calc(192vw / var(--len, 5))); line-height: .8; letter-spacing: -.01em; color: rgba(236,231,220,.07); white-space: nowrap; pointer-events: none; user-select: none; }
 .hero .art { position: relative; width: 100%; animation: drop .9s cubic-bezier(.2,.8,.2,1) both; }
 .art canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 36px 36px rgba(0,0,0,.65)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Black art with no white version to show is drawn as white, so it reads on the dark hero. */
@@ -117,8 +118,9 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .priceline .amount { font-family: var(--display); font-weight: 800; font-size: 34px; color: var(--accent); }
 .priceline .rest { color: var(--muted); }
 .options { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
-.options .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.options .label { width: 80px; font-size: var(--text-md); color: var(--muted); }
+/* The choices keep to their own column, so a second line of sizes starts under the first and not under the label. */
+.options .row { position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-left: 90px; }
+.options .label { position: absolute; left: 0; top: 0; width: 80px; line-height: var(--tap); font-size: var(--text-md); color: var(--muted); }
 .swatch { width: var(--tap); height: var(--tap); border-radius: 50%; border: 1px solid var(--line-3); padding: 0; }
 .swatch[hidden], .options .row[hidden] { display: none; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bar), 0 0 0 5px var(--accent); }

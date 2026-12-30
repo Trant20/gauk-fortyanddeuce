@@ -164,6 +164,7 @@ function start(root: HTMLElement): void {
   // Drag or swipe: every slide's width of travel moves one along. A tap on a side slide brings it to the middle; a tap on the middle one opens it.
   let startX = 0
   let lastX = 0
+  let stepped = false
   let dragging = false
   let moved = false
   let down = false
@@ -172,7 +173,7 @@ function start(root: HTMLElement): void {
   const stepPx = (): number => Math.max(48, (list[0]?.offsetWidth ?? 240) * 0.45)
   flow.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('.flow-arrow')) return
-    down = true; dragging = false; moved = false; startX = lastX = e.clientX
+    down = true; dragging = false; moved = false; stepped = false; startX = lastX = e.clientX
   })
   flow.addEventListener('pointermove', (e) => {
     if (!down) return
@@ -182,11 +183,19 @@ function start(root: HTMLElement): void {
     }
     if (!dragging) return
     const dx = e.clientX - lastX
-    if (Math.abs(dx) >= stepPx()) { move(at + (dx < 0 ? 1 : -1)); lastX = e.clientX }
+    if (Math.abs(dx) >= stepPx()) { move(at + (dx < 0 ? 1 : -1)); lastX = e.clientX; stepped = true }
   })
   const end = (): void => { down = false; dragging = false }
+  // A short flick is one step too. Without this only a long swipe would move the art.
+  const lift = (e: PointerEvent): void => {
+    const dx = e.clientX - startX
+    if (dragging && !stepped && Math.abs(dx) >= 24) move(at + (dx < 0 ? 1 : -1))
+    end()
+  }
+  // Once a finger is moving the art sideways the page stays still, however it wanders up or down.
+  flow.addEventListener('touchmove', (e) => { if (dragging && e.cancelable) e.preventDefault() }, { passive: false })
   flow.addEventListener('dragstart', (e) => e.preventDefault())
-  flow.addEventListener('pointerup', end)
+  flow.addEventListener('pointerup', lift)
   flow.addEventListener('pointercancel', end)
   flow.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('.slide-buy, .slide-sheet')) return

@@ -67,7 +67,7 @@ const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type'
       <div class="vignette"></div>
       <div class="fadeout"></div>
       <div class="roomfade" style={`--dark:${page.storefront.hero_darkness / 100}`}></div>
-      {page.ghost_word && <div class="ghost" aria-hidden="true">{page.ghost_word.toUpperCase()}</div>}
+      {page.ghost_word && <div class="ghost" aria-hidden="true" style={`--len:${page.ghost_word.length}`}>{page.ghost_word.toUpperCase()}</div>}
       {art && (
         <div class:list={['art', { 'make-white': art.on_light === true && !art.hero }]} data-parallax="art" style={`--art-scale: ${(art.scale ?? 100) / 100}`}>
           <canvas data-art={(art.hero ?? art).preview_url} width={Math.min(900, (art.hero ?? art).width_px)} height={Math.round(Math.min(900, (art.hero ?? art).width_px) * (art.hero ?? art).height_px / (art.hero ?? art).width_px)} role="img" aria-label={page.title}></canvas>

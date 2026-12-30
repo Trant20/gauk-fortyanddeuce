@@ -21,7 +21,7 @@ export function nudger(flow: HTMLElement, free: () => boolean): Nudger {
     const r = flow.getBoundingClientRect()
     const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0)
     return document.visibilityState === 'visible' && seen > r.height * 0.6 && free()
-      && !document.body.classList.contains('cart-open') && !document.querySelector('dialog[open], .slide-sheet') && !flow.querySelector('.is-mid a:hover, .is-mid .slide-add:hover')
+      && !document.body.classList.contains('cart-open') && !document.querySelector('dialog[open], .slide-sheet, .sb-lock') && !flow.querySelector('.is-mid a:hover, .is-mid .slide-add:hover')
   }
   function next(): void {
     window.clearTimeout(timer)
