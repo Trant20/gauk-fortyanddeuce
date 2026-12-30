@@ -113,7 +113,6 @@ function start(form: HTMLFormElement): void {
     if (value('about').length < 50) return at('about', 'Tell us a bit more about you and your art. A few sentences.')
     if (sending > 0) return { text: 'Your pictures are still uploading. Give them a moment.', at: send }
     if (shots.piece.list.length < pieces) return { text: `Add ${pieces} pieces of your art. ${shots.piece.list.length === 0 ? '' : `${pieces - shots.piece.list.length} to go.`}`.trim(), at: need(shots.piece.box, '[data-files]') }
-    if (shots.making.list.length === 0) return { text: 'Add one picture of your art being made.', at: need(shots.making.box, '[data-files]') }
     if (!field('own_work').checked) return at('own_work', 'Please confirm that it is all your own work.')
     return null
   }

@@ -58,7 +58,7 @@ export interface HomeBands {
 }
 // The footer set in GMC. An older GMC does not send one, and then only the logo, the name and the legal links show.
 export interface ShopFooter { strip: string, about_title: string, about_text: string, columns: { title: string, text: string, links: { label: string, url: string }[] }[], small: string }
-export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer?: ShopFooter, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands, front_card?: Front }
+export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer?: ShopFooter, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands, front_card?: Front, artists_pill?: string | null }
 export interface Page extends Card {
   headline: string | null
   ghost_word?: string | null

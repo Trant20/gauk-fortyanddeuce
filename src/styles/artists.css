@@ -26,6 +26,7 @@
 .apply-lead { margin: 0; color: var(--muted); font-size: var(--text-lg); }
 .apply .f { display: flex; flex-direction: column; gap: 6px; }
 .apply .f > span, .apply legend { padding: 0; font-weight: 600; font-size: var(--text-lg); }
+.apply-maybe { color: var(--muted); font-weight: 400; }
 .apply fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .apply-help { margin: 2px 0 12px; color: var(--muted); font-size: var(--text-md); }
 .apply form > .apply-help { margin: -10px 0 0; }
