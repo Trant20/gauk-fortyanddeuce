@@ -7,10 +7,10 @@
 .home-hero p { margin: 14px 0 0; font-size: var(--text-xl); color: var(--muted); }
 .home-grid { padding-top: 56px; padding-bottom: 80px; }
 
-/* The way in to Print your own ride, between the art and the products. */
-.ride-band { display: block; background: var(--accent); color: var(--accent-ink); }
-.ride-band:hover { color: var(--accent-ink); filter: brightness(1.06); }
-.ride-band .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding-top: 30px; padding-bottom: 30px; }
-.ride-band strong { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 4.4vw, 58px); line-height: .95; }
-.ride-band .wrap > span { flex: 1 1 280px; font-size: var(--text-xl); }
-.ride-band b { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; background: var(--accent-ink); border-radius: var(--radius); color: var(--accent); font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: .04em; }
+/* The way in to Make your own, between the art and the products. */
+.make-band { display: block; background: var(--accent); color: var(--accent-ink); }
+.make-band:hover { color: var(--accent-ink); filter: brightness(1.06); }
+.make-band .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding-top: 30px; padding-bottom: 30px; }
+.make-band strong { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 4.4vw, 58px); line-height: .95; }
+.make-band .wrap > span { flex: 1 1 280px; font-size: var(--text-xl); }
+.make-band b { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; background: var(--accent-ink); border-radius: var(--radius); color: var(--accent); font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: .04em; }

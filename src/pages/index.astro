@@ -44,7 +44,7 @@ const filterTypes = listing ? (listing.types ?? []).filter(t => listing.products
   <Base title="Forty&Deuce | Car and bike art on tees, mugs and wall prints" description="Car and bike art on tees, hoodies, mugs, canvas, wood and alloy. Made to order and shipped free." markets={listing.markets} market={market} storefront={store} overlay preview={preview} previewNote="This is the promo card as it will look">
     <h1 class="visually-hidden">Car and bike art on T-shirts, hoodies, mugs and wall prints</h1>
     {picker && <ArtPicker picker={picker} bg={store?.home_hero_url ?? store?.hero_url ?? null} dark={store?.home_hero_url ? (store.home_hero_darkness ?? 60) : (store?.hero_darkness ?? 60)} front={front} />}
-    {store?.rides && <a class="ride-band" href="/print-your-ride"><span class="wrap"><strong>Got a ride of your own?</strong><span>Drop in a photo and we print it on canvas, wood, alloy, a mug or a tee.</span><b>Print your ride</b></span></a>}
+    {store?.rides && <a class="make-band" href="/make-your-own"><span class="wrap"><strong>Make your own</strong><span>Your photo, your art or your words on canvas, wood, alloy, a mug or a tee.</span><b>Start making</b></span></a>}
     <main class="wrap home-grid pick-below">
       {listing.products.length > 0 ? (
         <>
