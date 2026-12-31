@@ -14,6 +14,8 @@ const KEPT = 'fd_make'
 const TOKEN = /^[A-Za-z0-9_-]{43}$/
 const WAIT = 500
 const SMALLEST_MM = 2   // the shortest capitals that print cleanly, the same as GMC allows
+const LOOK_W = 48, LOOK_H = 24   // how finely the picture behind some words is looked at
+const LIGHT_INK = '#ffffff', DARK_INK = '#0a0a09'   // black or white words, the same two GMC prints
 const SHARP = 200   // photo pixels for each printed inch, from here up it looks crisp close to
 const GMC = document.body.dataset.gmc ?? '', SHOP = document.body.dataset.shop ?? ''
 
@@ -111,10 +113,12 @@ function start(setup: Setup): void {
       if (!img) return 'Your picture could not be shown. Please try again.'
       if (pic.src.startsWith('blob:')) URL.revokeObjectURL(pic.src)
       pic.src = ghost.src = URL.createObjectURL(img)
+      await pic.decode().catch(() => undefined)
+      if (thisRun !== openRun) return null
     } else if (!say && !mine?.look?.say) { forget(); return 'Type your words again and carry on.' }
     token = t; photo = r.data; words = null; grabbed = 'pic'
     own.checked = false; error.textContent = ''; shot.hidden = true
-    startBox.hidden = true; studio.hidden = true; work.hidden = false
+    startBox.hidden = true; shut(); work.hidden = false
     const p = setup.products.find(x => x.key === mine?.product)
     if (mine?.look && p) {
       product = p; type = p.types.find(x => x.key === mine.type) ?? p.types[0]; colour = mine.colour ?? null; option = type.options.find(o => o.id === mine.option) ?? type.options[0]
@@ -131,7 +135,7 @@ function start(setup: Setup): void {
   for (const e of ['dragenter', 'dragover']) drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add('is-over') })
   for (const e of ['dragleave', 'drop']) drop.addEventListener(e, () => drop.classList.remove('is-over'))
   drop.addEventListener('drop', (e) => { e.preventDefault(); const f = (e as DragEvent).dataTransfer?.files[0]; if (f) void take(f) })
-  $('[data-again]').addEventListener('click', () => { openRun++; turn++; busy = false; forget(); token = ''; work.hidden = true; studio.hidden = true; startBox.hidden = false; look = { ...START }; words = null; idle(); window.scrollTo({ top: 0 }); file.focus({ preventScroll: true }) })
+  $('[data-again]').addEventListener('click', () => { openRun++; turn++; busy = false; forget(); token = ''; work.hidden = true; shut(); startBox.hidden = false; look = { ...START }; words = null; idle(); window.scrollTo({ top: 0 }); file.focus({ preventScroll: true }) })
 
   // ---- what it is on
   const wall = (): boolean => product.kind === 'wall'
@@ -171,7 +175,7 @@ function start(setup: Setup): void {
     press('[data-product]', 'product', product.key); press('[data-tone]', 'tone', look.tone); press('[data-finish]', 'finish', look.finish)
     const shapes = $('[data-shapes]')
     shapes.hidden = product.types.length < 2
-    shapes.replaceChildren(...product.types.map(t => pick(t.shape ? t.shape.charAt(0).toUpperCase() + t.shape.slice(1) : t.key, t === type, () => { type = t; look = { ...look, fit: look.fit === 'free' ? opening() : look.fit, z: 1, cx: 50, cy: 50 }; draw(true) })))
+    shapes.replaceChildren(...product.types.map(t => pick(t.shape ? t.shape.charAt(0).toUpperCase() + t.shape.slice(1) : t.key, t === type, () => { type = t; look = { ...look, fit: look.fit === 'free' ? opening() : look.fit, z: 1, cx: 50, cy: 50 }; draw(true); freshen() })))
     sayControls()
     $('[data-colours]').hidden = product.colours.length < 2
     $('[data-colour-name]').textContent = product.colours.find(c => c.key === colour)?.label ?? ''
@@ -180,7 +184,7 @@ function start(setup: Setup): void {
     const same = sizes.find(o => o.size === option.size && o.label === option.label)
     option = (same && can.includes(same) ? same : null) ?? can[0] ?? same ?? sizes[0] ?? type.options[0]
     $('[data-sizes]').replaceChildren(...sizes.map((o) => {
-      const fits = sharp(o), here = !m || o.prices[m] !== undefined, b = pick(o.label, o === option && can.length > 0, () => { option = o; draw(wall()) })
+      const fits = sharp(o), here = !m || o.prices[m] !== undefined, b = pick(o.label, o === option && can.length > 0, () => { option = o; draw(wall()); freshen() })
       b.disabled = !fits || !here; if (!fits) b.title = tiny(stageOf(o)) ? 'The small words would be too small to print' : 'Your picture is not sharp enough for this size'; else if (!here) b.title = 'Not sold where you are'
       return b
     }))
@@ -192,7 +196,9 @@ function start(setup: Setup): void {
     add.textContent = can.length === 0 ? tiny(stage()) ? 'The small words are too small' : 'Not sharp enough to print' : price !== undefined && m ? `Add to cart, ${money(price, setup.currency[m] ?? '')}` : 'Add to cart'
     lay(); if (picture) later(); if (token) keep()
   }
-  const now = (): object => ({ token, product: type.key, option: option.id, look: { ...look, name: '', year: '' } })
+  // Words over a picture go to GMC in the colour shown here, so the print always matches the board.
+  const inked = (): Say | null => (look.say && overlaid() && look.say.ink === 'auto' ? { ...look.say, ink: behind() ? LIGHT_INK : DARK_INK } : look.say)
+  const now = (): object => ({ token, product: type.key, option: option.id, look: { ...look, say: inked(), name: '', year: '' } })
 
   // ---- the print, drawn as it will come out
   const pc = (n: number, of: number): string => `${(100 * n) / of}%`
@@ -286,9 +292,9 @@ function start(setup: Setup): void {
   for (const n of ['pointerup', 'pointercancel']) table.addEventListener(n, (e) => {
     if (!fingers.delete((e as PointerEvent).pointerId)) return
     if (fingers.size > 0) { hold(''); return }
-    held = null; table.classList.remove('is-held'); draw(true)
+    held = null; table.classList.remove('is-held'); draw(true); freshen()
   })
-  const nudge = (r: Box, snap: boolean): void => { letGo(stage(), r, snap); draw(true) }
+  const nudge = (r: Box, snap: boolean): void => { letGo(stage(), r, snap); draw(true); freshen() }
   grip.addEventListener('keydown', (e) => {
     const s = stage(), r = dragged(s), step = (e.shiftKey ? 5 : 0.5) * s.w / 100, by: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }, d = by[e.key]
     if (d) nudge({ ...r, x: r.x + d[0], y: r.y + d[1] }, false)
@@ -298,9 +304,12 @@ function start(setup: Setup): void {
     e.preventDefault()
   })
   slider.addEventListener('input', () => { const s = stage(), r = dragged(s), [lo, hi] = ends(s); nudge(scaled(r, (lo * Math.pow(hi / lo, Number(slider.value) / 100)) / r.w), true) })
-  for (const b of all('[data-fit]')) b.addEventListener('click', () => { look = { ...look, fit: b.dataset.fit as Fit, z: 1, cx: 50, cy: 50 }; draw(true) })
+  for (const b of all('[data-fit]')) b.addEventListener('click', () => { look = { ...look, fit: b.dataset.fit as Fit, z: 1, cx: 50, cy: 50 }; draw(true); freshen() })
   $('[data-centre]').addEventListener('click', () => { const s = stage(), r = dragged(s), b = wall() && !saying() ? photoBox(look.finish, s.w, s.h) : { x: 0, y: 0, w: s.w, h: s.h }; nudge({ ...r, x: b.x + (b.w - r.w) / 2, y: b.y + (b.h - r.h) / 2 }, true) })
   new ResizeObserver(() => { if (token) lay() }).observe(table)
+  // The print and the room stay in sight while the choices scroll. When both are too tall for the window, they stop once the room is all in view.
+  const left = $('[data-left]'), stick = (): void => left.style.setProperty('--room-stop', `${Math.min(0, window.innerHeight - left.offsetHeight - 108)}px`)
+  new ResizeObserver(stick).observe(left); window.addEventListener('resize', stick)
   void document.fonts?.ready.then(() => { if (token) lay() })
 
   // ---- the room
@@ -339,9 +348,21 @@ function start(setup: Setup): void {
   window.addEventListener('fd:market', () => { if (token) draw(false) })
 
   // ---- words
-  // What is behind them, for words with no colour of their own: dark cloth, a dark background, or a picture, which white reads best over.
+  // What is behind them, for words with no colour of their own: the cloth, the background, or whatever part of the picture they are sitting on.
   const dim = (hex: string): boolean => 0.2126 * parseInt(hex.slice(1, 3), 16) + 0.7152 * parseInt(hex.slice(3, 5), 16) + 0.0722 * parseInt(hex.slice(5, 7), 16) < 128
-  const behind = (): boolean => (wall() ? hasPhoto() || dim(look.bg) : product.colours.find(c => c.key === colour)?.dark ?? false)
+  const eye = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  function behind(): boolean {
+    const plain = wall() ? dim(look.bg) : product.colours.find(c => c.key === colour)?.dark ?? false
+    if (!hasPhoto() || !eye || !pic.complete || pic.naturalWidth === 0) return plain
+    const s = stage(), r = rectOf(s, look), w = sayRect(s.w, s.h, words?.ratio ?? 2.4, look.say ?? { z: 0.7, x: 50, y: 82 }), kx = LOOK_W / w.w, ky = LOOK_H / w.h
+    eye.canvas.width = LOOK_W; eye.canvas.height = LOOK_H
+    eye.fillStyle = wall() ? look.bg : plain ? '#0a0a09' : '#ffffff'; eye.fillRect(0, 0, LOOK_W, LOOK_H)
+    eye.drawImage(pic, (r.x - w.x) * kx, (r.y - w.y) * ky, r.w * kx, r.h * ky)
+    const d = eye.getImageData(0, 0, LOOK_W, LOOK_H).data
+    let sum = 0
+    for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]
+    return sum / (d.length / 4) < 140
+  }
   let drawnFor = '', turn = 0
   // Has the words drawn for the board. Asked again when what is behind them changes from light to dark.
   async function setWords(say: Say): Promise<string | null> {
@@ -377,15 +398,23 @@ function start(setup: Setup): void {
   $('[data-worn]').addEventListener('click', () => { if (look.say) void change({ ...look.say, worn: !look.say.worn }) })
   $('[data-say-off]').addEventListener('click', () => { look = { ...look, say: null }; words = null; grabbed = 'pic'; draw(true) })
 
-  // The studio: what they typed, designed every way we know. Tap one to use it.
+  // The studio: what they typed, designed every way we know. Tap one to use it. It starts as a page of its own, but once there is a print it opens beside it,
+  // so the words are seen landing on the print and nobody is taken away from what they are making.
+  const home = studio.parentElement as HTMLElement, panel = $('[data-panel]'), backTo = $('[data-studio-back]')
+  const beside = (): boolean => studio.parentElement === panel
+  function shut(): void { round2++; window.clearTimeout(typing); studio.hidden = true; work.classList.remove('is-wording'); home.insertBefore(studio, work) }
+  const toStudio = (): void => { if (beside()) studio.scrollIntoView({ block: 'start' }); else window.scrollTo({ top: 0 }) }
   let bigs = '', like: string | null = null, round2 = 0, typing: number | undefined
   function openStudio(text: string, style: string | null = null): void {
-    startBox.hidden = true; work.hidden = true; studio.hidden = false
-    wordsText.value = text; bigs = look.say && look.say.text === text ? look.say.big : ''; like = style; studioError.textContent = ''; wallOf.replaceChildren()
-    window.scrollTo({ top: 0 })
-    if (text) void design(); else wordsText.focus()
+    startBox.hidden = true; studio.hidden = false
+    if (token) { panel.prepend(studio); work.classList.add('is-wording') } else work.hidden = true
+    backTo.textContent = token ? 'Done' : 'Back'
+    wordsText.value = text; bigs = look.say && look.say.text === text ? look.say.big : ''; like = style; studioError.textContent = ''; wallOf.replaceChildren(); $('[data-bigs-box]').hidden = $('[data-like-box]').hidden = true
+    toStudio()
+    if (text) void design(); else wordsText.focus({ preventScroll: true })
   }
-  async function design(): Promise<void> {
+  // With land, the words were changed, so what is on the print changes with them, in the style it is in.
+  async function design(land = false): Promise<void> {
     const text = wordsText.value.trim(), mine = ++round2
     if (text === '') { wallOf.replaceChildren(); $('[data-bigs-box]').hidden = true; return }
     wallOf.classList.add('is-thinking')
@@ -398,35 +427,46 @@ function start(setup: Setup): void {
     bigs = r.data.big
     const typed = r.data.designs[0]?.say.text.split(' ') ?? []
     $('[data-bigs-box]').hidden = typed.length < 2
-    $('[data-bigs]').replaceChildren(...typed.map((w, i) => pick(w, bigs[i] === '1', () => { bigs = [...bigs].map((b, j) => (j === i ? (b === '1' ? '0' : '1') : b)).join(''); void design() })))
+    $('[data-bigs]').replaceChildren(...typed.map((w, i) => pick(w, bigs[i] === '1', () => { bigs = [...bigs].map((b, j) => (j === i ? (b === '1' ? '0' : '1') : b)).join(''); void design(true) })))
     $('[data-like-box]').hidden = like === null; $('[data-like-title]').textContent = like ? r.data.designs[0]?.label ?? '' : ''
     wallOf.dataset.behind = dark ? 'dark' : 'light'
     wallOf.replaceChildren(...r.data.designs.map((d) => {
       const card = document.createElement('div'), use = document.createElement('button'), img = document.createElement('img'), foot = document.createElement('div'), name = document.createElement('span')
-      card.className = 'make-card'; use.type = 'button'; use.className = 'make-use'; use.setAttribute('aria-label', `Use ${d.label}`); img.src = d.picture; img.alt = `${d.say.text}, ${d.label}`; use.append(img); name.textContent = d.label
+      card.className = 'make-card'; card.dataset.is = nameOf(d.say); use.type = 'button'; use.className = 'make-use'; use.setAttribute('aria-label', `Use ${d.label}`); img.src = d.picture; img.alt = `${d.say.text}, ${d.label}`; use.append(img); name.textContent = d.label
       use.addEventListener('click', () => { void useIt(d) })
       foot.append(name)
-      if (!like) { const more = document.createElement('button'); more.type = 'button'; more.textContent = 'More like this'; more.addEventListener('click', () => { like = d.say.style; void design(); window.scrollTo({ top: 0 }) }); foot.append(more) }
+      if (!like) { const more = document.createElement('button'); more.type = 'button'; more.textContent = 'More like this'; more.addEventListener('click', () => { like = d.say.style; void design(); toStudio() }); foot.append(more) }
       card.append(use, foot)
       return card
     }))
+    mark()
+    if (land && beside()) await useIt(r.data.designs.find(d => look.say && nameOf(d.say) === nameOf(look.say)) ?? r.data.designs.find(d => d.say.style === look.say?.style) ?? r.data.designs[0])
   }
+  const nameOf = (s: Say): string => `${s.style} ${s.font} ${s.v}`
+  const mark = (): void => { for (const c of all('.make-card')) c.classList.toggle('is-on', beside() && look.say !== null && c.dataset.is === nameOf(look.say)) }
   async function useIt(d: Shown): Promise<void> {
-    wallOf.classList.add('is-thinking')
     const say = { ...d.say, ...(look.say ? { z: look.say.z, x: look.say.x, y: look.say.y } : { z: 0.7, x: 50, y: 82 }) }
     let bad: string | null
-    if (token) { look = { ...look, say }; bad = await setWords(say); if (!bad) { studio.hidden = true; work.hidden = false; grabbed = 'say'; draw(true); window.scrollTo({ top: 0 }) } }
-    else { const go = await ask<{ token: string }>('', { words: true }); bad = 'error' in go ? go.error : await open(go.data.token, say) }
+    if (token) {
+      // The small one goes on the print at once, and the sharp one takes its place.
+      const t = token
+      look = { ...look, say }; words = { ratio: d.ratio, small: d.small }; grabbed = 'say'
+      if (hasPhoto()) sayPic.src = d.picture; else pic.src = ghost.src = d.picture
+      mark(); lay()
+      bad = await setWords(say)
+      if (t !== token) return
+      if (!bad) draw(true)
+    } else { wallOf.classList.add('is-thinking'); const go = await ask<{ token: string }>('', { words: true }); bad = 'error' in go ? go.error : await open(go.data.token, say) }
     wallOf.classList.remove('is-thinking')
     studioError.textContent = bad ?? ''
   }
   $<HTMLFormElement>('[data-type]').addEventListener('submit', (e) => { e.preventDefault(); openStudio($<HTMLInputElement>('[data-first]').value.trim()) })
-  wordsText.addEventListener('input', () => { bigs = ''; window.clearTimeout(typing); typing = window.setTimeout(() => { void design() }, 700) })
+  wordsText.addEventListener('input', () => { bigs = ''; window.clearTimeout(typing); typing = window.setTimeout(() => { void design(true) }, 700) })
   $('[data-like-back]').addEventListener('click', () => { like = null; void design() })
   $('[data-say-add]').addEventListener('click', () => openStudio(''))
   $('[data-say-edit]').addEventListener('click', () => openStudio(look.say?.text ?? ''))
   $('[data-say-like]').addEventListener('click', () => openStudio(look.say?.text ?? '', look.say?.style ?? null))
-  $('[data-studio-back]').addEventListener('click', () => { round2++; studio.hidden = true; if (token) { work.hidden = false; lay() } else startBox.hidden = false; window.scrollTo({ top: 0 }) })
+  $('[data-studio-back]').addEventListener('click', () => { shut(); if (token) { work.hidden = false; lay() } else startBox.hidden = false; window.scrollTo({ top: 0 }) })
 
   add.addEventListener('click', async () => {
     error.textContent = ''

@@ -58,7 +58,7 @@ const accents = [{ key: 'same', label: 'All one colour' }, { key: '#c9302c', lab
 
       {page.open && (
         <section class="make-work" data-work hidden aria-label="Your design">
-          <div class="make-left">
+          <div class="make-left" data-left>
             <div class="make-table" data-table>
               <div class="make-board" data-board>
                 <img class="make-ghost" alt="" draggable="false" data-ghost />
@@ -77,12 +77,10 @@ const accents = [{ key: 'same', label: 'All one colour' }, { key: '#c9302c', lab
               <button type="button" data-fit="all">Show all of it</button><button type="button" data-fit="fill">Fill it</button><button type="button" data-centre>Centre</button>
               <label><span>Size</span><input type="range" min="0" max="100" step="0.5" data-size aria-label="Size of your picture" /></label>
             </div>
-            <div class="make-under">
-              <button type="button" class="make-room" data-room aria-label="See it bigger"><img alt="Your design on the real thing" data-shot hidden /><span data-shot-note role="status">Hanging it up</span></button>
-              <div><ul class="make-checks" data-checks aria-live="polite"></ul><p class="make-small">The faint 42s are only on these pictures. They don't print.</p></div>
-            </div>
+            <div class="make-under"><ul class="make-checks" data-checks aria-live="polite"></ul><p class="make-small">The faint 42s are only on these pictures. They don't print.</p></div>
+            <button type="button" class="make-room" data-room aria-label="See it bigger"><img alt="Your design on the real thing" data-shot hidden /><span data-shot-note role="status">Hanging it up</span></button>
           </div>
-          <div class="make-panel">
+          <div class="make-panel" data-panel>
             <fieldset><legend>Put it on</legend><div class="make-picks">{page.products.map(p => <button type="button" data-product={p.key} aria-pressed="false">{p.label}</button>)}</div>
               <div class="make-picks" data-shapes hidden></div></fieldset>
             <fieldset data-colours hidden><legend>Colour <span data-colour-name></span></legend><div class="make-swatches" data-swatches></div></fieldset>
