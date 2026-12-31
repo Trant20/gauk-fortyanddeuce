@@ -11,7 +11,7 @@ export const GET: APIRoute = async ({ url }) => {
   try {
     const [listing, blog] = await Promise.all([getListing(), getBlog()])
     const pages: { path: string, changed?: string }[] = [
-      { path: '/' }, { path: '/shipping-returns' }, { path: '/artists' }, ...(listing.artists ?? []).map(a => ({ path: `/artists/${a.slug}` })), ...collapseGroups(listing).products.map(p => ({ path: `/products/${p.slug}` })),
+      { path: '/' }, { path: '/shipping-returns' }, { path: '/artists' }, ...(listing.storefront?.rides ? [{ path: '/print-your-ride' }] : []), ...(listing.artists ?? []).map(a => ({ path: `/artists/${a.slug}` })), ...collapseGroups(listing).products.map(p => ({ path: `/products/${p.slug}` })),
       ...(blog.articles.length > 0 ? [{ path: '/blog' }] : []), ...blog.articles.map(a => ({ path: `/blog/${a.slug}`, changed: a.updated_at.slice(0, 10) })),
     ]
     const rows = pages.map(p => `<url><loc>${escape(url.origin + p.path)}</loc>${p.changed ? `<lastmod>${escape(p.changed)}</lastmod>` : ''}</url>`).join('\n')

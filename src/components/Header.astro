@@ -17,6 +17,7 @@ const pill = Astro.url.pathname.replace(/\/$/, '') === '/artists' ? null : (stor
   {pill && <a class="artists-pill" href="/artists">{pill}</a>}
   <nav class="site-nav" aria-label="Main">
     <a class="shop-link" href="/">Shop</a>
+    {storefront?.rides && <a class="ride-link" href="/print-your-ride">Print your ride</a>}
     <a href={accountHref(Astro.url)}>My account</a>
     {markets.length > 0 && (
       <label class="shipto">

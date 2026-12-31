@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro'
+import { CatalogueDown } from '../lib/catalogue'
+import { swatchFill } from '../lib/config'
+import { marketFor } from '../lib/request-market'
+import { getRidesPage, type RidesPage } from '../lib/rides'
+import '../styles/ride.css'
+
+// Print your own ride: drop in a photo, pick a look, see it on the real thing and buy it. The page works in src/scripts/ride.ts. Every picture shown comes from GMC with the 42
+// over it, and the clean one is only ever sent to the printer.
+let page: RidesPage | null = null
+try { page = await getRidesPage() } catch (e) { if (!(e instanceof CatalogueDown)) throw e }
+if (!page) Astro.response.status = 503
+const { market } = marketFor(Astro)
+const setup = page ? JSON.stringify({ products: page.products, minDpi: page.min_dpi, maxBytes: page.max_bytes, currency: Object.fromEntries(page.markets.map(m => [m.market, m.currency])) }).replace(/</g, '\\u003c') : ''
+const fills = page ? Object.fromEntries(page.products.flatMap(p => p.colours.map(c => [c.key, swatchFill(c)]))) : {}
+const looks = [{ key: 'natural', label: 'As it is' }, { key: 'mono', label: 'Black and white' }, { key: 'contrast', label: 'High contrast' }]
+const edges = [{ key: 'plain', label: 'No border' }, { key: 'frame', label: 'Bold frame' }, { key: 'name', label: 'Name and year' }]
+---
+{page ? (
+  <Base title="Print your own ride | Forty&Deuce" description="Your car or bike on canvas, wood, alloy, a mug or a tee. Drop in a photo, pick a look and we print it." markets={page.markets} market={market} storefront={page.storefront} canonical="/print-your-ride">
+    <main class="ride wrap">
+      <section class="ride-start" data-start>
+        <div class="ride-say">
+          <h1>Print your <span>own ride</span></h1>
+          {page.open ? <p>Your car or bike, on your wall, your mug or your back. Drop in a photo and see it on the real thing before you buy.</p> : <p>This is closed at the moment. Check back soon.</p>}
+        </div>
+        {page.open && (
+          <div>
+            <label class="ride-drop" data-drop>
+              <input type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/webp" data-file aria-label="Add your photo" />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.500V20h16v-3.500M12 4v11M7.500 8.500 12 4l4.500 4.500" /></svg>
+              <strong data-drop-title>Drop your photo here</strong>
+              <span data-drop-text>or tap to choose one. The original from your phone or camera prints best.</span>
+              <span class="ride-bar" data-bar hidden><i></i></span>
+            </label>
+            <p class="ride-error" data-start-error role="alert"></p>
+            <p class="ride-small">Only you can see your photo. If you don't order, we delete it {page.keep_days} days after you last use it.</p>
+          </div>
+        )}
+      </section>
+
+      {page.open && (
+        <section class="ride-work" data-work hidden aria-label="Your print">
+          <div class="ride-stage">
+            <div class="ride-show" data-show><img alt="Your photo on the product" data-shot hidden /><p data-show-note role="status">Putting it together</p></div>
+            <p class="ride-small">The 42s are only on this picture. They are not on your print.</p>
+          </div>
+          <div class="ride-panel">
+            <fieldset><legend>Put it on</legend><div class="ride-picks" data-products>{page.products.map(p => <button type="button" data-product={p.key} aria-pressed="false">{p.label}</button>)}</div>
+              <div class="ride-picks" data-shapes hidden></div></fieldset>
+            <fieldset><legend>Look</legend>
+              <div class="ride-picks">{looks.map(l => <button type="button" data-tone={l.key} aria-pressed="false">{l.label}</button>)}</div>
+              <div class="ride-picks">{edges.map(l => <button type="button" data-finish={l.key} aria-pressed="false">{l.label}</button>)}</div>
+              <div class="ride-name" data-name hidden>
+                <label><span>Name</span><input maxlength="28" autocomplete="off" data-name-text placeholder="Big Red" /></label>
+                <label><span>Year</span><input maxlength="9" autocomplete="off" data-year-text placeholder="1967" /></label>
+              </div>
+            </fieldset>
+            <fieldset><legend>Crop</legend>
+              <div class="ride-crop" data-crop><img alt="" draggable="false" data-crop-img /></div>
+              <label class="ride-slide"><span>Zoom</span><input type="range" min="1" max="3" step="0.02" data-l="zoom" /></label>
+              <label class="ride-slide" data-only="x"><span>Left and right</span><input type="range" min="0" max="100" step="1" data-l="x" /></label>
+              <label class="ride-slide" data-only="y"><span>Up and down</span><input type="range" min="0" max="100" step="1" data-l="y" /></label>
+            </fieldset>
+            <fieldset data-place hidden><legend>Where it sits</legend>
+              <label class="ride-slide"><span>Size</span><input type="range" min="20" max="100" step="1" data-l="size" /></label>
+              <label class="ride-slide"><span>Up and down</span><input type="range" min="0" max="100" step="1" data-l="drop" /></label>
+              <label class="ride-slide"><span>Left and right</span><input type="range" min="0" max="100" step="1" data-l="side" /></label>
+              <p class="ride-small" data-worn hidden>On fabric a photo prints as a solid block with straight edges. It is not cut out round your ride.</p>
+            </fieldset>
+            <fieldset data-colours hidden><legend>Colour <span data-colour-name></span></legend><div class="ride-swatches" data-swatches></div></fieldset>
+            <fieldset><legend>Size</legend><div class="ride-picks" data-sizes></div><p class="ride-small" data-size-note hidden></p></fieldset>
+            <label class="ride-tick"><input type="checkbox" data-own /><span>I took this photo, or I have the owner's OK to print it.</span></label>
+            <p class="ride-error" data-error role="alert"></p>
+            <button type="button" class="ride-go" data-add>Add to cart</button>
+            <p class="ride-small">We look at every photo before we print it. If we can't print yours, you get all your money back and we tell you why.</p>
+            <details class="ride-save"><summary>Finish it later</summary>
+              <form data-save novalidate><label><span>We'll email you a link back to your photo</span><input type="email" autocomplete="email" maxlength="200" data-email /></label><button>Send the link</button></form>
+              <p class="ride-small" data-saved role="status"></p>
+            </details>
+            <button type="button" class="ride-again" data-again>Use another photo</button>
+          </div>
+        </section>
+      )}
+    </main>
+    <script type="application/json" id="ride-setup" set:html={setup}></script>
+    <script type="application/json" id="ride-fills" set:html={JSON.stringify(fills)}></script>
+    <script>
+      import '../scripts/ride.ts'
+    </script>
+  </Base>
+) : (
+  <Base title="Back in a minute | Forty&Deuce">
+    <main class="notice">
+      <h1>Back in a minute</h1>
+      <p class="muted">The shop is taking a short break. Please try again shortly.</p>
+    </main>
+  </Base>
+)}

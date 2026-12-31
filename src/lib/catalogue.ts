@@ -62,7 +62,7 @@ export interface HomeBands {
 }
 // The footer set in GMC. An older GMC does not send one, and then only the logo, the name and the legal links show.
 export interface ShopFooter { strip: string, about_title: string, about_text: string, columns: { title: string, text: string, links: { label: string, url: string }[] }[], small: string }
-export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer?: ShopFooter, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands, front_card?: Front, artists_pill?: string | null }
+export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer?: ShopFooter, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands, front_card?: Front, artists_pill?: string | null, rides?: boolean }
 export interface Page extends Card {
   headline: string | null
   ghost_word?: string | null
@@ -159,7 +159,7 @@ export function collapseGroups(l: Listing): Listing {
 type Asked<T> = { data: T, preview: boolean } | { moved: string } | null
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/
 // what is the GMC address asked: the products, the blog's articles, the shipping and returns page, or the Artists page.
-export async function ask<T>(query: string, keep: boolean, what: 'catalogue' | 'articles' | 'returns' | 'artists' = 'catalogue'): Promise<Asked<T>> {
+export async function ask<T>(query: string, keep: boolean, what: 'catalogue' | 'articles' | 'returns' | 'artists' | 'rides' = 'catalogue'): Promise<Asked<T>> {
   const url = `${env.GMC_URL}/api/public/shop/${what}?shop=${encodeURIComponent(env.SHOP_SLUG)}${query}`
   const store = keep ? (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default : undefined
   if (store) {

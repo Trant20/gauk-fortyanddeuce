@@ -57,6 +57,8 @@ body.has-preview { --preview-h: 44px; }
 .artists-pill:hover { color: var(--accent-ink); filter: brightness(1.08); }
 /* on a small laptop or a tablet the menu closes up, so it stays on one line beside the pill */
 @media (max-width: 1080px) { .site-header:has(.artists-pill) .site-nav { gap: 16px; } .site-header:has(.artists-pill) .shipto-label { display: none; } }
+/* Under this the menu would run onto a second line. The home page and the footer both lead to it. */
+@media (max-width: 960px) { .ride-link { display: none; } }
 /* Narrower still, the Shop link goes (the logo beside it opens the same page) and the country gets less room. */
 @media (max-width: 880px) { .site-header:has(.artists-pill) .shop-link { display: none; } .site-header:has(.artists-pill) .shipto select { max-width: 112px; text-overflow: ellipsis; } }
 .shipto { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: var(--text-md); }

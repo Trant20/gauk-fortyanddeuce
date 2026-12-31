@@ -3,9 +3,9 @@ import Brand from './Brand.astro'
 import { LEGAL, accountHref } from '../lib/config'
 import type { ShopFooter } from '../lib/catalogue'
 
-// The words, columns and links come from GMC (Shop > Settings > Footer). The year, the name and the My account, Artists, Shipping and returns, Contact, Privacy and Terms links are always here.
-interface Props { footer?: ShopFooter | null, logo?: string | null }
-const { footer = null, logo = null } = Astro.props
+// The words, columns and links come from GMC (Shop > Settings > Footer). The year, the name and the My account, Print your ride (while it is open), Artists, Shipping and returns, Contact, Privacy and Terms links are always here.
+interface Props { footer?: ShopFooter | null, logo?: string | null, rides?: boolean }
+const { footer = null, logo = null, rides = false } = Astro.props
 const year = new Date().getFullYear()
 const linesOf = (s: string): string[] => s.split('\n').filter(l => l !== '')
 // Checked here too, because it goes into a link: a page of the shop, or a secure address.
@@ -34,6 +34,6 @@ const columns = (footer?.columns ?? []).map(c => ({ ...c, links: c.links.filter(
   </div>
   <div class="foot-base">
     <p>&copy; {year} Forty&amp;Deuce.{footer?.small ? ` ${footer.small}` : ''}</p>
-    <ul><li><a href={accountHref(Astro.url)}>My account</a></li><li><a href="/artists">Artists</a></li>{LEGAL.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    <ul><li><a href={accountHref(Astro.url)}>My account</a></li>{rides && <li><a href="/print-your-ride">Print your ride</a></li>}<li><a href="/artists">Artists</a></li>{LEGAL.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
   </div>
 </footer>
