@@ -13,8 +13,12 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.1.7",
+    "@fontsource/archivo": "^5.3.1",
     "@fontsource/barlow": "^5.2.5",
     "@fontsource/big-shoulders-display": "^5.2.5",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
     "astro": "^7.3.8",
     "wrangler": "^4.120.0"
   }

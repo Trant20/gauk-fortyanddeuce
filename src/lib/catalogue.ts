@@ -62,7 +62,9 @@ export interface HomeBands {
 }
 // The footer set in GMC. An older GMC does not send one, and then only the logo, the name and the legal links show.
 export interface ShopFooter { strip: string, about_title: string, about_text: string, columns: { title: string, text: string, links: { label: string, url: string }[] }[], small: string }
-export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer?: ShopFooter, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands, front_card?: Front, artists_pill?: string | null, rides?: boolean }
+export interface Storefront { hero_url: string | null, hero_darkness: number, home_hero_url?: string | null, home_hero_darkness?: number, accent: string | null, footer?: ShopFooter, logo_url?: string | null, logo_scale?: number, home_bands?: HomeBands, front_card?: Front, artists_pill?: string | null, rides?: boolean, network?: Network }
+// The tabs to the other GAUK sites. address has no https://, and here is this shop's own tab. Older GMC answers do not send them, and then there is no bar.
+export interface Network { links: { name: string, address: string, colour: string | null, here: boolean }[], background: string, font: string }
 export interface Page extends Card {
   headline: string | null
   ghost_word?: string | null

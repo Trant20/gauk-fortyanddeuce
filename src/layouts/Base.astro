@@ -5,10 +5,19 @@ import '@fontsource/barlow/latin-600'
 import '@fontsource/big-shoulders-display/latin-700'
 import '@fontsource/big-shoulders-display/latin-800'
 import '@fontsource/big-shoulders-display/latin-900'
+import '@fontsource/montserrat/latin-500'
+import '@fontsource/montserrat/latin-600'
+import '@fontsource/archivo/latin-500'
+import '@fontsource/archivo/latin-600'
+import '@fontsource/ibm-plex-sans/latin-500'
+import '@fontsource/ibm-plex-sans/latin-600'
+import '@fontsource/ibm-plex-mono/latin-500'
+import '@fontsource/ibm-plex-mono/latin-600'
 import '../styles/global.css'
 import '../styles/cart.css'
 import { env } from 'cloudflare:workers'
 import Header from '../components/Header.astro'
+import NetworkBar from '../components/NetworkBar.astro'
 import Footer from '../components/Footer.astro'
 import Cart from '../components/Cart.astro'
 import TabBar from '../components/TabBar.astro'
@@ -53,7 +62,8 @@ const address = new URL(canonical ?? (Astro.url.pathname.replace(/\/+$/, '') || 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {env.STRIPE_PUBLISHABLE_KEY && <script is:inline src="https://js.stripe.com/endive/stripe.js" async></script>}
   </head>
-  <body class:list={{ 'has-preview': preview }} data-gmc={env.GMC_URL} data-shop={env.SHOP_SLUG} data-stripe-pk={env.STRIPE_PUBLISHABLE_KEY}>
+  <body class:list={{ 'has-preview': preview, 'has-net': !!storefront?.network }} data-gmc={env.GMC_URL} data-shop={env.SHOP_SLUG} data-stripe-pk={env.STRIPE_PUBLISHABLE_KEY}>
+    {storefront?.network && <NetworkBar network={storefront.network} />}
     {preview && <div class="preview-bar" role="status">Preview. {previewNote}, and nobody else can see this page.</div>}
     <Header overlay={overlay} markets={markets} market={market} storefront={storefront} />
     <slot />

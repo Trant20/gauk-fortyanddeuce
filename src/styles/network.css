@@ -1,0 +1,26 @@
+/* The GAUK Network bar. It scrolls away with the page. The see-through header sits under it and follows it up (src/scripts/header.ts keeps --net-off). */
+body.has-net { --net-h: 34px; --net-off: var(--net-h); }
+.net-bar {
+  --net-bg: var(--bar); --net-colour: var(--text);
+  --net-dim: color-mix(in srgb, var(--text) 62%, var(--net-bg)); --net-here: color-mix(in srgb, black 35%, var(--net-bg)); --net-line: color-mix(in srgb, var(--text) 12%, var(--net-bg));
+  position: relative; z-index: 31; display: flex; align-items: stretch; justify-content: space-between; height: var(--net-h); padding: 0 var(--pad); background: var(--net-bg); font-family: var(--net-font), sans-serif; font-size: var(--text-net); font-weight: 600; line-height: 1;
+}
+.net-tabs { display: flex; align-items: stretch; }
+.net-tab { display: flex; align-items: center; padding: 0 18px; border-top: 2px solid transparent; color: var(--net-dim); white-space: nowrap; transition: color .15s; }
+.net-tab:hover { color: var(--text); }
+.net-tab.is-here { background: var(--net-here); border-top-color: var(--net-colour); color: var(--net-colour); }
+.net-label { align-self: center; color: var(--net-dim); font-weight: 500; }
+.net-toggle { display: none; }
+.net-bar :is(a, button):focus-visible { outline-width: 2px; outline-offset: -2px; }
+@media (max-width: 800px) { .net-label { display: none; } }
+@media (max-width: 720px) {
+  .net-bar { padding: 0; }
+  .net-tabs { display: none; }
+  .net-toggle { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); background: none; border: 0; border-top: 2px solid var(--net-colour); color: var(--net-colour); }
+  .net-toggle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .2s ease; }
+  .net-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .net-list { position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: 0; list-style: none; background: var(--net-bg); border-bottom: 1px solid var(--net-line); animation: fade .15s ease-out; }
+  .net-item { display: flex; align-items: center; min-height: 48px; padding: 0 var(--pad); border-left: 2px solid transparent; color: var(--net-dim); font-size: var(--text-sm); }
+  .net-item.is-here { border-left-color: var(--net-colour); color: var(--net-colour); }
+}
+@media (min-width: 721px) { .net-list { display: none; } }

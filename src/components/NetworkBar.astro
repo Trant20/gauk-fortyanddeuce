@@ -1,0 +1,30 @@
+---
+// The tabs above the page that go between the GAUK sites, the same on every one of them. The links, their order, the colours and the font are set in GMC (Settings, Network bar).
+// Another site opens in its own tab, so the shop and the cart stay where they were.
+import type { Network } from '../lib/catalogue'
+import '../styles/network.css'
+interface Props { network: Network }
+const { network } = Astro.props
+const HEX = /^#[0-9a-fA-F]{6}$/
+// The fonts GMC offers. They are part of the shop (layouts/Base.astro), so nothing is fetched from another company.
+const FONTS = ['Montserrat', 'Archivo', 'IBM Plex Sans', 'IBM Plex Mono']
+const font = FONTS.includes(network.font) ? network.font : FONTS[0]
+const look = `${HEX.test(network.background) ? `--net-bg:${network.background};` : ''}--net-font:'${font}'`
+const links = network.links.filter(l => /^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(l.address)).map(l => ({
+  name: l.name, here: l.here, style: l.colour && HEX.test(l.colour) ? `--net-colour:${l.colour}` : undefined,
+  go: l.here ? { href: '/', 'aria-current': 'true' as const } : { href: `https://${l.address}`, target: '_blank', rel: 'noopener' },
+}))
+const own = links.find(l => l.here)
+---
+<div class="net-bar" style={look} data-net>
+  <nav class="net-tabs" aria-label="GAUK Network">{links.map(l => <a class:list={['net-tab', { 'is-here': l.here }]} style={l.style} {...l.go}>{l.name}</a>)}</nav>
+  <span class="net-label">The GAUK Network</span>
+  <button type="button" class="net-toggle" aria-expanded="false" aria-controls="net-list" style={own?.style} data-net-toggle>
+    <span>{own?.name ?? 'The GAUK Network'}</span>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
+  </button>
+  <ul id="net-list" class="net-list" data-net-list hidden>{links.map(l => <li><a class:list={['net-item', { 'is-here': l.here }]} style={l.style} {...l.go}>{l.name}</a></li>)}</ul>
+</div>
+<script>
+  import '../scripts/network.ts'
+</script>
