@@ -9,15 +9,18 @@ import type { MarketInfo, Storefront } from '../lib/catalogue'
 interface Props { overlay?: boolean, markets?: MarketInfo[], market?: Market | null, storefront?: Storefront | null }
 const { overlay = false, markets = [], market = null, storefront = null } = Astro.props
 const logo = storefront?.logo_url ?? null
-// The pill that asks for artists, while GMC says there are places to fill. Not on the page it goes to.
-const pill = Astro.url.pathname.replace(/\/$/, '') === '/artists' ? null : (storefront?.artists_pill || null)
+// The pills beside the logo: the way in to Make your own, and the one that asks for artists while GMC says there are places to fill. Neither shows on the page it goes to.
+const here = Astro.url.pathname.replace(/\/$/, '')
+const pills = [
+  ...(storefront?.rides ? [{ href: '/make-your-own', label: 'Make your own' }] : []),
+  ...(storefront?.artists_pill ? [{ href: '/artists', label: storefront.artists_pill }] : []),
+].filter(p => p.href !== here)
 ---
 <header class:list={['site-header', { over: overlay, 'is-solid': !overlay }]} style={`--logo-scale:${logoScale(storefront?.logo_scale)}`} data-header>
   <Brand logo={logo} />
-  {pill && <a class="artists-pill" href="/artists">{pill}</a>}
+  {pills.length > 0 && <div class="head-pills">{pills.map(p => <a href={p.href}>{p.label}</a>)}</div>}
   <nav class="site-nav" aria-label="Main">
     <a class="shop-link" href="/">Shop</a>
-    {storefront?.rides && <a class="make-link" href="/make-your-own">Make your own</a>}
     <a href={accountHref(Astro.url)}>My account</a>
     {markets.length > 0 && (
       <label class="shipto">

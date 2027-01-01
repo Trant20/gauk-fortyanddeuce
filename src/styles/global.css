@@ -50,28 +50,31 @@ body.has-preview { --preview-h: 44px; }
 .site-header.over { position: fixed; left: 0; right: 0; padding-top: 22px; padding-bottom: 22px; background: transparent; border-bottom-color: transparent; --logo-base: 76px; --logo-max: 120px; }
 .site-header.over.is-solid { padding-top: 10px; padding-bottom: 10px; background: var(--bar); border-bottom-color: var(--line); --logo-base: 48px; --logo-max: 56px; }
 .site-header.is-hidden { transform: translateY(-100%); }
-.brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: .08em; line-height: 1; color: var(--text); }
+.brand { flex: none; display: inline-flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: .08em; line-height: 1; color: var(--text); }
 .brand .logo { display: block; width: auto; height: calc(var(--logo-base, 56px) * var(--logo-scale, 1)); max-height: var(--logo-max, 104px); transition: height .28s ease; }
 .site-nav { display: flex; gap: 24px; align-items: center; font-size: var(--text-md); font-weight: 500; flex-wrap: wrap; justify-content: flex-end; }
-.artists-pill { flex: none; display: inline-flex; align-items: center; min-height: 36px; margin-left: auto; padding: 0 18px; background: var(--accent); border-radius: 999px; color: var(--accent-ink); font-size: var(--text-md); font-weight: 700; line-height: 1; white-space: nowrap; }
-.artists-pill:hover { color: var(--accent-ink); filter: brightness(1.08); }
-/* on a small laptop or a tablet the menu closes up, so it stays on one line beside the pill */
-@media (max-width: 1080px) { .site-header:has(.artists-pill) .site-nav { gap: 16px; } .site-header:has(.artists-pill) .shipto-label { display: none; } }
-/* Under this the menu would run onto a second line. The home page and the footer both lead to it. */
-@media (max-width: 960px) { .make-link { display: none; } }
+.head-pills { flex: none; display: flex; gap: 8px; margin-left: auto; }
+.head-pills a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 18px; background: var(--accent); border-radius: 999px; color: var(--accent-ink); font-size: var(--text-md); font-weight: 700; line-height: 1; white-space: nowrap; }
+.head-pills a:hover { color: var(--accent-ink); filter: brightness(1.08); }
+/* on a small laptop or a tablet the menu closes up, so it stays on one line beside the pills */
+@media (max-width: 1080px) { .site-header:has(.head-pills) .site-nav { gap: 16px; } .site-header:has(.head-pills) .shipto-label { display: none; } }
 /* Narrower still, the Shop link goes (the logo beside it opens the same page) and the country gets less room. */
-@media (max-width: 880px) { .site-header:has(.artists-pill) .shop-link { display: none; } .site-header:has(.artists-pill) .shipto select { max-width: 112px; text-overflow: ellipsis; } }
+@media (max-width: 940px) { .site-header:has(.head-pills) .shop-link { display: none; } .site-header:has(.head-pills) .shipto select { max-width: 112px; text-overflow: ellipsis; } }
+@media (max-width: 800px) { .head-pills a { padding: 0 12px; } .site-header:has(.head-pills) .site-nav { gap: 10px; } .site-header:has(.head-pills) .shipto select { max-width: 84px; } }
 .shipto { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: var(--text-md); }
 .shipto select { min-height: var(--tap); background: var(--bg); color: var(--text); border: 1px solid var(--line-3); border-radius: var(--radius); padding: 0 12px; }
 @media (max-width: 720px) {
   .brand { font-size: 22px; gap: 8px; }
   .site-header { justify-content: flex-start; padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right)); }
   .site-nav, .cart-fab { display: none !important; }
-  .artists-pill { min-height: var(--tap); padding: 0 14px; }
+  .head-pills a { min-height: var(--tap); padding: 0 14px; }
   .site-header.over { padding-top: 14px; padding-bottom: 14px; --logo-base: 56px; --logo-max: 84px; }
   .site-header.is-away { opacity: 0; pointer-events: none; }
   .site-header.is-away:focus-within { opacity: 1; pointer-events: auto; }
 }
+/* the smallest phones: both pills still fit beside the logo */
+@media (max-width: 400px) { .site-header { column-gap: 10px; } .head-pills { gap: 6px; } .head-pills a { padding: 0 10px; } }
+@media (max-width: 350px) { .head-pills a { padding: 0 6px; font-size: var(--text-sm); } }
 
 /* the phone bottom bar (src/components/TabBar.astro): Shop, Orders, Cart, Ship to */
 .tabbar { display: none; }
