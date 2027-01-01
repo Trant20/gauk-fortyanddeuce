@@ -1,5 +1,6 @@
 import { CART_KEY, ATTRIBUTION_KEY } from '../lib/cart-model'
 import { EMAIL_KEY } from '../lib/checkout-model'
+import { tell } from './track'
 
 // Where Stripe sends the customer after paying. Asks GMC whether the payment went through, then says so. A paid order empties the cart.
 
@@ -27,6 +28,7 @@ async function run(t: HTMLElement, p: HTMLElement): Promise<void> {
       if (res.ok && d) {
         if (d.status === 'paid') {
           try { localStorage.removeItem(CART_KEY); localStorage.removeItem(ATTRIBUTION_KEY); sessionStorage.removeItem(EMAIL_KEY) } catch { /* storage unavailable */ }
+          tell('order_paid')
           show(t, p, 'Thank you. Your order is in.', `Order ${d.order_number}. A confirmation is on its way to your email, and we start printing now.`)
           document.querySelector<HTMLElement>('[data-return-orders]')?.removeAttribute('hidden')
           return

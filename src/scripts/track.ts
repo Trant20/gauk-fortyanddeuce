@@ -28,11 +28,20 @@ function send(): void {
   }
 }
 
+// The same step, named to the counting every GAUK site has (src/lib/visits.ts). It may load after this script, so a step that comes first waits for it.
+type Counting = Window & { gauk?: (name: string, label?: string) => void, gaukq?: [string, string?][] }
+export function tell(name: string, label?: string): void {
+  const w = window as Counting
+  if (w.gauk) w.gauk(name, label)
+  else (w.gaukq ??= []).push([name, label])
+}
+
 // Each thing is counted once a page, except adding to the cart, which can happen again.
 export function track(name: EventName, slug?: string): void {
   if (!GMC || !SHOP || preview) return
   const key = `${name}|${slug ?? ''}`
   if (name !== 'add_to_cart') { if (once.has(key)) return; once.add(key) }
+  tell(name, slug)
   const market = document.querySelector<HTMLSelectElement>('[data-market-select]')?.value ?? ''
   queue.push({ id: newId(), name, path: location.pathname, ...(slug ? { slug } : {}), ...(market ? { market } : {}) })
   if (timer === undefined) timer = window.setTimeout(send, 600)
