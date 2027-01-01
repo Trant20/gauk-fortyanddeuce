@@ -7,6 +7,7 @@ import type { Market } from '../../lib/markets'
 import { firstColour, hasBothModels, hasSize, pictureLook, picturesFor, priceView, shapeShown, shapesOffered, soldIn, startSize, variantsFor } from '../../lib/product-view'
 import { marketFor } from '../../lib/request-market'
 import '../../styles/prose.css'
+import { SITE } from '../../lib/site'
 import '../../styles/product.css'
 
 const slug = Astro.params.slug ?? ''
@@ -57,7 +58,7 @@ const buyLabel = preview ? 'PREVIEW ONLY' : BUYING_OPEN ? (size ? 'ADD TO CART' 
 // The same artwork on canvas or alloy, for a wood print.
 const also = (page?.siblings ?? []).filter(s => s.slug !== page?.slug)
 const desc = page ? (page.headline ?? `${page.title}, printed to order.`) : ''
-const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Shop', item: `${Astro.url.origin}/` }, { '@type': 'ListItem', position: 2, name: page.title }] }).replace(/</g, '\\u003c') : ''
+const crumbs = page ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Shop', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: page.title }] }).replace(/</g, '\\u003c') : ''
 ---
 {page && shown && price ? (
   <Base title={`${page.title} | Forty&Deuce`} description={desc} image={page.cover_url} markets={page.markets} market={market} storefront={page.storefront} preview={preview} canonical={`/products/${page.slug}`} overlay>

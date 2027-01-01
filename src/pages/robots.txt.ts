@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro'
-import { env } from 'cloudflare:workers'
+import { indexableAt, SITE } from '../lib/site'
 
 // Search engines are kept out until the shop goes live (INDEXABLE in wrangler.jsonc). After that they are told where the sitemap is.
 export const GET: APIRoute = ({ url }) => {
-  const open = env.INDEXABLE === 'true'
-  return new Response(open ? `User-agent: *\nAllow: /\nSitemap: ${url.origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+  return new Response(indexableAt(url) ? `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
 }

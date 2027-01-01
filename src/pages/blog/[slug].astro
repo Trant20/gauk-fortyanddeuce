@@ -5,6 +5,7 @@ import ProductCard from '../../components/ProductCard.astro'
 import { getArticle, type BlogPage } from '../../lib/blog'
 import { CatalogueDown } from '../../lib/catalogue'
 import { marketFor } from '../../lib/request-market'
+import { SITE } from '../../lib/site'
 import '../../styles/prose.css'
 import '../../styles/blog.css'
 
@@ -21,7 +22,7 @@ const preview = found?.preview ?? false
 const { market: guess } = marketFor(Astro)
 const market = page && guess && page.markets.some(m => m.market === guess) ? guess : null
 const shown = market ?? page?.markets[0]?.market ?? null
-const origin = Astro.url.origin
+const origin = SITE
 const data = page ? JSON.stringify([
   { '@context': 'https://schema.org', '@type': 'Article', headline: page.title, description: page.summary, ...(page.image_url ? { image: page.image_url } : {}), mainEntityOfPage: `${origin}/blog/${page.slug}`, author: { '@type': 'Organization', name: 'Forty&Deuce' }, publisher: { '@type': 'Organization', name: 'Forty&Deuce' } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Blog', item: `${origin}/blog` }, { '@type': 'ListItem', position: 2, name: page.title }] },

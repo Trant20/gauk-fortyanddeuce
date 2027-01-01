@@ -15,6 +15,7 @@ import TabBar from '../components/TabBar.astro'
 import ToTop from '../components/ToTop.astro'
 import type { MarketInfo, Storefront } from '../lib/catalogue'
 import type { Market } from '../lib/markets'
+import { indexableAt, SITE } from '../lib/site'
 
 interface Props {
   title: string
@@ -27,11 +28,12 @@ interface Props {
   preview?: boolean
   previewNote?: string
   noindex?: boolean
-  canonical?: string | null   // the page's own address, when it can be reached at others too
+  canonical?: string | null   // the page's own address, when it is not the one in the address bar (a product reached through one of its shapes)
 }
 const { title, description, image, overlay = false, markets = [], market = null, storefront = null, preview = false, previewNote = 'This product is not on sale yet', noindex = false, canonical = null } = Astro.props
 const accent = storefront?.accent && /^#[0-9a-fA-F]{6}$/.test(storefront.accent) ? storefront.accent : null
-const indexable = env.INDEXABLE === 'true' && !preview && !noindex
+const indexable = indexableAt(Astro.url) && !preview && !noindex && Astro.response.status === 200
+const address = new URL(canonical ?? (Astro.url.pathname.replace(/\/+$/, '') || '/'), SITE).href
 ---
 <!doctype html>
 <html lang="en" style={accent ? `--accent:${accent}` : undefined}>
@@ -40,8 +42,10 @@ const indexable = env.INDEXABLE === 'true' && !preview && !noindex
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    {canonical && <link rel="canonical" href={new URL(canonical, Astro.url.origin).href} />}
+    {(indexable || canonical) && <link rel="canonical" href={address} />}
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:site_name" content="Forty&Deuce" />
+    <meta property="og:url" content={address} />
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
     {image && <meta property="og:image" content={image} />}

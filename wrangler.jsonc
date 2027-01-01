@@ -13,6 +13,7 @@
   "vars": {
     "GMC_URL": "https://gauk-mission-control.vercel.app",
     "SHOP_SLUG": "forty-and-deuce",
+    "SITE_URL": "https://fortyanddeuce.com",
     "INDEXABLE": "false"
   }
 }
