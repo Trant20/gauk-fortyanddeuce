@@ -34,6 +34,6 @@ const columns = (footer?.columns ?? []).map(c => ({ ...c, links: c.links.filter(
   </div>
   <div class="foot-base">
     <p>&copy; {year} Forty&amp;Deuce.{footer?.small ? ` ${footer.small}` : ''}</p>
-    <ul><li><a href={accountHref(Astro.url)}>My account</a></li>{rides && <li><a href="/make-your-own">Make your own</a></li>}<li><a href="/artists">Artists</a></li>{LEGAL.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    <ul><li><a href={accountHref(Astro.url)}>My account</a></li>{rides && <><li><a href="/make-your-own">Make your own</a></li><li><a href="/word-art">Word art</a></li></>}<li><a href="/artists">Artists</a></li>{LEGAL.map(l => <li><a href={l.href}>{l.label}</a></li>)}</ul>
   </div>
 </footer>

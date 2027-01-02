@@ -16,12 +16,13 @@
 .make-drop .make-bar { width: min(260px, 80%); height: 6px; margin-top: 6px; background: var(--line-2); border-radius: var(--radius); overflow: hidden; }
 .make-bar i { display: block; height: 100%; background: var(--accent); transition: width .2s linear; }
 .make-small { margin: 12px 0 0; color: var(--muted); font-size: var(--text-md); }
+.make-other { margin: 24px 0 0; }
+.make-other a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .make-error { margin: 12px 0 0; color: var(--danger); }
 .make-error:empty { display: none; }
 
 .make-work { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 40px; align-items: start; }
 .make-left { --room-stop: 0px; position: sticky; top: calc(84px + var(--room-stop)); }
-.is-wording .make-left { top: 84px; }
 /* The print, big, on a table. What hangs over its edge is shown faintly, because it is cut off. */
 .make-table { --thing: transparent; position: relative; display: flex; align-items: center; justify-content: center; height: min(58vh, 640px); padding: 34px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; touch-action: none; user-select: none; cursor: grab; container-type: size; }
 .make-table.is-held { cursor: grabbing; }
@@ -37,6 +38,7 @@
 .make-print svg .line { fill: none; stroke: var(--accent); }
 .make-table[data-tone="mono"] img { filter: grayscale(1) contrast(1.08); }
 .make-table[data-tone="contrast"] img { filter: saturate(1.25) contrast(1.28); }
+.make-layer { position: absolute; pointer-events: none; }
 .make-guide { position: absolute; background: var(--accent); opacity: 0; }
 .make-guide.is-x { left: 50%; top: 0; bottom: 0; width: 1px; }
 .make-guide.is-y { top: 50%; left: 0; right: 0; height: 1px; }
@@ -112,50 +114,9 @@
 .make-again { align-self: flex-start; }
 :is(.make-save button, .make-again):hover { border-color: var(--text); }
 
-/* Beside the print, the words have the choices' place to themselves until they are done. */
-.is-wording .make-panel > :not(.make-studio) { display: none; }
-.make-panel .make-studio { scroll-margin-top: 100px; }
-.make-panel .make-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
-.make-card.is-on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-
-/* Words: typed first, then a wall of finished designs to pick from. */
-.make-type { margin-top: 28px; }
-.make-type label { display: block; margin-bottom: 8px; font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1; }
-.make-type div { display: flex; gap: 10px; }
-.make-type input, .make-line textarea { flex: 1; min-width: 0; width: 100%; min-height: 56px; padding: 12px 16px; background: var(--card); border: 1px solid var(--line-3); border-radius: var(--radius); color: var(--text); font: inherit; font-size: var(--text-xl); }
-.make-type input::placeholder { color: var(--muted); opacity: 1; }
-.make-type button { min-height: 56px; padding: 0 22px; background: var(--accent); border: 0; border-radius: var(--radius); color: var(--accent-ink); font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: .03em; white-space: nowrap; }
-.make-type button:hover { filter: brightness(1.08); }
-.make-studio-top { display: flex; gap: 16px; align-items: flex-end; }
-.make-line { flex: 1; min-width: 0; }
-.make-line span { display: block; margin-bottom: 8px; font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1; }
-.make-line textarea { display: block; resize: none; font-size: 24px; line-height: 1.3; }
-.make-line textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.make-bigs { margin-top: 18px; }
-.make-bigs p { margin: 0 0 8px; color: var(--muted); font-size: var(--text-md); }
-.make-bigs button[aria-pressed="true"] { font-weight: 700; }
-.make-like { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; }
-.make-like h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; }
-.make-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; min-height: 40vh; align-content: start; transition: opacity .2s ease; }
-.make-wall.is-thinking { opacity: .5; }
-.make-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
-.make-card:hover, .make-card:focus-within { border-color: var(--accent); }
-.make-use { --air: 26px; position: relative; aspect-ratio: 5 / 4; padding: 0; background: var(--panel); border: 0; cursor: pointer; }
-.make-wall[data-behind="light"] .make-use { background: var(--text); }
-.make-use img { position: absolute; inset: var(--air); width: calc(100% - 2 * var(--air)); height: calc(100% - 2 * var(--air)); object-fit: contain; }
-.make-card div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 6px 0 14px; border-top: 1px solid var(--line); font-size: var(--text-md); }
-.make-card span { font-weight: 600; }
-.make-card div button { min-height: var(--tap); padding: 0 10px; background: none; border: 0; color: var(--muted); font-size: var(--text-md); }
-.make-card div button:hover { color: var(--accent); }
-.make-panel .make-use { --air: 14px; }
-.make-panel .make-card div { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 8px 12px 0; }
-.make-panel .make-card div button { padding: 0; }
-.make-table.is-thinking .make-board { opacity: .6; }
-.make-inks { margin: 14px 0; }
-.make-inks > span { display: block; margin-bottom: 4px; color: var(--muted); font-size: var(--text-md); }
-.make-swatch.is-auto { background: linear-gradient(135deg, #fff 50%, #0a0a09 50%); }
-.make-swatch.is-same { position: relative; background: transparent; }
-.make-swatch.is-same::after { content: ''; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: var(--muted); transform: rotate(-45deg); }
+/* round a part of it: held off a little, so the corners do not cover small letters */
+.make-grip.is-part { box-sizing: content-box; margin: -9px; padding: 8px; border-style: dashed; }
+.make-grip.is-part b { width: 12px; height: 12px; }
 
 @media (max-width: 960px) {
   .make { padding-top: 32px; }
@@ -165,19 +126,9 @@
   /* the print stays in sight while the choices scroll under it */
   .make-table { position: sticky; top: 0; z-index: 5; height: 44vh; margin: 0 calc(var(--pad) * -1); padding: 26px; border-width: 0 0 1px; border-radius: 0; }
   .make-tools, .make-under { margin: 0; }
-  /* typing on a phone: a shorter print, so the box and the keyboard both fit */
-  .is-wording .make-table { height: 34vh; }
-  .is-wording :is(.make-under, .make-room) { display: none; }
-  .make-panel .make-studio { scroll-margin-top: calc(34vh + 16px); }
 }
-@media (max-width: 960px) { .make-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   .make { padding-bottom: 48px; }
-  .make-wall { gap: 10px; }
-  .make-use { --air: 14px; }
-  .make-card div { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 8px 10px 0; }
-  .make-card div button { padding: 0; }
-  .make-type div { flex-direction: column; }
   .make-save form { flex-direction: column; align-items: stretch; }
   .make-room, .make-room span { min-height: 200px; }
 }

@@ -1,0 +1,53 @@
+/* Word art: one big box to type in with every design under it, then the builder. */
+.words-start h1 { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(64px, 11vw, 168px); line-height: .84; letter-spacing: -.01em; }
+.words-type { display: block; margin-top: 28px; }
+.words-type span { display: block; margin-bottom: 12px; font-size: var(--text-xl); }
+.words-type input { width: 100%; min-height: 84px; padding: 0 24px; background: var(--card); border: 1px solid var(--line-3); border-radius: var(--radius-lg); color: var(--text); font-family: var(--display); font-weight: 800; font-size: clamp(24px, 3.4vw, 46px); }
+.words-type input::placeholder { color: var(--line-3); opacity: 1; }
+.words-type input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.words-wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; margin-top: 28px; transition: opacity .2s ease; }
+.words-wall.is-thinking { opacity: .45; }
+.words-card { padding: 0; background: none; border: 0; color: var(--text); font-size: var(--text-md); font-weight: 600; text-align: left; cursor: pointer; }
+.words-card span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; margin-bottom: 8px; padding: 12%; background: var(--ground); border: 1px solid var(--line-2); border-radius: var(--radius-lg); }
+.words-card img { width: 100%; height: 100%; object-fit: contain; }
+.words-card:hover span, .words-card:focus-visible span { border-color: var(--accent); }
+.words-card.is-opening span { opacity: .6; }
+
+/* in the builder. The print stays at the top while the words are worked on, and the room comes up with the choice of product. */
+.is-words .make-left { top: 84px; }
+:is(.words-undo, .words-line) button:disabled { text-decoration: none; }
+.words-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; min-height: 120px; }
+.words-strip .words-card { font-size: var(--text-sm); font-weight: 500; line-height: 1.2; }
+.words-strip .words-card span { margin-bottom: 5px; padding: 9%; }
+.words-strip .words-card[aria-pressed="true"] span { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.words-lines { display: grid; gap: 8px; }
+.words-lines input { width: 100%; min-height: 48px; padding: 0 14px; background: var(--card); border: 1px solid var(--line-3); border-radius: var(--radius); color: var(--text); font: inherit; font-size: var(--text-xl); }
+.words-lines input.is-on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.words-line { margin-top: 20px; }
+.words-line h3 { margin: 0 0 8px; color: var(--muted); font-size: var(--text-md); font-weight: 500; }
+.words-line .make-picks { margin-bottom: 16px; }
+.words-line label { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 12px; min-height: var(--tap); font-size: var(--text-md); }
+.words-line label input { width: 100%; accent-color: var(--accent); }
+.words-line label + .make-picks { margin: 10px 0 0; }
+.words-sets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.words-set { display: flex; align-items: center; min-height: var(--tap); padding: 0 12px; background: transparent; border: 1px solid var(--line-3); border-radius: var(--radius); }
+.words-set i { width: 24px; height: 24px; border: 1px solid var(--line-3); border-radius: 50%; }
+.words-set i + i { margin-left: -8px; }
+.words-set[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.words-loose { position: absolute; }
+.is-parting :is([data-pic], .make-ghost) { opacity: .3; }
+
+@media (max-width: 960px) {
+  /* one column: the print, the words, the room, then what it goes on */
+  .is-words .make-panel { display: contents; }
+  .is-words .make-panel > * { order: 4; }
+  .is-words .make-panel > .words-part { order: 2; }
+  .is-words :is(.make-under, .make-room) { order: 3; }
+  .words-strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 calc(var(--pad) * -1); padding: 2px var(--pad); scrollbar-width: none; }
+  .words-strip::-webkit-scrollbar { display: none; }
+  .words-strip .words-card { flex: 0 0 96px; }
+}
+@media (max-width: 720px) {
+  .words-type input { min-height: 64px; padding: 0 16px; }
+  .words-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+}

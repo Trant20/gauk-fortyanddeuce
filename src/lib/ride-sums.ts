@@ -3,11 +3,9 @@
 export type Tone = 'natural' | 'mono' | 'contrast'
 export type Finish = 'plain' | 'frame' | 'name'   // name: a line of words under the picture, from before words could be designed. It is not offered any more
 export type Fit = 'all' | 'fill' | 'free'
-// Words as GMC designs them (lib/rides/words/parse.ts there). z, x and y are where they sit over a picture: their share of the width, and their middle in percent.
-export interface Say { text: string, big: string, style: string, font: number, v: number, ink: string, accent: string, worn: boolean, z: number, x: number, y: number }
-export interface Look { tone: Tone, finish: Finish, name: string, year: string, bg: string, fit: Fit, z: number, cx: number, cy: number, say: Say | null }
+export interface Look { tone: Tone, finish: Finish, name: string, year: string, bg: string, fit: Fit, z: number, cx: number, cy: number }
 export interface Box { x: number, y: number, w: number, h: number }
-export const START: Look = { tone: 'natural', finish: 'plain', name: '', year: '', bg: '#ffffff', fit: 'all', z: 1, cx: 50, cy: 50, say: null }
+export const START: Look = { tone: 'natural', finish: 'plain', name: '', year: '', bg: '#ffffff', fit: 'all', z: 1, cx: 50, cy: 50 }
 const Z_WALL = [0.2, 6] as const, Z_PLACED = [0.1, 1] as const
 const SNAP = 1.5   // percent of the print: how close to the middle or an edge a picture has to get before it jumps to it
 const clamp = (n: number, lo: number, hi: number): number => Math.min(Math.max(n, lo), Math.max(lo, hi))
@@ -72,15 +70,4 @@ export function checksOf(s: Stage, l: Look, photoW: number): Checks {
   if (!s.wall) return { dpi: photoW / (wide / 25.4), cut: 0, gap: false }
   const vw = Math.max(0, Math.min(b.x + b.w, r.x + r.w) - Math.max(b.x, r.x)), vh = Math.max(0, Math.min(b.y + b.h, r.y + r.h) - Math.max(b.y, r.y)), tiny = Math.min(b.w, b.h) * 0.002
   return { dpi: photoW / (wide / 25.4), cut: Math.round(100 - (100 * vw * vh) / (r.w * r.h)), gap: r.x > b.x + tiny || r.y > b.y + tiny || r.x + r.w < b.x + b.w - tiny || r.y + r.h < b.y + b.h - tiny }
-}
-
-// Words over a picture: always whole, and always on the print. ratio is their shape.
-export function sayRect(w: number, h: number, ratio: number, s: Pick<Say, 'z' | 'x' | 'y'>): Box {
-  const W = Math.min(s.z * w, w, h * ratio), H = W / ratio
-  return { x: clamp((w * s.x) / 100 - W / 2, 0, w - W), y: clamp((h * s.y) / 100 - H / 2, 0, h - H), w: W, h: H }
-}
-export function sayFrom(w: number, h: number, ratio: number, s: Say, r: Box, snap = true): Say {
-  const W = clamp(r.w, w * 0.1, Math.min(w, h * ratio)), H = W / ratio, near = (n: number, to: number, long: number): number => (snap && Math.abs(n - to) < (long * SNAP) / 100 ? to : n), round = (n: number, p: number) => Math.round(n * p) / p
-  const x = clamp(near(r.x + r.w / 2, w / 2, w), W / 2, w - W / 2), y = clamp(near(r.y + r.h / 2, h / 2, h), H / 2, h - H / 2)
-  return { ...s, z: round(W / w, 10000), x: round((x / w) * 100, 10000), y: round((y / h) * 100, 10000) }
 }

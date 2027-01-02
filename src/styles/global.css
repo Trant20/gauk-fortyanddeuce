@@ -57,6 +57,8 @@ body.has-preview { --preview-h: 44px; }
 .head-pills { flex: none; display: flex; gap: 8px; margin-left: auto; }
 .head-pills a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 18px; background: var(--accent); border-radius: 999px; color: var(--accent-ink); font-size: var(--text-md); font-weight: 700; line-height: 1; white-space: nowrap; }
 .head-pills a:hover { color: var(--accent-ink); filter: brightness(1.08); }
+/* the third pill needs a wide window to stay on one line with the rest */
+@media (max-width: 1240px) { .head-pills .is-wide { display: none; } }
 /* on a small laptop or a tablet the menu closes up, so it stays on one line beside the pills */
 @media (max-width: 1080px) { .site-header:has(.head-pills) .site-nav { gap: 16px; } .site-header:has(.head-pills) .shipto-label { display: none; } }
 /* Narrower still, the Shop link goes (the logo beside it opens the same page) and the country gets less room. */

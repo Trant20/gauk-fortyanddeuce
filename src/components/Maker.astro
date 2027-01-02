@@ -1,0 +1,58 @@
+---
+import type { RideProduct } from '../lib/rides'
+
+// A picture on a product: the print on a table, the room under it, and every choice on the right. Make your own and Word art are both built round it (src/scripts/maker.ts works it).
+// What goes in the slot comes first in the choices. words: it is words and not a photo, so there is nothing to do to a picture.
+interface Props { products: RideProduct[], words?: boolean }
+const { products, words = false } = Astro.props
+const looks = [{ key: 'natural', label: 'As it is' }, { key: 'mono', label: 'Black and white' }, { key: 'contrast', label: 'High contrast' }]
+const edges = [{ key: 'plain', label: 'No frame' }, { key: 'frame', label: 'Bold frame' }]
+---
+<section class:list={['make-work', { 'is-words': words }]} data-work hidden aria-label="Your design">
+  <div class="make-left" data-left>
+    <div class="make-table" data-table>
+      <div class="make-board" data-board>
+        <img class="make-ghost" alt="" draggable="false" data-ghost />
+        <div class="make-print" data-print>
+          <div class="make-window" data-window><img alt="Your picture on the print" draggable="false" data-pic /></div>
+          <svg data-over aria-hidden="true"></svg>
+        </div>
+        <div class="make-layer" data-layer></div>
+        <i class="make-guide is-x" data-guide="x"></i><i class="make-guide is-y" data-guide="y"></i>
+        <div class="make-grip" data-grip tabindex="0" role="group" aria-label={words ? 'Your word art. Tap a line to pick it up, or anywhere else to move all of it. Drag to move, pull a corner to size. Arrow keys move, plus and minus size.' : 'Your picture. Drag to move it, pull a corner to size it. Arrow keys move it, plus and minus size it.'}>
+          <b data-corner="nw"></b><b data-corner="ne"></b><b data-corner="sw"></b><b data-corner="se"></b>
+        </div>
+      </div>
+    </div>
+    <div class="make-tools">
+      <button type="button" data-fit="all">Show all of it</button><button type="button" data-fit="fill">Fill it</button><button type="button" data-centre>Centre</button>
+      <label><span>Size</span><input type="range" min="0" max="100" step="0.5" data-size aria-label="Size of all of it" /></label>
+    </div>
+    <div class="make-under"><ul class="make-checks" data-checks aria-live="polite"></ul><p class="make-small">The faint 42s are only on these pictures. They don't print.</p></div>
+    <button type="button" class="make-room" data-room aria-label="See it bigger"><img alt="Your design on the real thing" data-shot hidden /><span data-shot-note role="status">Hanging it up</span></button>
+  </div>
+  <div class="make-panel" data-panel>
+    <slot />
+    <fieldset><legend>Put it on</legend><div class="make-picks">{products.map(p => <button type="button" data-product={p.key} aria-pressed="false">{p.label}</button>)}</div>
+      <div class="make-picks" data-shapes hidden></div></fieldset>
+    <fieldset data-colours hidden><legend>Colour <span data-colour-name></span></legend><div class="make-swatches" data-swatches></div></fieldset>
+    <fieldset><legend>Size</legend><div class="make-picks" data-sizes></div><p class="make-small" data-size-note hidden></p></fieldset>
+    <fieldset hidden={words}><legend>Look</legend>
+      <div class="make-picks" data-tones>{looks.map(l => <button type="button" data-tone={l.key} aria-pressed="false">{l.label}</button>)}</div>
+      <div class="make-picks">{edges.map(l => <button type="button" data-finish={l.key} aria-pressed="false">{l.label}</button>)}</div>
+    </fieldset>
+    <fieldset data-back hidden><legend>Background</legend><div class="make-swatches"><span class="make-swatches" data-backs></span><label class="make-any" title="Any colour"><input type="color" data-any aria-label="Any colour" /></label></div></fieldset>
+    <label class="make-tick"><input type="checkbox" data-own /><span>{words ? "They're my own words, or I have the owner's OK to print them." : "It's mine, or I have the owner's OK to print it."}</span></label>
+    <p class="make-error" data-error role="alert"></p>
+    <button type="button" class="make-go" data-add>Add to cart</button>
+    <p class="make-small">We look at every one before we print it. If we can't print yours, you get all your money back and we tell you why.</p>
+    {!words && (
+      <details class="make-save"><summary>Finish it later</summary>
+        <form data-save novalidate><label><span>We'll email you a link back to your picture</span><input type="email" autocomplete="email" maxlength="200" data-email /></label><button>Send the link</button></form>
+        <p class="make-small" data-saved role="status"></p>
+      </details>
+    )}
+    <button type="button" class="make-again" data-again>Start again</button>
+  </div>
+  <dialog class="make-big" data-big aria-label="Your design on the real thing"><img alt="Your design on the real thing" data-big-img /><button type="button" data-big-close>Close</button></dialog>
+</section>
