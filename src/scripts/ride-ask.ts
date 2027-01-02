@@ -4,7 +4,8 @@ const GMC = document.body.dataset.gmc ?? '', SHOP = document.body.dataset.shop ?
 export const ready = GMC !== '' && SHOP !== ''
 
 const address = (step: string): string => `${GMC}/api/public/shop/rides${step}?shop=${encodeURIComponent(SHOP)}`
-export const post = (step: string, body: object, signal?: AbortSignal): Promise<Response> => fetch(address(step), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal })
+// It is JSON, but sent as plain text: a browser asks GMC for leave before every call that says it is JSON, which is a second trip there and back each time something is changed.
+export const post = (step: string, body: object, signal?: AbortSignal): Promise<Response> => fetch(address(step), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal })
 export async function ask<T>(step: string, body: object, signal?: AbortSignal): Promise<{ data: T } | { error: string, status: number }> {
   try {
     const res = await post(step, body, signal), out = (await res.json().catch(() => null)) as { data?: T | null, error?: string | null } | null

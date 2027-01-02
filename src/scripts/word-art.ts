@@ -9,7 +9,7 @@ import { tell } from './track'
 
 interface Place extends Box { fonts: number[] }   // in percent of the picture. fonts: which of the design's lettering this line can have
 interface Shown { art: ArtDraft, label: string, ratio: number, small: number, wide: number, places: Place[], picture: string }
-const TYPING = 600, CHANGING = 70, STEPS = 100, ONE_GO = 900, SHADE = 3   // milliseconds: changes of the same kind this close together are undone in one go. SHADE is in percent of the picture
+const TYPING = 600, LATER = 1500, CHANGING = 70, STEPS = 100, ONE_GO = 900, SHADE = 3   // milliseconds: changes of the same kind this close together are undone in one go. SHADE is in percent of the picture
 
 function start(setup: Setup): void {
   const startBox = $('[data-start]'), work = $('[data-work]'), table = $('[data-table]'), layer = $('[data-layer]')
@@ -92,7 +92,7 @@ function start(setup: Setup): void {
     // A background that came with the last colours goes when they do. One they chose stays.
     if (was && (m.back() === groundOf(was, true) || m.back() === groundOf(was, false))) m.ground(groundOf(a, m.back() === groundOf(was, true)))
     controls(); m.keep(); void redraw()
-    if (was && was.text !== a.text) void strip(TYPING)
+    if (was && was.text !== a.text) void strip(LATER)
   }
 
   // ---- the controls

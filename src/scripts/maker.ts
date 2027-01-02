@@ -30,7 +30,7 @@ export interface Maker {
   dark: () => boolean, ground: (hex: string) => void, back: () => string, product: () => string
 }
 const TOKEN = /^[A-Za-z0-9_-]{43}$/
-const WAIT = 500
+const WAIT = 500, WAIT_WORDS = 1300   // milliseconds before the room is drawn again. Words are changed many times in a row, and the print itself comes first
 const SMALLEST_MM = 2   // the shortest capitals that print cleanly, the same as GMC allows
 const SHARP = 200       // photo pixels for each printed inch, from here up it looks crisp close to
 const WORDS_WIDE = 0.84 // how much of a wall print words take up to start with
@@ -218,7 +218,7 @@ export function maker(setup: Setup, host: Host): Maker {
   let timer: number | undefined, ctl: AbortController | null = null, shown = ''
   function later(): void {
     window.clearTimeout(timer); ctl?.abort(); room.classList.add('is-drawing')
-    timer = window.setTimeout(() => { void picture() }, WAIT)
+    timer = window.setTimeout(() => { void picture() }, isWords() && !shot.hidden ? WAIT_WORDS : WAIT)
   }
   async function picture(): Promise<void> {
     if (!token) return

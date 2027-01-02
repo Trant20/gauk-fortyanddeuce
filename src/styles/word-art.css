@@ -5,19 +5,20 @@
 .words-type input { width: 100%; min-height: 84px; padding: 0 24px; background: var(--card); border: 1px solid var(--line-3); border-radius: var(--radius-lg); color: var(--text); font-family: var(--display); font-weight: 800; font-size: clamp(24px, 3.4vw, 46px); }
 .words-type input::placeholder { color: var(--line-3); opacity: 1; }
 .words-type input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.words-wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; margin-top: 28px; transition: opacity .2s ease; }
+.words-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; margin-top: 28px; transition: opacity .2s ease; }
 .words-wall.is-thinking { opacity: .45; }
 .words-card { padding: 0; background: none; border: 0; color: var(--text); font-size: var(--text-md); font-weight: 600; text-align: left; cursor: pointer; }
 .words-card span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; margin-bottom: 8px; padding: 12%; background: var(--ground); border: 1px solid var(--line-2); border-radius: var(--radius-lg); }
 .words-card img { width: 100%; height: 100%; object-fit: contain; }
+.words-wall .words-card span { aspect-ratio: 4 / 3; padding: 9% 12%; }
 .words-card:hover span, .words-card:focus-visible span { border-color: var(--accent); }
 .words-card.is-opening span { opacity: .6; }
 
 /* in the builder. The print stays at the top while the words are worked on, and the room comes up with the choice of product. */
 .is-words .make-left { top: 84px; }
 :is(.words-undo, .words-line) button:disabled { text-decoration: none; }
-.words-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; min-height: 120px; }
-.words-strip .words-card { font-size: var(--text-sm); font-weight: 500; line-height: 1.2; }
+.words-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; min-height: 120px; }
+.words-strip .words-card { align-self: start; font-size: var(--text-sm); font-weight: 500; line-height: 1.2; }
 .words-strip .words-card span { margin-bottom: 5px; padding: 9%; }
 .words-strip .words-card[aria-pressed="true"] span { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .words-lines { display: grid; gap: 8px; }
@@ -50,4 +51,8 @@
 @media (max-width: 720px) {
   .words-type input { min-height: 64px; padding: 0 16px; }
   .words-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+  .words-wall .words-card span { aspect-ratio: 1; }
+  /* an odd number of them: the first one goes right across, so there is no gap at the end */
+  .words-wall .words-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .words-wall .words-card:first-child:nth-last-child(odd) span { aspect-ratio: 16 / 9; padding: 5% 10%; }
 }
